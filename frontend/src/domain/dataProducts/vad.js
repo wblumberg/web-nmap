@@ -116,7 +116,25 @@ function _toHodographField(data, opts = {}) {
         });
     }
 
-    if (!profiles.length) return null;
+    if (!profiles.length) {
+        const fallback = obs.find((item) => _isNum(item?.coord?.lon) && _isNum(item?.coord?.lat));
+        const lon = fallback?.coord?.lon ?? -97.5;
+        const lat = fallback?.coord?.lat ?? 38.5;
+        coords.push({ lon, lat });
+        profiles.push({
+            ilon: 0,
+            jlat: 0,
+            station_id: fallback?.data?.station_id || null,
+            valid_time: fallback?.valid_time || null,
+            profile_id: fallback?.data?.profile_id || fallback?.data?.vertical_profile?.identity?.profile_id || null,
+            revision: fallback?.data?.revision || fallback?.data?.vertical_profile?.identity?.revision || null,
+            z: new Float32Array([0, 1]),
+            u: new Float32Array([0, 0]),
+            v: new Float32Array([0, 0]),
+        });
+    }
+
+    if (typeof window !== 'undefined') window.NmapVADProfiles = obs;
 
     const grid = new apgl.UnstructuredGrid(coords);
     return new apgl.RawProfileField(grid, profiles);

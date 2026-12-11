@@ -90,6 +90,7 @@ import { getState, setState } from '../app/store.js';
 import { LayerManager }    from '../views/panels/productManager.js';
 import { ProductGen }      from '../views/panels/productGenView.js';
 import { initForecastAssignments } from '../views/panels/forecastAssignmentsView.js';
+import { SoundingExplorer } from '../views/panels/soundingExplorer.js';
 import { DatasetStatus }   from '../views/panels/datasetStatus.js';
 import { MapDiagnostics }  from '../views/panels/mapDiagnostics.js';
 import { BasemapStyleView } from '../views/panels/basemapStyleView.js';
@@ -158,6 +159,7 @@ let _sourceConfigurationLoading = false;
 let _loadingSourceContext = null;
 let _frameLoadProgress = null;
 let _activeMultiLayers = [];    // MultiPlotLayer instances added to the map
+let _profileFrames = new Map(); // sourceId -> frameKey -> obs_json for the Sounding Explorer
 let _layerControllers  = [];    // controller objects from buildMultiLayers()
 let _rendererPerformanceConfig = null;
 let _activeColorbars   = [];    // SVG colorbar elements
@@ -374,6 +376,21 @@ export async function init() {
     // Register before the initial style finishes loading so the persisted
     // basemap projection and layer settings are applied on the first paint.
     BasemapStyleView.init(_map);
+    SoundingExplorer.init(_map, {
+         getProfilesAtFrame: () => {
+             const frameKey = _currentFrameIdx >= 0 ? _frameKeys[_currentFrameIdx] : null;
+             if (frameKey) {
+                 for (const [sourceId, frameMap] of _profileFrames) {
+                     if (sourceId === 'VAD_PROFILE') {
+                         const observations = frameMap.get(frameKey);
+                         if (observations) return observations.map(({obs_json}) => obs_json);
+                     }
+                 }
+             }
+             return [];
+         },
+     });
+
     _map.on('idle', _applyDataLayerOpacity);
 
     // ── Step 3: Wire everything after the map's GL context is ready ──

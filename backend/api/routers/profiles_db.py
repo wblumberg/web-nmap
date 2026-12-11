@@ -50,6 +50,7 @@ async def get_db_profiles(
     end: Optional[str] = Query(None, description="Explicit end datetime"),
     bbox: Optional[str] = Query(None, description="lon_min,lat_min,lon_max,lat_max"),
     station_id: Optional[str] = Query(None, description="Exact station identifier"),
+    most_recent_only: Optional[bool] = Query(None, description="Override source most-recent-only behavior"),
     limit: int = Query(5000, ge=1, le=200000),
 ):
     """Return profile observations in a time window as JSON."""
@@ -59,6 +60,7 @@ async def get_db_profiles(
     src_after = getattr(src, "after_minutes", None)
     src_use_most_recent = getattr(src, "use_most_recent_filter", False)
     src_most_recent_by = getattr(src, "most_recent_by", "station_id")
+    resolved_most_recent = src_use_most_recent if most_recent_only is None else most_recent_only
 
     if start and end:
         t_start = _parse_key_to_dt(start)
@@ -111,7 +113,7 @@ async def get_db_profiles(
             end=t_end,
             bbox=parsed_bbox,
             limit=limit,
-            most_recent_only=bool(src_use_most_recent),
+            most_recent_only=bool(resolved_most_recent),
             most_recent_by=src_most_recent_by,
             station_id=station_id,
         )
@@ -158,7 +160,7 @@ async def get_db_profiles(
             "window_minutes": window_minutes,
             "before_minutes": before_minutes if before_minutes is not None else src_before,
             "after_minutes": after_minutes if after_minutes is not None else src_after,
-            "most_recent_only": bool(src_use_most_recent),
+            "most_recent_only": bool(resolved_most_recent),
             "most_recent_by": src_most_recent_by,
             "bbox": bbox or "none",
         },

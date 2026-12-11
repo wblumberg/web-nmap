@@ -2,7 +2,7 @@ import {describe, expect, it, vi} from 'vitest';
 
 vi.mock('autumnplot-gl', () => ({}));
 
-import {haversineKm, SoundingExplorer} from '../views/panels/soundingExplorer.js';
+import {finiteNumber, haversineKm, SoundingExplorer} from '../views/panels/soundingExplorer.js';
 
 describe('Stage 1 Sounding Explorer', () => {
     it('calculates station distance for nearest-profile selection', () => {
@@ -15,5 +15,11 @@ describe('Stage 1 Sounding Explorer', () => {
         expect(typeof SoundingExplorer.open).toBe('function');
         expect(typeof SoundingExplorer.close).toBe('function');
         expect(typeof SoundingExplorer.dispose).toBe('function');
+    });
+
+    it('rejects NaN and infinity in map coordinates', () => {
+        expect(finiteNumber(-95.5)).toBe(true);
+        expect(finiteNumber(NaN)).toBe(false);
+        expect(finiteNumber(Infinity)).toBe(false);
     });
 });

@@ -5,8 +5,35 @@ let getFrameTime = null;
 let selected = null;
 let requestSerial = 0;
 
-function finiteNumber(value) {
-    return typeof value === 'number' && Number.isFinite(value);
+function ensureStylesheet() {
+    const id = 'sounding-explorer-styles';
+    let link = document.querySelector(`link#${id}`);
+    if (!link) {
+        link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        link.href = '/styles/soundingExplorer.css?v=20261211';
+        document.head.appendChild(link);
+    }
+}
+
+function applyPanelFallbacks() {
+    if (!panel) return;
+    panel.style.position = 'fixed';
+    panel.style.zIndex = '721';
+    panel.style.right = '12px';
+    panel.style.top = '52px';
+    panel.style.width = panel.classList.contains('expanded')
+        ? 'min(760px, calc(100vw - 24px))'
+        : 'min(430px, calc(100vw - 24px))';
+    panel.style.maxHeight = 'calc(100vh - 64px)';
+    panel.style.display = panel.hidden ? 'none' : 'flex';
+    panel.style.flexDirection = 'column';
+    panel.style.overflow = 'hidden';
+    panel.style.background = '#111126';
+    panel.style.border = '1px solid #41416c';
+    panel.style.boxShadow = '0 8px 30px rgba(0,0,0,.65)';
+    panel.style.color = '#ececf7';
 }
 
 export function haversineKm(a, b) {
@@ -84,13 +111,14 @@ async function loadHistory(sourceId, stationId, validTime) {
     const body = panel.querySelector('[data-field="history"]');
     body.innerHTML = '<span class="se-status">Loading station history…</span>';
 
-    const center = validTime ? encodeURIComponent(validTime) : '';
+    const center = validTime || '';
     const params = new URLSearchParams();
     if (center) params.set('center', center);
     params.set('before_minutes', '4320');
     params.set('after_minutes', '0');
     params.set('station_id', stationId);
     params.set('limit', '200');
+    params.set('most_recent_only', 'false');
 
     try {
         const response = await fetch(`/api/v1/db-profiles/${encodeURIComponent(sourceId)}?${params}`);
@@ -146,6 +174,7 @@ function renderSelection(item) {
 
 export const SoundingExplorer = (() => {
     function init(mapInstance, options = {}) {
+        ensureStylesheet();
         map = mapInstance;
         getProfilesAtFrame = options.getProfilesAtFrame;
         getFrameTime = options.getFrameTime;
@@ -153,6 +182,8 @@ export const SoundingExplorer = (() => {
             panel = document.createElement('aside');
             panel.id = 'sounding-explorer';
             panel.className = 'se-panel hidden';
+            panel.hidden = true;
+            panel.setAttribute('aria-hidden', 'true');
             panel.innerHTML = `
                 <header>
                     <div><strong>SOUNDING EXPLORER</strong><span data-field="status">VAD mode</span></div>
@@ -163,10 +194,19 @@ export const SoundingExplorer = (() => {
                 </header>
                 <div data-field="body"></div>`;
             document.body.appendChild(panel);
-            panel.querySelector('[data-action="close"]').addEventListener('click', close);
+            panel.querySelector('[data-action="close"]').addEventListener('click', () => {
+                close();
+            });
             panel.querySelector('[data-action="expand"]').addEventListener('click', () => {
                 panel.classList.toggle('expanded');
+                applyPanelFallbacks();
+                panel.querySelector('[data-action="expand"]').setAttribute(
+                    'aria-pressed',
+                    String(panel.classList.contains('expanded')),
+                );
             });
+            ensureStylesheet();
+            applyPanelFallbacks();
         }
         renderEmpty();
 
@@ -176,7 +216,10 @@ export const SoundingExplorer = (() => {
 
     function onMapClick(event) {
         if (!getProfilesAtFrame) return;
-        const profiles = getProfilesAtFrame() || [];
+        let profiles = getProfilesAtFrame() || [];
+        if (!profiles.length && typeof window !== 'undefined') {
+            profiles = window.NmapVADProfiles || [];
+        }
         if (!profiles.length) {
             open();
             renderEmpty('No VAD profiles are available in the current frame.');
@@ -191,29 +234,30 @@ export const SoundingExplorer = (() => {
             if (!finiteNumber(lon) || !finiteNumber(lat)) continue;
             const distance = haversineKm(clicked, {lat, lon});
             if (distance < nearestKm) {
-                nearest = item;
                 nearestKm = distance;
+                nearest = item;
             }
         }
-        if (!nearest || nearestKm > 150) {
+        if (nearest) {
             open();
-            renderEmpty('No VAD station was found within 150 km of the click.');
-            return;
+            renderSelection(nearest);
         }
-        open();
-        renderSelection(nearest);
-        panel.querySelector('[data-field="status"]').textContent =
-            `${nearestKm.toFixed(nearestKm < 10 ? 1 : 0)} km from click · ${getFrameTime?.() || 'current frame'}`;
     }
 
     function open(selection) {
+        panel.hidden = false;
         panel.classList.remove('hidden');
+        panel.setAttribute('aria-hidden', 'false');
+        applyPanelFallbacks();
         if (selection) renderSelection(selection);
     }
 
     function close() {
         ++requestSerial;
+        panel.hidden = true;
         panel.classList.add('hidden');
+        panel.setAttribute('aria-hidden', 'true');
+        applyPanelFallbacks();
     }
 
     function dispose() {
@@ -223,3 +267,7 @@ export const SoundingExplorer = (() => {
 
     return {init, open, close, dispose, onMapClick, renderSelection};
 })();
+
+export function finiteNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value);
+}
