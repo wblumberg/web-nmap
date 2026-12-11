@@ -40,6 +40,107 @@ model's BUFR station soundings. Model BUFR is a primary input path, not an
 afterthought to extracting every sounding from gridded data. Arbitrary map-click
 columns follow once the underlying vertical archive is verified.
 
+## Build order
+
+Implement in five phases. Each phase should ship behind a feature flag where
+practical, with clear acceptance checks before enabling by default.
+
+### Phase 1: Time cursor, station history cache, and 9-hour trends
+
+Scope:
+
+- Add a shared explorer time cursor that controls all profile-dependent panels.
+- Expand station history handling to cache one station's rolling history in memory.
+- Add a 9-hour trend strip for core wind diagnostics derived from VAD profiles.
+- Keep the existing summary and hodograph behavior unchanged when the trend strip
+  is disabled.
+
+Suggested diagnostics for first release:
+
+- 0-1 km bulk shear magnitude.
+- 0-3 km bulk shear magnitude.
+- 0-6 km bulk shear magnitude.
+- 0-1 km mean wind speed.
+- 0-3 km mean wind speed.
+
+Acceptance criteria:
+
+- Clicking a trend point updates the active profile and hodograph consistently.
+- The explorer defaults to a 9-hour window and supports 3/6/9/12-hour toggles.
+- Missing levels do not create synthetic shear values; diagnostics are null when
+  insufficient coverage exists.
+- Provenance (station, valid time, revision/source) remains visible at all times.
+
+### Phase 2: Time x height wind evolution panel
+
+Scope:
+
+- Add a time-height section linked to the shared time cursor.
+- Render wind speed as color and wind direction/components as barbs or vectors.
+- Provide MSL/AGL axis toggle with explicit labeling.
+- Preserve true data gaps (no long-gap interpolation).
+
+Acceptance criteria:
+
+- Cursor movement in trends and time-height panels remains synchronized.
+- The y-axis and units are always explicit and consistent with selected mode.
+- Large gaps are rendered as missing, not bridged.
+- Performance remains interactive for a 9-hour station history.
+
+### Phase 3: Profile-change overlay view
+
+Scope:
+
+- Add a profile-change section that overlays current and prior profiles.
+- Add optional component delta mode (delta-u and delta-v by height).
+- Add concise textual change cues (for example: low-level veering/backing and
+  strengthening/weakening layer shear).
+
+Acceptance criteria:
+
+- Users can compare current profile to at least one selectable prior profile.
+- Delta mode clearly distinguishes directional vs speed/component changes.
+- Change cues are computed from available data and suppressed when coverage is
+  insufficient.
+
+### Phase 4: Index table and provenance badges
+
+Scope:
+
+- Add a compact index table synchronized to the active cursor time.
+- Start with wind-only indices for VAD (no implied thermodynamic values).
+- Add explicit capability badges per source/profile (winds available, thermo
+  unavailable, etc.).
+
+Acceptance criteria:
+
+- Every displayed index has units, value/null state, and computed-at time.
+- Capability badges prevent misinterpretation of unavailable diagnostics.
+- Source and revision identifiers are consistently displayed across all sections.
+
+### Phase 5: Backend diagnostic standardization (optional for initial UI)
+
+Scope:
+
+- Move client-side derived diagnostics to backend named recipes.
+- Version diagnostic recipes and include status codes per diagnostic.
+- Keep provider diagnostics and locally derived diagnostics distinct.
+
+Acceptance criteria:
+
+- API responses include recipe identity, status, units, and provenance.
+- The frontend renders values without re-deriving meteorological diagnostics.
+- Regression fixtures demonstrate stable outputs across recipe changes.
+
+### Cross-phase implementation notes
+
+- Preserve existing `VAD_PROFILE` time-selection semantics unless explicitly
+  superseded by a new source contract.
+- Do not silently truncate vertical levels for explorer diagnostics; if limits are
+  applied, make the cap explicit and user-visible.
+- Keep existing map glyph products functional while the explorer evolves.
+- Add tests with each phase, including missing-data cases and cursor-sync behavior.
+
 ## What exists, and what must change
 
 These are source-code findings, not assertions about running services or

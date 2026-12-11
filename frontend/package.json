@@ -23,6 +23,7 @@
   "dependencies": {
     "autumnplot-gl": "4.1.1",
     "autumnplot-gl-extensions": "file:./external/autumnplot-gl-extensions",
+    "d3": "^7.9.2",
     "protobufjs": "^8.0.0",
     "zarr": "^0.6.3",
     "zarrita": "^0.7.3"

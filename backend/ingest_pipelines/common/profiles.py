@@ -308,6 +308,7 @@ def vad_profile_to_vertical_profile(
     longitude: float,
     station_elevation_m: Optional[float],
     metadata: Optional[Mapping] = None,
+    surface_wind_anchor: Optional[Mapping] = None,
 ) -> VerticalProfile:
     """Normalize an existing NEXRAD VAD profile JSON into vertical-profile-v1.
 
@@ -371,30 +372,116 @@ def vad_profile_to_vertical_profile(
     diagnostic_sets = []
     if station_elevation_m is not None and math.isfinite(float(station_elevation_m)):
         base_m = float(station_elevation_m)
-        for preset_name, top_agl_m in (("0-1km AGL", 1000.0), ("0-3km AGL", 3000.0)):
-            pairs = []
-            for height, u, v in zip(height_values, u_values, v_values):
-                if height is None or u is None or v is None:
+        agl_points = []
+        for height, u, v in zip(height_values, u_values, v_values):
+            if height is None or u is None or v is None:
+                continue
+            agl_m = float(height) - base_m
+            if math.isfinite(agl_m):
+                agl_points.append((agl_m, u, v))
+        agl_points.sort(key=lambda item: item[0])
+
+        anchor_u = _float_or_none((surface_wind_anchor or {}).get("u_ms"))
+        anchor_v = _float_or_none((surface_wind_anchor or {}).get("v_ms"))
+        anchor_source = str((surface_wind_anchor or {}).get("source") or "")
+
+        def at_agl(target_m: float) -> tuple[Optional[float], Optional[float], str]:
+            if target_m == 0.0 and anchor_u is not None and anchor_v is not None:
+                return anchor_u, anchor_v, "surface_anchor"
+            for agl_m, u, v in agl_points:
+                if abs(agl_m - target_m) < 1e-6:
+                    return u, v, "observed"
+            for idx in range(1, len(agl_points)):
+                z0, u0, v0 = agl_points[idx - 1]
+                z1, u1, v1 = agl_points[idx]
+                if z0 >= target_m or z1 <= target_m:
                     continue
-                agl_m = float(height) - base_m
-                if 0.0 <= agl_m <= top_agl_m:
-                    pairs.append((u, v))
+                dz = z1 - z0
+                if dz <= 0.0:
+                    return u0, v0, "observed"
+                weight = (target_m - z0) / dz
+                return (u0 + weight * (u1 - u0), v0 + weight * (v1 - v0), "interpolated")
+            return None, None, "missing"
+
+        def in_layer(top_m: float) -> list[tuple[float, float]]:
+            return [(u, v) for agl_m, u, v in agl_points if 0.0 <= agl_m <= top_m]
+
+        def append_diagnostic(
+            name: str,
+            recipe: str,
+            status: str,
+            top_agl_m: float,
+            result_u: Optional[float],
+            result_v: Optional[float],
+            result_speed: Optional[float],
+        ) -> None:
+            diagnostic_sets.append({
+                "name": name,
+                "kind": "derived_local",
+                "recipe": recipe,
+                "units": "m/s",
+                "status": status,
+                "computed_at": valid_time,
+                "layer": {"reference": "AGL", "bottom_m": 0.0, "top_m": top_agl_m},
+                "result": {"u": result_u, "v": result_v, "speed": result_speed},
+                "provenance": {
+                    "source_id": "VAD_PROFILE",
+                    "source_revision": metadata.get("revision"),
+                    "profile_format": metadata.get("profile_format") or "nexrad-vad-v2",
+                },
+            })
+
+        for top_agl_m in (1000.0, 3000.0, 6000.0):
+            layer_tag = f"0_{int(top_agl_m // 1000)}km_agl"
+
+            pairs = in_layer(top_agl_m)
             if pairs:
                 mean_u = sum(u for u, _ in pairs) / len(pairs)
                 mean_v = sum(v for _, v in pairs) / len(pairs)
-                status = "ok"
                 mean_speed = math.hypot(mean_u, mean_v)
+                mean_status = "ok"
             else:
                 mean_u = mean_v = mean_speed = None
-                status = "insufficient_coverage"
-            diagnostic_sets.append({
-                "name": f"vad_mean_wind_{preset_name.replace('-', '_').replace(' ', '_')}",
-                "recipe": "vad_mean_wind_v1",
-                "units": "m/s",
-                "status": status,
-                "layer": {"reference": "AGL", "bottom_m": 0.0, "top_m": top_agl_m},
-                "result": {"u": mean_u, "v": mean_v, "speed": mean_speed},
-            })
+                mean_status = "insufficient_coverage"
+
+            append_diagnostic(
+                name=f"vad_mean_wind_{layer_tag}",
+                recipe="vad.wind.mean.v2",
+                status=mean_status,
+                top_agl_m=top_agl_m,
+                result_u=mean_u,
+                result_v=mean_v,
+                result_speed=mean_speed,
+            )
+
+            bottom_u, bottom_v, bottom_source = at_agl(0.0)
+            top_u, top_v, top_source = at_agl(top_agl_m)
+            if (
+                bottom_u is None or bottom_v is None or
+                top_u is None or top_v is None
+            ):
+                shear_u = shear_v = shear_speed = None
+                shear_status = "insufficient_coverage"
+            else:
+                shear_u = top_u - bottom_u
+                shear_v = top_v - bottom_v
+                shear_speed = math.hypot(shear_u, shear_v)
+                shear_status = "ok"
+
+            append_diagnostic(
+                name=f"vad_bulk_shear_{layer_tag}",
+                recipe="vad.wind.bulk_shear.v2",
+                status=shear_status,
+                top_agl_m=top_agl_m,
+                result_u=shear_u,
+                result_v=shear_v,
+                result_speed=shear_speed,
+            )
+            diagnostic_sets[-1]["anchors"] = {
+                "bottom": bottom_source,
+                "top": top_source,
+                "surface_anchor_source": anchor_source or None,
+            }
 
     source_payload = {
         "profile": profile,

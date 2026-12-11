@@ -162,10 +162,54 @@ class VadDecodeTests(unittest.TestCase):
         self.assertEqual(wind["coordinate"]["unit"], "m MSL")
         self.assertEqual(wind["variables"]["u_wind"]["unit"], "m/s")
         self.assertEqual(wind["variables"]["wind_speed"]["unit"], "m/s")
-        self.assertTrue(len(payload["diagnostic_sets"]) >= 2)
+        self.assertEqual(len(payload["diagnostic_sets"]), 6)
+        names = {item["name"] for item in payload["diagnostic_sets"]}
+        self.assertEqual(names, {
+            "vad_mean_wind_0_1km_agl",
+            "vad_bulk_shear_0_1km_agl",
+            "vad_mean_wind_0_3km_agl",
+            "vad_bulk_shear_0_3km_agl",
+            "vad_mean_wind_0_6km_agl",
+            "vad_bulk_shear_0_6km_agl",
+        })
         self.assertTrue(all(item["units"] == "m/s" for item in payload["diagnostic_sets"]))
+        self.assertTrue(all(item["recipe"].startswith("vad.wind.") for item in payload["diagnostic_sets"]))
+        self.assertTrue(all(item["kind"] == "derived_local" for item in payload["diagnostic_sets"]))
+        self.assertTrue(all(item["status"] in {"ok", "insufficient_coverage"} for item in payload["diagnostic_sets"]))
+        self.assertTrue(all("computed_at" in item for item in payload["diagnostic_sets"]))
+        self.assertTrue(all(item["provenance"]["source_id"] == "VAD_PROFILE" for item in payload["diagnostic_sets"]))
         self.assertEqual(payload["identity"]["profile_id"], metadata["profile_id"])
         self.assertEqual(payload["identity"]["revision"], metadata["revision"])
+
+    def test_surface_anchor_enables_low_level_shear_when_zero_agl_missing(self):
+        profile = {
+            "variables": {
+                "altitude": {"units": "km", "values": [1.0, 3.0]},
+                "u_wind": {"values": [8.0, 12.0]},
+                "v_wind": {"values": [4.0, 7.0]},
+            }
+        }
+        canonical = vad_profile_to_vertical_profile(
+            profile,
+            station_id="TEST",
+            valid_time="2026-11-12T03:06:00Z",
+            latitude=35.0,
+            longitude=-97.0,
+            station_elevation_m=0.0,
+            metadata={"revision": "abc"},
+            surface_wind_anchor={
+                "source": "SAO",
+                "station_id": "KOUN",
+                "valid_time": "2026-11-12T03:00:00Z",
+                "u_ms": 2.0,
+                "v_ms": 1.0,
+            },
+        )
+        payload = canonical.to_dict()
+        shear_0_1 = next(item for item in payload["diagnostic_sets"] if item["name"] == "vad_bulk_shear_0_1km_agl")
+        self.assertEqual(shear_0_1["status"], "ok")
+        self.assertEqual(shear_0_1["anchors"]["bottom"], "surface_anchor")
+        self.assertEqual(shear_0_1["anchors"]["surface_anchor_source"], "SAO")
 
 
 @unittest.skipUnless(os.environ.get('VAD_TEST_DSN'), 'set VAD_TEST_DSN to a disposable profiles database')

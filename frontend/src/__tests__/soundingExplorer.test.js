@@ -15,6 +15,7 @@ describe('Stage 1 Sounding Explorer', () => {
         expect(typeof SoundingExplorer.open).toBe('function');
         expect(typeof SoundingExplorer.close).toBe('function');
         expect(typeof SoundingExplorer.dispose).toBe('function');
+        expect(typeof SoundingExplorer.onMapClick).toBe('function');
     });
 
     it('rejects NaN and infinity in map coordinates', () => {

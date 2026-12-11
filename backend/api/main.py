@@ -361,9 +361,20 @@ app.include_router(profiles_db.router,  prefix="/api/v1/db-profiles")
 app.include_router(zarr_frame_bundle.router, prefix="/api/v1/zarr")
 app.include_router(zarr_proxy.router,   prefix="/api/v1/zarr")
 
-PUBLIC_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public"
+FRONTEND_ROOT = Path(__file__).resolve().parents[2] / "frontend"
+PUBLIC_DIR = FRONTEND_ROOT / "public"
+DIST_DIR = FRONTEND_ROOT / "dist"
 
-print("Serving: ", PUBLIC_DIR)
+_configured_static = os.environ.get("WEBNMAP_STATIC_DIR", "").strip()
+if _configured_static:
+    STATIC_DIR = Path(_configured_static).expanduser().resolve()
+elif DIST_DIR.exists():
+    # Prefer webpack output when present so backend-served UI matches current build.
+    STATIC_DIR = DIST_DIR
+else:
+    STATIC_DIR = PUBLIC_DIR
+
+print("Serving static frontend from:", STATIC_DIR)
 
 
 # ── Utility endpoints ─────────────────────────────────────────────────────────
@@ -392,6 +403,6 @@ def prometheus_metrics():
 @app.get("/")
 async def index():
     """Return metadata for the API root endpoint."""
-    return FileResponse(PUBLIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html")
 
-app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")
+app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="public")
