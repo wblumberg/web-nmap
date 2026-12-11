@@ -3,9 +3,11 @@ import {
     getForecastSuite,
     getForecastProduct,
     getForecastLevel,
+    registerRuntimeForecastSuite,
 } from '../../config/forecastSuites.js';
 import {validateForecastProducts} from '../../domain/forecastValidation.js';
 import {GEMPAK_SYMBOLS} from '../../config/gempakSymbols.generated.js';
+import {productExportBlob} from '../../services/accountClient.js';
 
 /* productgen.js — Product Generation module for web-nmap
  *
@@ -129,6 +131,24 @@ export const ProductGen = (() => {
         'itcz':       { color: '#ff3333', pipMode: 'itcz', label: 'ITCZ' },
     };
 
+    let _workspaceRevision = 0;
+    const _observedDraft = {};
+    const _workspaceChanged = () => { _workspaceRevision++; };
+    function _trackDraftChanges() {
+        if (_observedDraft.coords !== _draftCoords || _observedDraft.length !== _draftCoords.length ||
+            _observedDraft.observations !== _draftObservations || _observedDraft.observationCount !== _draftObservations.length ||
+            _observedDraft.active !== _drawing || _observedDraft.tool !== _activeTool) {
+            Object.assign(_observedDraft, {coords: _draftCoords, length: _draftCoords.length,
+                observations: _draftObservations, observationCount: _draftObservations.length,
+                active: _drawing, tool: _activeTool});
+            _workspaceChanged();
+        }
+    }
+    function getWorkspaceRevision() {
+        _trackDraftChanges();
+        return _workspaceRevision;
+    }
+
     let _map     = null;
     let _panel   = null;
     let _isOpen  = false;
@@ -147,6 +167,7 @@ export const ProductGen = (() => {
 
     // Products store — each element has: id, kind, name, visible, …kind-specific fields
     let _products = [];
+    let _assignmentTask = null;
     let _nextId   = 1;
 
     // Undo / redo stacks (JSON snapshots of _products)
@@ -216,6 +237,10 @@ export const ProductGen = (() => {
         _getCurrentFrameTime = typeof options.getCurrentFrameTime === 'function'
             ? options.getCurrentFrameTime : () => null;
         _buildDOM();
+        // Delegation includes product names and style inputs whose handlers
+        // update persistent state without rebuilding a map layer.
+        _panel.addEventListener('input', _workspaceChanged);
+        _panel.addEventListener('change', _workspaceChanged);
         _addMapLayers();
         _loadCountyReference();
         _lastFrontGeometryScale = `${_frontGeometryScale()}:${_itczGeometryScale()}`;
@@ -229,6 +254,8 @@ export const ProductGen = (() => {
 
         // Keyboard shortcuts for undo/redo, cancel, delete last vertex
         document.addEventListener('keydown', (e) => {
+            if (!_isOpen || (document.body.classList.contains('forecast-transition') || document.body.classList.contains('forecast-locked')) ||
+                e.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
             // Undo / Redo
             if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); _undo(); return; }
             if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); _redo(); return; }
@@ -253,15 +280,22 @@ export const ProductGen = (() => {
     function open() {
         if (_panel) _panel.style.display = 'flex';
         _isOpen = true;
+        document.querySelector('#btn-product')?.classList.add('active');
+        document.querySelector('#btn-product')?.setAttribute('aria-pressed', 'true');
         PG.debug('Panel opened');
     }
 
     // Close the ProductGen panel (hide it and cancel any active drawing)
     function close() {
-        _cancelDraft();
-        _enterTool(null);
+        _exitEditMode();
+        if (!_assignmentTask) {
+            _cancelDraft();
+            _enterTool(null);
+        }
         if (_panel) _panel.style.display = 'none';
         _isOpen = false;
+        document.querySelector('#btn-product')?.classList.remove('active');
+        document.querySelector('#btn-product')?.setAttribute('aria-pressed', 'false');
         PG.debug('Panel closed');
     }
 
@@ -880,6 +914,7 @@ export const ProductGen = (() => {
     // Style panel: show/hide rows based on active tool
     // ------------------------------------------------------------------
     function _updateStylePanel() {
+        _workspaceChanged();
         if (!_panel) return;
         const isFront   = _activeTool && _activeTool.startsWith('front-');
         const isContour = _activeTool === 'contour';
@@ -1217,6 +1252,7 @@ export const ProductGen = (() => {
     // Map event handlers
     // ------------------------------------------------------------------
     function _onMapClick(e) {
+        if (!_isOpen || (document.body.classList.contains('forecast-transition') || document.body.classList.contains('forecast-locked'))) return;
         const tool = _activeTool;
         if (!tool) return;
 
@@ -1344,6 +1380,7 @@ export const ProductGen = (() => {
 
     // Handler for keeping track of the mouse position while drawing.
     function _onMapMouseMove(e) {
+        if (!_isOpen || (document.body.classList.contains('forecast-transition') || document.body.classList.contains('forecast-locked'))) return;
         if (_activeTool === 'county-alert') {
             _onCountyHover(e);
             return;
@@ -1355,6 +1392,7 @@ export const ProductGen = (() => {
 
     // Handler for when the user double-clicks on the map while drawing a contour or front. This finalizes the draft and creates the product.
     function _onMapDblClick(e) {
+        if (!_isOpen || (document.body.classList.contains('forecast-transition') || document.body.classList.contains('forecast-locked'))) return;
         if (!_drawing) return;
         e.preventDefault();
         if (_draftCoords.length > 1) _draftCoords.pop(); // remove ghost vertex from 2nd click
@@ -2637,6 +2675,7 @@ export const ProductGen = (() => {
 
         // Double-click finalized contour or front → enter edit mode
         const _onDblClickEdit = (e) => {
+            if (!_isOpen || (document.body.classList.contains('forecast-transition') || document.body.classList.contains('forecast-locked'))) return;
             if (_activeTool) return;
             e.preventDefault();
             const fid  = e.features[0]?.properties?.id;
@@ -2648,6 +2687,7 @@ export const ProductGen = (() => {
     }
 
     function _updateDraftLayer() {
+        _trackDraftChanges();
         if (!_map || !_map.getSource(SRC_DRAFT)) return;
         const features = [];
         if (_draftCoords.length) {
@@ -2666,6 +2706,7 @@ export const ProductGen = (() => {
 
     // Rebuild the contour fill and its explicit closed outline geometry.
     function _updateContourLayer() {
+        _workspaceChanged();
         if (!_map || !_map.getSource(SRC_CONTOUR)) return;
         const contourProperties = p => {
             const fillPattern = p.fillPattern || 'solid';
@@ -2790,6 +2831,7 @@ export const ProductGen = (() => {
     }
 
     function _updateFrontLayer() {
+        _workspaceChanged();
         if (!_map || !_map.getSource(SRC_FRONTS)) return;
         const features = [];
         _productsBackToFront().filter(p => p.kind === 'front' && p.visible !== false && (!_editProduct || p.id !== _editProduct.id))
@@ -2802,6 +2844,7 @@ export const ProductGen = (() => {
     }
 
     function _updateSymbolLayer() {
+        _workspaceChanged();
         if (!_map || !_map.getSource(SRC_SYMBOLS)) return;
         _products.filter(p => p.subKind === 'gempak' && p.visible !== false)
             .forEach(p => _ensureGempakImage(p.symbolId, p.color));
@@ -2827,6 +2870,7 @@ export const ProductGen = (() => {
     }
 
     function _updateGuideLayer() {
+        _workspaceChanged();
         const source = _map?.getSource(SRC_GUIDES);
         if (!source) return;
         const features = [];
@@ -2887,6 +2931,7 @@ export const ProductGen = (() => {
     }
 
     function _updateCountyAlertLayers() {
+        _workspaceChanged();
         const source = _map?.getSource(SRC_COUNTY_ALERTS);
         if (!source) return;
         const features = [];
@@ -3038,6 +3083,12 @@ export const ProductGen = (() => {
     function _updateForecastValidationStatus(issues, announce = false) {
         const status = _panel?.querySelector('#pg-forecast-validation');
         const button = _panel?.querySelector('#pg-validate-btn');
+        if (_assignmentTask) {
+            if (status) status.textContent = 'Forecast package';
+            if (button) button.disabled = true;
+            return;
+        }
+        if (button) button.disabled = false;
         const configuredContours = _products.filter(product =>
             product.kind === 'contour' && product.suiteId && product.forecastProductId
         );
@@ -3072,6 +3123,7 @@ export const ProductGen = (() => {
     }
 
     function _renderProductList() {
+        _workspaceChanged();
         const ul = _panel.querySelector('#pg-product-list');
         const validationIssues = validateForecastProducts(_products);
         const issuesByProductId = _issuesByProductId(validationIssues);
@@ -3371,9 +3423,11 @@ export const ProductGen = (() => {
         if (props.kind === 'front' && geometry.type === 'LineString') {
             if (!Array.isArray(geometry.coordinates) || geometry.coordinates.length < 2 ||
                 !geometry.coordinates.every(_finiteCoordinate)) return null;
+            const controls = Array.isArray(props.controlCoordinates) && props.controlCoordinates.length >= 2 &&
+                props.controlCoordinates.every(_finiteCoordinate) ? props.controlCoordinates : geometry.coordinates;
             return {
                 ...common,
-                coords: geometry.coordinates.map(coord => [Number(coord[0]), Number(coord[1])]),
+                coords: controls.map(coord => [Number(coord[0]), Number(coord[1])]),
                 width: Number(props.width) || 2.5,
                 frontType: FRONT_CFG[props.frontType] ? props.frontType : 'trough',
                 pipSide: props.pipSide === 'left' ? 'left' : 'right',
@@ -3462,8 +3516,8 @@ export const ProductGen = (() => {
         _setHint(`Imported ${imported.length} product(s)${issues.length ? ` · ${issues.length} validation issue(s)` : ''}`);
     }
 
-    function _exportGeoJSON() {
-        const validationIssues = validateForecastProducts(_products);
+    async function _exportGeoJSON() {
+        const validationIssues = _assignmentTask ? [] : validateForecastProducts(_products);
         _updateForecastValidationStatus(validationIssues);
         if (validationIssues.length) {
             const preview = validationIssues.slice(0, 5)
@@ -3476,6 +3530,12 @@ export const ProductGen = (() => {
             );
             if (!shouldExport) return;
         }
+
+        await _downloadCollection(_buildCollection());
+    }
+
+    function _buildCollection() {
+        const validationIssues = _assignmentTask ? [] : validateForecastProducts(_products);
 
         // Build a FeatureCollection with all products in their natural geometries
         const features = [];
@@ -3504,8 +3564,9 @@ export const ProductGen = (() => {
             } else if (p.kind === 'front') {
                 features.push({
                     type: 'Feature',
-                    geometry: { type: 'LineString', coordinates: p.coords },
-                    properties: { kind: 'front', id: p.id, name: p.name, color: p.color, width: p.width, frontType: p.frontType, pipSide: p.pipSide || 'right', label: p.label || '' },
+                    geometry: { type: 'LineString', coordinates: _assignmentTask ? _smoothFront(p.coords) : p.coords },
+                    properties: { kind: 'front', id: p.id, name: p.name, color: p.color, width: p.width, frontType: p.frontType, pipSide: p.pipSide || 'right', label: p.label || '',
+                        ...(_assignmentTask ? {controlCoordinates:p.coords} : {}) },
                 });
             } else if (p.kind === 'text') {
                 features.push({
@@ -3555,22 +3616,40 @@ export const ProductGen = (() => {
                 version: product.suiteVersion,
                 label: getForecastSuite(product.suiteId)?.label || product.suiteId,
             }])).values()];
-        const fc  = JSON.stringify({
+        const collection = {
             type: 'FeatureCollection',
             schemaVersion: 1,
             forecastSuites: configuredSuites,
             forecastValidation: {
-                valid: validationIssues.length === 0,
+                valid: _assignmentTask ? null : validationIssues.length === 0,
+                performed: !_assignmentTask,
                 issueCount: validationIssues.length,
                 issues: validationIssues,
             },
             productOrder: _products.map(product => product.id),
             features,
-        }, null, 2);
-        const a   = document.createElement('a');
-        a.href    = 'data:application/json,' + encodeURIComponent(fc);
-        a.download = 'products.geojson';
-        a.click();
+        };
+        return collection;
+    }
+
+    async function _downloadCollection(collection) {
+        const button = _panel.querySelector('#pg-export-btn');
+        button.disabled = true;
+        try {
+            const result = await productExportBlob(collection);
+            const url = URL.createObjectURL(result.blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products.geojson';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            _setHint(result.attributed ? 'Exported and recorded under your signed-in account.' : 'Exported locally.');
+        } catch (error) {
+            _setHint('Export was not completed.');
+            window.alert(`Unable to export products: ${error.message}`);
+        } finally {
+            button.disabled = false;
+        }
     }
 
     function _setHint(msg) {
@@ -3582,5 +3661,76 @@ export const ProductGen = (() => {
         return { type: 'FeatureCollection', features: [] };
     }
 
-    return { init, open, close, toggle };
+    function getWorkspace() {
+        return JSON.parse(JSON.stringify({version:1, products:_products,
+            suiteId:_activeForecastSuiteId, productId:_activeForecastProductId, levelId:_activeForecastLevelId,
+            style:{color:_curColor,width:_curWidth,type:_curType,pattern:_curPattern,
+                patternDensity:_curPatternDensity,patternWidth:_curPatternWidth,text:_curText,
+                pressure:_curPressure,boxed:_curTextBoxed,background:_curTextBackground,
+                symbolId:_curGempakSymbolId,alertSignificance:_curAlertSignificance,
+                alertHazard:_curAlertHazard,alertNumber:_curAlertNumber},
+            drawing:{active:_drawing,tool:_activeTool,coords:_draftCoords,observations:_draftObservations}}));
+    }
+
+    function setWorkspace(workspace = {}, {suite = null, task = null, tool = null} = {}) {
+        _exitEditMode();
+        _enterTool(null);
+        _assignmentTask = task;
+        _products = JSON.parse(JSON.stringify(Array.isArray(workspace.products) ? workspace.products : []));
+        _nextId = Math.max(0, ..._products.map(p => Number(p.id) || 0)) + 1;
+        _undoStack = []; _redoStack = []; _activeCountyProduct = null;
+        const selector = _panel.querySelector('#pg-forecast-suite');
+        selector.querySelector('[data-assignment]')?.remove();
+        if (suite) {
+            registerRuntimeForecastSuite(suite);
+            const option = document.createElement('option');
+            option.value = suite.id; option.textContent = suite.label; option.dataset.assignment = 'true';
+            selector.appendChild(option);
+            selector.closest('details').open = true;
+        }
+        _activeForecastSuiteId = suite?.id || workspace.suiteId || 'free';
+        _activeForecastProductId = workspace.productId || null;
+        _activeForecastLevelId = workspace.levelId || null;
+        selector.value = _activeForecastSuiteId;
+        selector.disabled = Boolean(task);
+        _panel.querySelector('#pg-forecast-product').disabled = Boolean(task);
+        _refreshForecastProductOptions();
+        const drawing = workspace.drawing || {};
+        const activeTool = drawing.tool || tool;
+        if (task?.validAt && activeTool === 'front-isochrone') {
+            _curText = task.validAt;
+            _panel.querySelector('#pg-text-content').value = _curText;
+        }
+        if (activeTool) _enterTool(activeTool);
+        const style = workspace.style || {};
+        _curColor = style.color ?? _curColor; _curWidth = style.width ?? _curWidth;
+        _curType = style.type ?? _curType; _curPattern = style.pattern ?? _curPattern;
+        _curPatternDensity = style.patternDensity ?? _curPatternDensity;
+        _curPatternWidth = style.patternWidth ?? _curPatternWidth;
+        _curText = style.text ?? _curText; _curPressure = style.pressure ?? _curPressure;
+        _curTextBoxed = style.boxed ?? _curTextBoxed;
+        _curTextBackground = style.background ?? _curTextBackground;
+        _curGempakSymbolId = style.symbolId ?? _curGempakSymbolId;
+        _curAlertSignificance = style.alertSignificance ?? _curAlertSignificance;
+        _curAlertHazard = style.alertHazard ?? _curAlertHazard;
+        _curAlertNumber = style.alertNumber ?? _curAlertNumber;
+        for (const [id,value] of [['pg-color',_curColor],['pg-width',_curWidth],['pg-type',_curType],
+            ['pg-pattern',_curPattern],['pg-pattern-density',_curPatternDensity],['pg-pattern-width',_curPatternWidth],
+            ['pg-text-content',_curText],['pg-pressure-value',_curPressure],['pg-text-background',_curTextBackground],
+            ['pg-alert-significance',_curAlertSignificance],['pg-alert-hazard',_curAlertHazard],['pg-alert-number',_curAlertNumber]]) {
+            _panel.querySelector(`#${id}`).value = value;
+        }
+        _panel.querySelector('#pg-text-boxed').checked = _curTextBoxed;
+        _updateStylePanel();
+        _drawing = Boolean(drawing.active);
+        _draftCoords = drawing.coords || [];
+        _draftObservations = drawing.observations || [];
+        _mouseCoord = null;
+        _updateUndoRedoBtns();
+        _updateDraftLayer();
+        _updateAllLayers();
+        _renderProductList();
+    }
+
+    return { init, open, close, toggle, getWorkspace, getWorkspaceRevision, setWorkspace, getCollection:_buildCollection };
 })();

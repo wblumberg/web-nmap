@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 import unittest
 
-from api.services.dataset_status import _as_utc_datetime
+from backend.api.services.dataset_status import _as_utc_datetime
 
 
 class DatasetStatusTimeTests(unittest.TestCase):

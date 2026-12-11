@@ -18,7 +18,7 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from ...db.engine import get_engine
+from backend.data_access.postgres.engine import get_engine
 from .base import DataSource, AvailableTime
 
 
@@ -483,117 +483,73 @@ class ProfileDBSource(DataSource):
 
 
 class CycloneTrackDBSource(DataSource):
-    """DB-backed source for ATCF cyclone forecast track points.
-    
-    This source is backed by the `atcf_tracks` hypertable.
+    """NHC/Ensemble Tracker source with filter-aware cycle and point inventory."""
+    cycle_regex = 'DB_CYCLE'
+    fhr_regex = 'DB_FHR'
+    endpoint_type = 'geometry'
+    time_column = 'valid_time'
+    track_filters = True
+    source_group = 'Cyclone Tracks'
 
-    This is a service to retrieve the ATCF forecast points for a given cycle or model.
-
-    Exposes cycles/fhrs through list_times by returning one AvailableTime per
-    (cycle_time, fhr) pair. This allows existing catalog cycle endpoints to
-    work with DB-backed tracks.
-    """
-
-    cycle_regex:   str  = "DB_CYCLE"
-    fhr_regex:     str  = "DB_FHR"
-    endpoint_type: str  = "geometry"
-    time_column:   str  = "valid_time"
-
-    def __init__(
-        self,
-        source_id_: str,
-        label_: str,
-        source_type: str = "MISC",
-        data_category: str = "cyclone_tracks",
-        default_selected: int = 1,
-        timeline_hours: int = 240,
-        table: str = "atcf_tracks",
-    ):
-        """Initialize the instance."""
-        self._source_id = source_id_
-        self._label = label_
-        self.source_type = source_type
-        self.data_category = data_category
-        self.default_selected = default_selected
-        self.timeline_hours = timeline_hours
-        self.table = table
-        self._engine: AsyncEngine = get_engine()
+    def __init__(self, source_id_, label_, source_type='MISC', data_category='cyclone_tracks',
+                 default_selected=1, timeline_hours=240, table='atcf_tracks'):
+        self._source_id, self._label = source_id_, label_
+        self.source_type, self.data_category = source_type, data_category
+        self.default_selected, self.timeline_hours, self.table = default_selected, timeline_hours, table
+        self._engine = get_engine()
 
     @property
-    def source_id(self) -> str:
-        """Return the configured source identifier."""
+    def source_id(self):
         return self._source_id
 
     @property
-    def label(self) -> str:
-        """Return the human-readable source label."""
+    def label(self):
         return self._label
 
-    async def list_times(
-        self,
-        after: Optional[datetime] = None,
-        before: Optional[datetime] = None,
-        limit: int = 200,
-        params: dict[str, Any] | None = None,
-    ) -> list[AvailableTime]:
-        """Return the available dataset times for this source."""
-        after = after or datetime(1970, 1, 1, tzinfo=timezone.utc)
-        before = before or datetime.now(tz=timezone.utc)
-
-        sql = text(f"""
-            SELECT cycle_time, fhr, MIN(valid_time) AS valid_time
-            FROM {self.table}
-            WHERE source_id = :source_id
-              AND cycle_time BETWEEN :after AND :before
-            GROUP BY cycle_time, fhr
-            ORDER BY cycle_time DESC, fhr ASC
-            LIMIT :limit
-        """)
-        bind = {
-            "source_id": self._source_id,
-            "after": after,
-            "before": before,
-            "limit": limit,
-        }
-
+    async def list_times(self, after=None, before=None, limit=200, params=None):
+        from backend.data_access.postgres.atcf_sql import track_where
+        params = params or {}
+        where, bind = track_where(self.source_id, params)
+        if not params.get('cycle'):
+            if after is not None:
+                where += ' AND cycle_time >= :after'
+                bind['after'] = after
+            if before is not None:
+                where += ' AND cycle_time <= :before'
+                bind['before'] = before
+        sql = text('SELECT cycle_time, fhr, MIN(valid_time) AS valid_time FROM ' + self.table + where +
+                   ' GROUP BY cycle_time, fhr ORDER BY cycle_time DESC, fhr ASC LIMIT :limit')
         async with self._engine.connect() as conn:
-            res = await conn.execute(sql, bind)
-            rows = res.fetchall()
+            rows = (await conn.execute(sql, {**bind, 'limit': limit})).all()
+        return [AvailableTime(valid_time=r[2], key=f"{r[0]:%Y%m%d%H}_f{r[1]:03d}",
+                              cycle=r[0].strftime('%Y%m%d%H'), fhr=r[1]) for r in rows]
 
-        out: list[AvailableTime] = []
-        for row in rows:
-            cycle_time = row[0]
-            fhr = row[1]
-            valid_time = row[2]
-            cycle = cycle_time.strftime("%Y%m%d%H") if hasattr(cycle_time, "strftime") else str(cycle_time)
-            key = f"{cycle}_f{int(fhr):03d}"
-            out.append(
-                AvailableTime(
-                    valid_time=valid_time,
-                    key=key,
-                    path=None,
-                    cycle=cycle,
-                    fhr=int(fhr),
-                    size_bytes=None,
-                )
-            )
-        return out
+    async def track_cycles(self, after=None, before=None, limit=10, params=None):
+        from backend.data_access.postgres.atcf_sql import track_where
+        where, bind = track_where(self.source_id, params)
+        if after is not None:
+            where += ' AND cycle_time >= :after'
+            bind['after'] = after
+        if before is not None:
+            where += ' AND cycle_time <= :before'
+            bind['before'] = before
+        sql = text('SELECT cycle_time, array_agg(DISTINCT fhr ORDER BY fhr) AS fhrs FROM ' + self.table + where +
+                   ' GROUP BY cycle_time ORDER BY cycle_time DESC LIMIT :limit')
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(sql, {**bind, 'limit': limit})).all()
+        return [{'cycle': r[0].strftime('%Y%m%d%H'), 'cycle_time': r[0].isoformat(),
+                 'fhrs': r[1], 'fhr_count': len(r[1]), 'fhr_min': min(r[1]), 'fhr_max': max(r[1]),
+                 'keys': [f"{r[0]:%Y%m%d%H}_f{h:03d}" for h in r[1]]} for r in rows]
 
-    async def get_path(self, key: str):
-        """Return the database-backed path token for an available time."""
+    async def get_path(self, key):
         return None
 
-    async def most_recent(self, params: dict[str, Any] | None = None) -> Optional[AvailableTime]:
-        """Return the most recent available database time."""
-        sql = text(f"""
-            SELECT MAX(cycle_time) FROM {self.table} WHERE source_id = :source_id
-        """)
-        async with self._engine.connect() as conn:
-            cycle_time = await conn.scalar(sql, {"source_id": self._source_id})
-        if cycle_time is None:
+    async def most_recent(self, params=None):
+        cycles = await self.track_cycles(limit=1, params=params)
+        if not cycles:
             return None
-        cycle = cycle_time.strftime("%Y%m%d%H") if hasattr(cycle_time, "strftime") else str(cycle_time)
-        return AvailableTime(valid_time=cycle_time, key=cycle, path=None, cycle=cycle, fhr=None)
+        cycle = cycles[0]['cycle']
+        return AvailableTime(datetime.strptime(cycle, '%Y%m%d%H').replace(tzinfo=timezone.utc), cycle, cycle=cycle)
 
 
 class AircraftTrackDBSource(DataSource):

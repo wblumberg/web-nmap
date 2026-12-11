@@ -1,0 +1,29 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: noaa-gfs-forecast
+source_id: DYNAMICAL_GFS
+label: NOAA GFS
+mode: deterministic
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours:
+- 6
+- 12
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  temperature_2m:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: temperature_2m
+    input_units: degree_Celsius
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: degree_Celsius
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - identity

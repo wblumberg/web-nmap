@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "firstFrameRestart": true,
+      "frames": 10,
+      "reloads": 77,
+      "skip": 1,
+      "source": "MRMS_CONUS_RotationTrack60min"
+    },
+    {
+      "firstFrameRestart": true,
+      "frames": 10,
+      "reloads": 77,
+      "skip": 2,
+      "source": "MRMS_CONUS_RotationTrack60min"
+    },
+    {
+      "firstFrameRestart": true,
+      "frames": 10,
+      "reloads": 77,
+      "skip": 1,
+      "source": "GOES-E_CONUS_C08"
+    },
+    {
+      "firstFrameRestart": true,
+      "frames": 10,
+      "reloads": 77,
+      "skip": 2,
+      "source": "GOES-E_CONUS_C08"
+    }
+  ],
+  "control": false,
+  "done": true,
+  "errors": [],
+  "frame": {
+    "index": 1,
+    "key": "20261204_1712",
+    "skip": 2,
+    "source": "GOES-E_CONUS_C08"
+  },
+  "browser": "Headless Firefox",
+  "fixture": "Generated raster fields and warning polygons with actual product renderers; simulated incoming frames",
+  "gpuCacheFrames": 4,
+  "updatesPerCase": 3,
+  "focusedTestsPassed": 44,
+  "negativeControl": {
+    "behavior": "Old disconnected metadata maps",
+    "expectedStallReproduced": true,
+    "stalledFrame": {
+      "index": 9,
+      "key": "20261204_1718",
+      "skip": 1,
+      "source": "MRMS_CONUS_RotationTrack60min"
+    }
+  }
+}

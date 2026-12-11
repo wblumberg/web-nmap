@@ -1,0 +1,5775 @@
+{
+  "method": "One encoding per field across all sampled times; mixing ratios and SfcOA humidity held as Float32; mixed requires provisional error budget and zero additional sampled threshold changes.",
+  "models": {
+    "hrrr48": {
+      "field_count": 22,
+      "field_samples": 66,
+      "source_bytes": 109175134,
+      "unchanged_display_bytes": 58251688,
+      "proposed_mixed_bytes": 49701661,
+      "unchanged_display_reduction_percent": 46.643813599532656,
+      "proposed_mixed_reduction_percent": 54.475291965293124,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 1459.5569490000016,
+          "unchanged_display": 500.0481019999989,
+          "proposed_mixed": 508.30782200000357
+        },
+        "firefox": {
+          "current": 949.0,
+          "unchanged_display": 531.0,
+          "proposed_mixed": 545.0
+        }
+      }
+    },
+    "hrrr18": {
+      "field_count": 7,
+      "field_samples": 21,
+      "source_bytes": 26871868,
+      "unchanged_display_bytes": 16410620,
+      "proposed_mixed_bytes": 15092905,
+      "unchanged_display_reduction_percent": 38.930110850499865,
+      "proposed_mixed_reduction_percent": 43.833807906469325,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 473.83540399999947,
+          "unchanged_display": 173.82384900000216,
+          "proposed_mixed": 178.8289610000029
+        },
+        "firefox": {
+          "current": 303.0,
+          "unchanged_display": 182.0,
+          "proposed_mixed": 198.0
+        }
+      }
+    },
+    "gefs": {
+      "field_count": 20,
+      "field_samples": 60,
+      "source_bytes": 1267958,
+      "unchanged_display_bytes": 513768,
+      "proposed_mixed_bytes": 400225,
+      "unchanged_display_reduction_percent": 59.48067680475221,
+      "proposed_mixed_reduction_percent": 68.43546868271662,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 8.193352150000374,
+          "unchanged_display": 3.3767838499994474,
+          "proposed_mixed": 3.407818999999928
+        },
+        "firefox": {
+          "current": 6.949999999999996,
+          "unchanged_display": 4.899999999999998,
+          "proposed_mixed": 4.799999999999998
+        }
+      }
+    },
+    "ifs": {
+      "field_count": 19,
+      "field_samples": 57,
+      "source_bytes": 4417877,
+      "unchanged_display_bytes": 1719235,
+      "proposed_mixed_bytes": 1361985,
+      "unchanged_display_reduction_percent": 61.08458881947143,
+      "proposed_mixed_reduction_percent": 69.17105206867463,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 26.808345149999976,
+          "unchanged_display": 8.557430550000573,
+          "proposed_mixed": 9.214426149999872
+        },
+        "firefox": {
+          "current": 21.450000000000003,
+          "unchanged_display": 12.649999999999991,
+          "proposed_mixed": 13.599999999999993
+        }
+      }
+    },
+    "gfs": {
+      "field_count": 8,
+      "field_samples": 24,
+      "source_bytes": 2079118,
+      "unchanged_display_bytes": 883067,
+      "proposed_mixed_bytes": 771948,
+      "unchanged_display_reduction_percent": 57.526845518147596,
+      "proposed_mixed_reduction_percent": 62.871371418072464,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 12.141487400000187,
+          "unchanged_display": 4.430374799999845,
+          "proposed_mixed": 4.496491700000115
+        },
+        "firefox": {
+          "current": 10.099999999999998,
+          "unchanged_display": 6.85,
+          "proposed_mixed": 6.85
+        }
+      }
+    },
+    "sfcoa": {
+      "field_count": 25,
+      "field_samples": 75,
+      "source_bytes": 314012914,
+      "unchanged_display_bytes": 150787456,
+      "proposed_mixed_bytes": 129008926,
+      "unchanged_display_reduction_percent": 51.980492114410296,
+      "proposed_mixed_reduction_percent": 58.916044452872406,
+      "decoder_totals_ms": {
+        "node": {
+          "current": 4999.390913000007,
+          "unchanged_display": 741.614917999992,
+          "proposed_mixed": 762.4254060000021
+        },
+        "firefox": {
+          "current": 1335.0,
+          "unchanged_display": 763.0,
+          "proposed_mixed": 853.0
+        }
+      }
+    }
+  },
+  "fields": [
+    {
+      "model": "hrrr48",
+      "field": "geopotential_height_700hpa",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 4860042,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 403603,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.993896484375,
+        "displayed_max_error": 0.993896484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 403603,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.993896484375,
+        "displayed_max_error": 0.993896484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "temperature_700hpa",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 2350716,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1748503,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1748503,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "wind_u_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 3411840,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2404788,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00638580322265625,
+        "displayed_max_error": 0.00638580322265625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1785104,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04756813049316477,
+        "displayed_max_error": 0.052349090576171875,
+        "max_difference_from_current_display": 0.048828125,
+        "display_zeroed_nonzero_count": 20257,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "wind_v_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 3818669,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2651157,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.006916046142578125,
+        "displayed_max_error": 0.006916046142578125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1851123,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04612846374512003,
+        "displayed_max_error": 0.05039215087890625,
+        "max_difference_from_current_display": 0.046875,
+        "display_zeroed_nonzero_count": 39400,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "relative_humidity_700hpa",
+      "family": "humidity",
+      "units": "percent",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 4872457,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3872229,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.01181793212890625,
+        "displayed_max_error": 0.01181793212890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3872229,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.01181793212890625,
+        "displayed_max_error": 0.01181793212890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "temperature_2m",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 7015199,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4899076,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0074100494384765625,
+        "displayed_max_error": 0.0074100494384765625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4899076,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0074100494384765625,
+        "displayed_max_error": 0.0074100494384765625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "dewpoint_2m",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 7281941,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 5084410,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0073032379150390625,
+        "displayed_max_error": 0.0073032379150390625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 5084410,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0073032379150390625,
+        "displayed_max_error": 0.0073032379150390625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "pressure_msl",
+      "family": "pressure",
+      "units": "hPa",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 5076013,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 267060,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.5,
+        "displayed_max_error": 0.5,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 267060,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.5,
+        "displayed_max_error": 0.5,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "relative_humidity_2m",
+      "family": "humidity",
+      "units": "percent",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 8265536,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 5648131,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.02500152587890625,
+        "displayed_max_error": 0.02500152587890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 5648131,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.02500152587890625,
+        "displayed_max_error": 0.02500152587890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "composite_reflectivity",
+      "family": "reflectivity",
+      "units": "dBZ",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 1999669,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1783859,
+        "encoding": {
+          "dtype": "float16",
+          "units": "dBZ"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1533612,
+        "encoding": {
+          "dtype": "int16",
+          "units": "dBZ",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.05000000000000426,
+        "displayed_max_error": 0.0625,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "surface_cape",
+      "family": "instability",
+      "units": "J kg-1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 1354526,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 954959,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 954959,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "effective_layer_srh",
+      "family": "helicity",
+      "units": "m2 s-2",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 5239020,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3121084,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m2 s-2"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.20001220703125,
+        "displayed_max_error": 0.20001220703125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3121084,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m2 s-2"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.20001220703125,
+        "displayed_max_error": 0.20001220703125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "precipitation_rate",
+      "family": "precipitation",
+      "units": "mm h-1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 702695,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 223851,
+        "encoding": {
+          "dtype": "int16",
+          "units": "mm h-1",
+          "scale_factor": 0.01,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 7.32421875682121e-06,
+        "displayed_max_error": 0.05999755859375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 223851,
+        "encoding": {
+          "dtype": "int16",
+          "units": "mm h-1",
+          "scale_factor": 0.01,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 7.32421875682121e-06,
+        "displayed_max_error": 0.05999755859375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "precipitation_run_total",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 6081600,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2935058,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.25,
+        "displayed_max_error": 0.25,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2935058,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.25,
+        "displayed_max_error": 0.25,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "precipitation_type",
+      "family": "category",
+      "units": "1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 355848,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 147982,
+        "encoding": {
+          "dtype": "uint8",
+          "units": "1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 147982,
+        "encoding": {
+          "dtype": "uint8",
+          "units": "1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "snow_depth",
+      "family": "snow",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 765990,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 339176,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.011749267578125,
+        "displayed_max_error": 0.011749267578125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 339176,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.011749267578125,
+        "displayed_max_error": 0.011749267578125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "snow_water_equivalent",
+      "family": "snow",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 936905,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 423917,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0017499923706054688,
+        "displayed_max_error": 0.0017499923706054688,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 127849,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 0.001,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0005000000000000004,
+        "displayed_max_error": 0.0017499923706054688,
+        "max_difference_from_current_display": 0.001953125,
+        "display_zeroed_nonzero_count": 60596,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "aerosol_optical_thickness",
+      "family": "index",
+      "units": "1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 10896826,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4212872,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00011342763900756836,
+        "displayed_max_error": 0.00011342763900756836,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 336594,
+        "encoding": {
+          "dtype": "int16",
+          "units": "1",
+          "scale_factor": 0.001,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0005000000000000004,
+        "displayed_max_error": 0.0005693733692169189,
+        "max_difference_from_current_display": 0.00054931640625,
+        "display_zeroed_nonzero_count": 1962863,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "smoke_mass_density_8m",
+      "family": "other",
+      "units": "\u00b5g m-3",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 10020660,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4027148,
+        "encoding": {
+          "dtype": "float16",
+          "units": "\u00b5g m-3"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.02300262451171875,
+        "displayed_max_error": 0.02300262451171875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 1081080,
+        "current_display_zeroed_nonzero_count": 1081080,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4027148,
+        "encoding": {
+          "dtype": "float16",
+          "units": "\u00b5g m-3"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.02300262451171875,
+        "displayed_max_error": 0.02300262451171875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 1081080,
+        "current_display_zeroed_nonzero_count": 1081080,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "pbl_height",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 12213022,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 7399692,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.9833984375,
+        "displayed_max_error": 0.9833984375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 6022306,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.4835205078125,
+        "displayed_max_error": 1.4833984375,
+        "max_difference_from_current_display": 2.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "shear_0_6km_u",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 6839427,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 5406704,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.015354156494140625,
+        "displayed_max_error": 0.015354156494140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 4076374,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.04735107421875284,
+        "displayed_max_error": 0.0566253662109375,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 16854,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr48",
+      "field": "geopotential_height_500hpa",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F024",
+        "F048"
+      ],
+      "source_bytes": 4816533,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 296429,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.994140625,
+        "displayed_max_error": 1.994140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 296429,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.994140625,
+        "displayed_max_error": 1.994140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "geopotential_height_700hpa",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 4957777,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 418323,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.99462890625,
+        "displayed_max_error": 0.99462890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 418323,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.99462890625,
+        "displayed_max_error": 0.99462890625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "temperature_700hpa",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 2345214,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1741681,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1741681,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "wind_u_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 3399227,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2380532,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077838897705078125,
+        "displayed_max_error": 0.0077838897705078125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1789741,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04961566925048899,
+        "displayed_max_error": 0.054718017578125,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 12564,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "wind_v_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 3647506,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2558520,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0059967041015625,
+        "displayed_max_error": 0.0059967041015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1831596,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04974670410156534,
+        "displayed_max_error": 0.0528717041015625,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 30060,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "relative_humidity_700hpa",
+      "family": "humidity",
+      "units": "percent",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 4695794,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3802659,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.03089141845703125,
+        "displayed_max_error": 0.03089141845703125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3802659,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.03089141845703125,
+        "displayed_max_error": 0.03089141845703125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "temperature_2m",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 6380451,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4501350,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00952911376953125,
+        "displayed_max_error": 0.00952911376953125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 4501350,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00952911376953125,
+        "displayed_max_error": 0.00952911376953125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "hrrr18",
+      "field": "surface_cape",
+      "family": "instability",
+      "units": "J kg-1",
+      "samples": [
+        "F001",
+        "F009",
+        "F018"
+      ],
+      "source_bytes": 1445899,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1007555,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 1007555,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "geopotential_height_700hpa_mean",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 64548,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 14563,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 14563,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "geopotential_height_700hpa_spread",
+      "family": "height-spread",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 90271,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 34810,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.031219482421875,
+        "displayed_max_error": 0.031219482421875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 23695,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04999961853027557,
+        "displayed_max_error": 0.074981689453125,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "geopotential_height_500hpa_mean",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 63737,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 11154,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 2.0,
+        "displayed_max_error": 2.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 11154,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 2.0,
+        "displayed_max_error": 2.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "temperature_2m_mean",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 94055,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 43505,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078125,
+        "displayed_max_error": 0.0078125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 43505,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078125,
+        "displayed_max_error": 0.0078125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "temperature_850hpa_mean",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 93559,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 40069,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.007785797119140625,
+        "displayed_max_error": 0.007785797119140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 40069,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.007785797119140625,
+        "displayed_max_error": 0.007785797119140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "temperature_850hpa_spread",
+      "family": "temperature-spread",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 92644,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd3",
+        "compressed_bytes": 40281,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 3,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.001953125,
+        "displayed_max_error": 0.001953125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 12319,
+        "encoding": {
+          "dtype": "int16",
+          "units": "degree_Celsius",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.049998342990875244,
+        "displayed_max_error": 0.051464080810546875,
+        "max_difference_from_current_display": 0.05078125,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "pressure_msl_mean",
+      "family": "pressure",
+      "units": "hPa",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 62936,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8419,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.4998779296875,
+        "displayed_max_error": 0.4998779296875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8419,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.4998779296875,
+        "displayed_max_error": 0.4998779296875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "wind_u_10m_mean",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 98668,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 50133,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00691986083984375,
+        "displayed_max_error": 0.00691986083984375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 27932,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04997758865356472,
+        "displayed_max_error": 0.052987098693847656,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 546,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "wind_v_10m_mean",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 97870,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 49283,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0074596405029296875,
+        "displayed_max_error": 0.0074596405029296875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 27942,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04998798370361346,
+        "displayed_max_error": 0.0530242919921875,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 476,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "relative_humidity_2m_mean",
+      "family": "humidity",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 85947,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 34553,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0311279296875,
+        "displayed_max_error": 0.0311279296875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 34553,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0311279296875,
+        "displayed_max_error": 0.0311279296875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitation_run_total_mean",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 80899,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 40265,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.12451171875,
+        "displayed_max_error": 0.12451171875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 40265,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.12451171875,
+        "displayed_max_error": 0.12451171875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitation_interval_mean",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 72039,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 36606,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.012905120849609375,
+        "displayed_max_error": 0.012905120849609375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 36606,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.012905120849609375,
+        "displayed_max_error": 0.012905120849609375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitation_rate_mean",
+      "family": "precipitation",
+      "units": "mm h-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 76230,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 39471,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm h-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.001888275146484375,
+        "displayed_max_error": 0.001888275146484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 39471,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm h-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.001888275146484375,
+        "displayed_max_error": 0.001888275146484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitation_type_dominant",
+      "family": "category",
+      "units": "1",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 4116,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2122,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2122,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitation_type_prob_rain",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 36063,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 10702,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 10702,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "wind_gust_prob_gt_30kt",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 14920,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 4281,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 4281,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "precipitable_water_prob_gt_1in",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 16193,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 4934,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 4934,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "snow_depth_mean",
+      "family": "snow",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 25259,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 12148,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.00024068355560302734,
+        "displayed_max_error": 0.00024068355560302734,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 7985,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 0.001,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00048387825489043523,
+        "displayed_max_error": 0.0006986856460571289,
+        "max_difference_from_current_display": 0.00048828125,
+        "display_zeroed_nonzero_count": 243,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "surface_cape_prob_gt_1000jkg",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 7340,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd3",
+        "compressed_bytes": 2239,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 3,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd3",
+        "compressed_bytes": 2239,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 3.225806451612903,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 3,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.6916425045774304e-06,
+        "displayed_max_error": 0.030242919921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gefs",
+      "field": "pressure_msl_spread",
+      "family": "pressure",
+      "units": "hPa",
+      "samples": [
+        "F003",
+        "F072",
+        "F384"
+      ],
+      "source_bytes": 90664,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 34230,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.00390625,
+        "displayed_max_error": 0.00390625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 7469,
+        "encoding": {
+          "dtype": "int16",
+          "units": "hPa",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0499981403350831,
+        "displayed_max_error": 0.05305004119873047,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "geopotential_height_700hpa_mean",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 235356,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 32907,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.99853515625,
+        "displayed_max_error": 0.99853515625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 32907,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.99853515625,
+        "displayed_max_error": 0.99853515625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "geopotential_height_700hpa_spread",
+      "family": "height-spread",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 350629,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 131926,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.03115081787109375,
+        "displayed_max_error": 0.03115081787109375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 62082,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04999952316284251,
+        "displayed_max_error": 0.074432373046875,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "geopotential_height_500hpa_mean",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 233384,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 25157,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.9990234375,
+        "displayed_max_error": 1.9990234375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 25157,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.9990234375,
+        "displayed_max_error": 1.9990234375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "temperature_2m_mean",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 362016,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 165349,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 165349,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "temperature_850hpa_mean",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 345998,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 145309,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077190399169921875,
+        "displayed_max_error": 0.0077190399169921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 145309,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077190399169921875,
+        "displayed_max_error": 0.0077190399169921875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "temperature_850hpa_spread",
+      "family": "temperature-spread",
+      "units": "degree_Celsius",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 364771,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 150936,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0009763240814208984,
+        "displayed_max_error": 0.0009763240814208984,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 34257,
+        "encoding": {
+          "dtype": "int16",
+          "units": "degree_Celsius",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04999926686286926,
+        "displayed_max_error": 0.050757646560668945,
+        "max_difference_from_current_display": 0.05078125,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "pressure_msl_mean",
+      "family": "pressure",
+      "units": "hPa",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 247226,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 30986,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.5,
+        "displayed_max_error": 0.5,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 30986,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.5,
+        "displayed_max_error": 0.5,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "wind_u_10m_mean",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 384609,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 186697,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0038928985595703125,
+        "displayed_max_error": 0.0038928985595703125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd3",
+        "compressed_bytes": 103187,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 3,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.04999179840087997,
+        "displayed_max_error": 0.053116798400878906,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 1923,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "wind_v_10m_mean",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 382751,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 185127,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077800750732421875,
+        "displayed_max_error": 0.0077800750732421875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 103034,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04999895095825213,
+        "displayed_max_error": 0.05465507507324219,
+        "max_difference_from_current_display": 0.0546875,
+        "display_zeroed_nonzero_count": 1604,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "relative_humidity_2m_mean",
+      "family": "humidity",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 347531,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 135102,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.03125,
+        "displayed_max_error": 0.03125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 135102,
+        "encoding": {
+          "dtype": "float16",
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.03125,
+        "displayed_max_error": 0.03125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitation_run_total_mean",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 303616,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 150679,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0631103515625,
+        "displayed_max_error": 0.0631103515625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 150679,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0631103515625,
+        "displayed_max_error": 0.0631103515625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitation_interval_mean",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 240331,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 121652,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0076885223388671875,
+        "displayed_max_error": 0.0076885223388671875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 121652,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0076885223388671875,
+        "displayed_max_error": 0.0076885223388671875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitation_rate_mean",
+      "family": "precipitation",
+      "units": "mm h-1",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 245306,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 132575,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm h-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.00726318359375,
+        "displayed_max_error": 0.00726318359375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 132575,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm h-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.00726318359375,
+        "displayed_max_error": 0.00726318359375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitation_type_dominant",
+      "family": "category",
+      "units": "1",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 16101,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 7756,
+        "encoding": {
+          "dtype": "uint8",
+          "units": "1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 7756,
+        "encoding": {
+          "dtype": "uint8",
+          "units": "1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitation_type_prob_rain",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 174063,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 55969,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 55969,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "wind_gust_prob_gt_30kt",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 62645,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 18270,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 18270,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "precipitable_water_prob_gt_1in",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 53640,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 16927,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 16927,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "snow_depth_mean",
+      "family": "snow",
+      "units": "m",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 33220,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 14948,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0009467601776123047,
+        "displayed_max_error": 0.0009467601776123047,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 9824,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 0.001,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0004999859333038315,
+        "displayed_max_error": 0.0012295246124267578,
+        "max_difference_from_current_display": 0.001953125,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "ifs",
+      "field": "most_unstable_cape_prob_gt_1000jkg",
+      "family": "probability",
+      "units": "percent",
+      "samples": [
+        "F003",
+        "F072",
+        "F144"
+      ],
+      "source_bytes": 34684,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 10963,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "event_count_packed-byte-zstd6",
+        "compressed_bytes": 10963,
+        "encoding": {
+          "dtype": "uint8",
+          "scale_factor": 1.9607843137254901,
+          "add_offset": 0.0,
+          "units": "percent"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 3.5903033079875968e-06,
+        "displayed_max_error": 0.0306396484375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "geopotential_height_700hpa",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 250496,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 41998,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.998291015625,
+        "displayed_max_error": 0.998291015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 41998,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.998291015625,
+        "displayed_max_error": 0.998291015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "temperature_700hpa",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 338407,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 147534,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0038280487060546875,
+        "displayed_max_error": 0.0038280487060546875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 147534,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0038280487060546875,
+        "displayed_max_error": 0.0038280487060546875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "wind_u_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 357381,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 166308,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.011219024658203125,
+        "displayed_max_error": 0.011219024658203125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 115265,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.04940032958984375,
+        "displayed_max_error": 0.058719635009765625,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 606,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "wind_v_700hpa",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 370008,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 173721,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.01552581787109375,
+        "displayed_max_error": 0.01552581787109375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 113645,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.049102401733396306,
+        "displayed_max_error": 0.058223724365234375,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 738,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "temperature_2m",
+      "family": "temperature",
+      "units": "degree_Celsius",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 332209,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 162453,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077152252197265625,
+        "displayed_max_error": 0.0077152252197265625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 162453,
+        "encoding": {
+          "dtype": "float16",
+          "units": "degree_Celsius"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077152252197265625,
+        "displayed_max_error": 0.0077152252197265625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "pressure_msl",
+      "family": "pressure",
+      "units": "hPa",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 248602,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 35450,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.499755859375,
+        "displayed_max_error": 0.499755859375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 35450,
+        "encoding": {
+          "dtype": "float16",
+          "units": "hPa"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.499755859375,
+        "displayed_max_error": 0.499755859375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "precipitation_run_total",
+      "family": "precipitation",
+      "units": "mm",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 113639,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 103014,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 103014,
+        "encoding": {
+          "dtype": "float16",
+          "units": "mm"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "gfs",
+      "field": "surface_cape",
+      "family": "instability",
+      "units": "J kg-1",
+      "samples": [
+        "F001",
+        "F120",
+        "F384"
+      ],
+      "source_bytes": 68376,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 52589,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 52589,
+        "encoding": {
+          "dtype": "int16",
+          "units": "J kg-1",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "hght_700mb",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 10782430,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 828602,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 828602,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "tmpk_700mb",
+      "family": "temperature",
+      "units": "K",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 10887767,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1082354,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 1082354,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "uwin_700mb",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 16559308,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 6673643,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078125,
+        "displayed_max_error": 0.0078125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 2959430,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.05000000000000071,
+        "displayed_max_error": 0.05624961853027344,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 24865,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "vwin_700mb",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 17272385,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 7005934,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078125,
+        "displayed_max_error": 0.0078125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-byte-zstd6",
+        "compressed_bytes": 2968657,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.05000000000000071,
+        "displayed_max_error": 0.05601692199707031,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 50176,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "tmpk_2m",
+      "family": "temperature",
+      "units": "K",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 12014893,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2343769,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2343769,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "dwpk_2m",
+      "family": "temperature",
+      "units": "K",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 12431249,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2377484,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2377484,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "pres_msl",
+      "family": "pressure",
+      "units": "Pa",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 4070447,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "scaled_float16-byte-zstd6",
+        "compressed_bytes": 260025,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 50.0,
+        "displayed_max_error": 50.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      },
+      "proposed_mixed": {
+        "candidate": "scaled_float16-byte-zstd6",
+        "compressed_bytes": 260025,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 50.0,
+        "displayed_max_error": 50.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "pres_sfc",
+      "family": "pressure",
+      "units": "Pa",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 6474843,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "scaled_float16-bit-zstd6",
+        "compressed_bytes": 3307871,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 50.0,
+        "displayed_max_error": 50.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      },
+      "proposed_mixed": {
+        "candidate": "scaled_float16-bit-zstd6",
+        "compressed_bytes": 3307871,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 50.0,
+        "displayed_max_error": 50.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "relh_2m",
+      "family": "humidity",
+      "units": "%",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 15952269,
+      "hold_reason": "Units metadata says percent but observed values are approximately 0..1; resolve fraction/percent normalization before lossy packing.",
+      "unchanged_display": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15697695,
+        "encoding": {
+          "dtype": "float32",
+          "units": "%"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.00048828125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15697695,
+        "encoding": {
+          "dtype": "float32",
+          "units": "%"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 0.00048828125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "sb_cape",
+      "family": "instability",
+      "units": "J kg-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 9602226,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3731861,
+        "encoding": {
+          "dtype": "float16",
+          "units": "J kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.9990234375,
+        "displayed_max_error": 1.9990234375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 3731861,
+        "encoding": {
+          "dtype": "float16",
+          "units": "J kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.9990234375,
+        "displayed_max_error": 1.9990234375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "ml_cape",
+      "family": "instability",
+      "units": "J kg-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 7723780,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2989365,
+        "encoding": {
+          "dtype": "float16",
+          "units": "J kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2989365,
+        "encoding": {
+          "dtype": "float16",
+          "units": "J kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.0,
+        "displayed_max_error": 1.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "srh_0_1km",
+      "family": "helicity",
+      "units": "m2 s-2",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 18508464,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8059669,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m2 s-2"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.2362060546875,
+        "displayed_max_error": 0.2362060546875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8059669,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m2 s-2"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.2362060546875,
+        "displayed_max_error": 0.2362060546875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "stp_eff",
+      "family": "index",
+      "units": "1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 969806,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 322045,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0019474029541015625,
+        "displayed_max_error": 0.0019474029541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 2,
+        "current_display_zeroed_nonzero_count": 2,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 322045,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0019474029541015625,
+        "displayed_max_error": 0.0019474029541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 2,
+        "current_display_zeroed_nonzero_count": 2,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "scp",
+      "family": "index",
+      "units": "1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 1231498,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 429276,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.015598297119140625,
+        "displayed_max_error": 0.015598297119140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 429276,
+        "encoding": {
+          "dtype": "float16",
+          "units": "1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.015598297119140625,
+        "displayed_max_error": 0.015598297119140625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "lapse_rate_700_500hPa",
+      "family": "lapse-rate",
+      "units": "K km-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 14594680,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 4848780,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K km-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0038976669311523438,
+        "displayed_max_error": 0.0038976669311523438,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 4848780,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K km-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0038976669311523438,
+        "displayed_max_error": 0.0038976669311523438,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "mixr_250mb",
+      "family": "mixing-ratio",
+      "units": "kg kg-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 15682412,
+      "hold_reason": "Keep physical Float32 until scaled backing for tiny mixing ratios is validated; existing display underflow is recorded.",
+      "unchanged_display": {
+        "candidate": "float32-byte-zstd6",
+        "compressed_bytes": 15123908,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 1.1903466656804085e-07,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float32-byte-zstd6",
+        "compressed_bytes": 15123908,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 1.1903466656804085e-07,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "mixr_2m",
+      "family": "mixing-ratio",
+      "units": "kg kg-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 15763150,
+      "hold_reason": "Keep physical Float32 until scaled backing for tiny mixing ratios is validated; existing display underflow is recorded.",
+      "unchanged_display": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15450138,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 7.62939453125e-06,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15450138,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 7.62939453125e-06,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "mixr_700mb",
+      "family": "mixing-ratio",
+      "units": "kg kg-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 16012584,
+      "hold_reason": "Keep physical Float32 until scaled backing for tiny mixing ratios is validated; existing display underflow is recorded.",
+      "unchanged_display": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15713599,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 3.814697265625e-06,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 203,
+        "current_display_zeroed_nonzero_count": 203,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float32-bit-zstd6",
+        "compressed_bytes": 15713599,
+        "encoding": {
+          "dtype": "float32",
+          "units": "kg kg-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0,
+        "displayed_max_error": 3.814697265625e-06,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 203,
+        "current_display_zeroed_nonzero_count": 203,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "pwat",
+      "family": "column-water",
+      "units": "kg m-2",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 15812047,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-bit-zstd6",
+        "compressed_bytes": 6056594,
+        "encoding": {
+          "dtype": "float16",
+          "units": "kg m-2"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.0298004150390625,
+        "displayed_max_error": 0.0298004150390625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 5939349,
+        "encoding": {
+          "dtype": "int16",
+          "units": "kg m-2",
+          "scale_factor": 0.01,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.005000000000002558,
+        "displayed_max_error": 0.0298004150390625,
+        "max_difference_from_current_display": 0.03125,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "hght_pbl",
+      "family": "height",
+      "units": "m",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 10703357,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 7068106,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.994873046875,
+        "displayed_max_error": 0.994873046875,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 6044546,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m",
+          "scale_factor": 1.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.49493408203125,
+        "displayed_max_error": 1.494873046875,
+        "max_difference_from_current_display": 2.0,
+        "display_zeroed_nonzero_count": 1,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "ml_lcl_pres",
+      "family": "pressure",
+      "units": "Pa",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 14256987,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "scaled_float16-bit-zstd6",
+        "compressed_bytes": 4684394,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 25.0,
+        "displayed_max_error": 25.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      },
+      "proposed_mixed": {
+        "candidate": "scaled_float16-bit-zstd6",
+        "compressed_bytes": 4684394,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 25.0,
+        "displayed_max_error": 25.0,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "uwin_10m",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 18814564,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8339832,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0077877044677734375,
+        "displayed_max_error": 0.0077877044677734375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 3725262,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.05000000000000071,
+        "displayed_max_error": 0.05588340759277344,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 115487,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "vwin_10m",
+      "family": "wind",
+      "units": "m s-1",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 18567210,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 8128599,
+        "encoding": {
+          "dtype": "float16",
+          "units": "m s-1"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.0078067779541015625,
+        "displayed_max_error": 0.0078067779541015625,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 3627686,
+        "encoding": {
+          "dtype": "int16",
+          "units": "m s-1",
+          "scale_factor": 0.1,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 0.050000000000000266,
+        "displayed_max_error": 0.0554351806640625,
+        "max_difference_from_current_display": 0.0625,
+        "display_zeroed_nonzero_count": 96057,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "thetae_2m",
+      "family": "temperature",
+      "units": "K",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 12799953,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2968678,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      },
+      "proposed_mixed": {
+        "candidate": "float16-byte-zstd6",
+        "compressed_bytes": 2968678,
+        "encoding": {
+          "dtype": "float16",
+          "units": "K"
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 0.125,
+        "displayed_max_error": 0.125,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    },
+    {
+      "model": "sfcoa",
+      "field": "vpd",
+      "family": "pressure",
+      "units": "Pa",
+      "samples": [
+        "20261115_2200_final_383e0193f99d46cd",
+        "20261116_0100_final_e6e35c3948c969bf",
+        "20261116_0300_firstguess_a34456506a672ff6"
+      ],
+      "source_bytes": 16524605,
+      "hold_reason": null,
+      "unchanged_display": {
+        "candidate": "scaled_float16-byte-zstd6",
+        "compressed_bytes": 7295235,
+        "encoding": {
+          "dtype": "float16",
+          "units": "Pa",
+          "scale_factor": 100.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "byte"
+        },
+        "storage_max_error": 1.562255859375,
+        "displayed_max_error": 1.562255859375,
+        "max_difference_from_current_display": 0.0,
+        "display_zeroed_nonzero_count": 0,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": true
+      },
+      "proposed_mixed": {
+        "candidate": "packed-bit-zstd6",
+        "compressed_bytes": 3524483,
+        "encoding": {
+          "dtype": "int16",
+          "units": "Pa",
+          "scale_factor": 10.0,
+          "add_offset": 0.0
+        },
+        "compressor": {
+          "cname": "zstd",
+          "clevel": 6,
+          "shuffle": "bit"
+        },
+        "storage_max_error": 5.0,
+        "displayed_max_error": 6.24609375,
+        "max_difference_from_current_display": 6.25,
+        "display_zeroed_nonzero_count": 82004,
+        "current_display_zeroed_nonzero_count": 0,
+        "publisher_extension_required": false
+      }
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "model": "hrrr48",
+      "source_store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F001",
+      "field": "snow_depth",
+      "hour": "F001",
+      "family": "snow",
+      "reference_key": "hrrr48/snow_depth/F001",
+      "cells": 1905141,
+      "source_bytes": 271468,
+      "units": "m",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.002,
+      "source_min": 0.0,
+      "source_max": 45.124000549316406,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "hrrr48",
+      "source_store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F024",
+      "field": "precipitation_run_total",
+      "hour": "F024",
+      "family": "precipitation",
+      "reference_key": "hrrr48/precipitation_run_total/F024",
+      "cells": 1905141,
+      "source_bytes": 2410628,
+      "units": "mm",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.0625,
+      "source_min": 0.0,
+      "source_max": 623.9299926757812,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "hrrr48",
+      "source_store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F024",
+      "field": "snow_depth",
+      "hour": "F024",
+      "family": "snow",
+      "reference_key": "hrrr48/snow_depth/F024",
+      "cells": 1905141,
+      "source_bytes": 261940,
+      "units": "m",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.002,
+      "source_min": 0.0,
+      "source_max": 45.332000732421875,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "hrrr48",
+      "source_store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F048",
+      "field": "precipitation_run_total",
+      "hour": "F048",
+      "family": "precipitation",
+      "reference_key": "hrrr48/precipitation_run_total/F048",
+      "cells": 1905141,
+      "source_bytes": 3083998,
+      "units": "mm",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.0625,
+      "source_min": 0.0,
+      "source_max": 685.530029296875,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "hrrr48",
+      "source_store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F048",
+      "field": "snow_depth",
+      "hour": "F048",
+      "family": "snow",
+      "reference_key": "hrrr48/snow_depth/F048",
+      "cells": 1905141,
+      "source_bytes": 232582,
+      "units": "m",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.002,
+      "source_min": 0.0,
+      "source_max": 45.527000427246094,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "gefs",
+      "source_store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+      "sample": "F384",
+      "field": "precipitation_run_total_mean",
+      "hour": "F384",
+      "family": "precipitation",
+      "reference_key": "gefs/precipitation_run_total_mean/F384",
+      "cells": 10011,
+      "source_bytes": 31252,
+      "units": "mm",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.0625,
+      "source_min": 0.17225806415081024,
+      "source_max": 384.4599914550781,
+      "finite_cells": 10011,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "gfs",
+      "source_store": "/data/store/grid/dynamical/dynamical_gfs/2026111312.zarr",
+      "sample": "F120",
+      "field": "precipitation_run_total",
+      "hour": "F120",
+      "family": "precipitation",
+      "reference_key": "gfs/precipitation_run_total/F120",
+      "cells": 39621,
+      "source_bytes": 43064,
+      "units": "mm",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.0625,
+      "source_min": 0.0,
+      "source_max": 328.8125,
+      "finite_cells": 39621,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "gfs",
+      "source_store": "/data/store/grid/dynamical/dynamical_gfs/2026111312.zarr",
+      "sample": "F384",
+      "field": "precipitation_run_total",
+      "hour": "F384",
+      "family": "precipitation",
+      "reference_key": "gfs/precipitation_run_total/F384",
+      "cells": 39621,
+      "source_bytes": 57821,
+      "units": "mm",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.0625,
+      "source_min": 0.0,
+      "source_max": 498.25,
+      "finite_cells": 39621,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261115_2200_final_383e0193f99d46cd.zarr",
+      "sample": "20261115_2200_final_383e0193f99d46cd",
+      "field": "pres_msl",
+      "hour": "20261115_2200_final_383e0193f99d46cd",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_msl/20261115_2200_final_383e0193f99d46cd",
+      "cells": 1905141,
+      "source_bytes": 1369323,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 99845.0,
+      "source_max": 103121.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261115_2200_final_383e0193f99d46cd.zarr",
+      "sample": "20261115_2200_final_383e0193f99d46cd",
+      "field": "pres_sfc",
+      "hour": "20261115_2200_final_383e0193f99d46cd",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_sfc/20261115_2200_final_383e0193f99d46cd",
+      "cells": 1905141,
+      "source_bytes": 2155844,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 62730.0,
+      "source_max": 102670.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261115_2200_final_383e0193f99d46cd.zarr",
+      "sample": "20261115_2200_final_383e0193f99d46cd",
+      "field": "scp",
+      "hour": "20261115_2200_final_383e0193f99d46cd",
+      "family": "index",
+      "reference_key": "sfcoa/scp/20261115_2200_final_383e0193f99d46cd",
+      "cells": 1905141,
+      "source_bytes": 513100,
+      "units": "1",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.004,
+      "source_min": 0.0,
+      "source_max": 35.92184829711914,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261115_2200_final_383e0193f99d46cd.zarr",
+      "sample": "20261115_2200_final_383e0193f99d46cd",
+      "field": "ml_lcl_pres",
+      "hour": "20261115_2200_final_383e0193f99d46cd",
+      "family": "pressure",
+      "reference_key": "sfcoa/ml_lcl_pres/20261115_2200_final_383e0193f99d46cd",
+      "cells": 1905141,
+      "source_bytes": 4746450,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 37395.98828125,
+      "source_max": 96825.53125,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0100_final_e6e35c3948c969bf.zarr",
+      "sample": "20261116_0100_final_e6e35c3948c969bf",
+      "field": "pres_msl",
+      "hour": "20261116_0100_final_e6e35c3948c969bf",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_msl/20261116_0100_final_e6e35c3948c969bf",
+      "cells": 1905141,
+      "source_bytes": 1356015,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 100172.0,
+      "source_max": 103200.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0100_final_e6e35c3948c969bf.zarr",
+      "sample": "20261116_0100_final_e6e35c3948c969bf",
+      "field": "pres_sfc",
+      "hour": "20261116_0100_final_e6e35c3948c969bf",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_sfc/20261116_0100_final_e6e35c3948c969bf",
+      "cells": 1905141,
+      "source_bytes": 2161035,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 62830.0,
+      "source_max": 102800.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0100_final_e6e35c3948c969bf.zarr",
+      "sample": "20261116_0100_final_e6e35c3948c969bf",
+      "field": "ml_lcl_pres",
+      "hour": "20261116_0100_final_e6e35c3948c969bf",
+      "family": "pressure",
+      "reference_key": "sfcoa/ml_lcl_pres/20261116_0100_final_e6e35c3948c969bf",
+      "cells": 1905141,
+      "source_bytes": 4747218,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 36773.078125,
+      "source_max": 97082.515625,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0300_firstguess_a34456506a672ff6.zarr",
+      "sample": "20261116_0300_firstguess_a34456506a672ff6",
+      "field": "pres_msl",
+      "hour": "20261116_0300_firstguess_a34456506a672ff6",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_msl/20261116_0300_firstguess_a34456506a672ff6",
+      "cells": 1905141,
+      "source_bytes": 1345109,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 100348.0,
+      "source_max": 103150.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0300_firstguess_a34456506a672ff6.zarr",
+      "sample": "20261116_0300_firstguess_a34456506a672ff6",
+      "field": "pres_sfc",
+      "hour": "20261116_0300_firstguess_a34456506a672ff6",
+      "family": "pressure",
+      "reference_key": "sfcoa/pres_sfc/20261116_0300_firstguess_a34456506a672ff6",
+      "cells": 1905141,
+      "source_bytes": 2157964,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 62780.0,
+      "source_max": 102800.0,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0300_firstguess_a34456506a672ff6.zarr",
+      "sample": "20261116_0300_firstguess_a34456506a672ff6",
+      "field": "scp",
+      "hour": "20261116_0300_firstguess_a34456506a672ff6",
+      "family": "index",
+      "reference_key": "sfcoa/scp/20261116_0300_firstguess_a34456506a672ff6",
+      "cells": 1905141,
+      "source_bytes": 330763,
+      "units": "1",
+      "normalize_pressure": false,
+      "additional_display_error_budget": 0.004,
+      "source_min": 0.0,
+      "source_max": 33.16644287109375,
+      "finite_cells": 1905141,
+      "mode": "packed",
+      "reason": "integer range/fill collision"
+    },
+    {
+      "model": "sfcoa",
+      "source_store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0300_firstguess_a34456506a672ff6.zarr",
+      "sample": "20261116_0300_firstguess_a34456506a672ff6",
+      "field": "ml_lcl_pres",
+      "hour": "20261116_0300_firstguess_a34456506a672ff6",
+      "family": "pressure",
+      "reference_key": "sfcoa/ml_lcl_pres/20261116_0300_firstguess_a34456506a672ff6",
+      "cells": 1905141,
+      "source_bytes": 4763319,
+      "units": "Pa",
+      "normalize_pressure": true,
+      "additional_display_error_budget": 50.0,
+      "source_min": 38086.7265625,
+      "source_max": 97159.3515625,
+      "finite_cells": 1905141,
+      "mode": "float16",
+      "reason": "Float16 overflow"
+    }
+  ]
+}

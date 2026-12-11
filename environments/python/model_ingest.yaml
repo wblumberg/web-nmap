@@ -1,0 +1,30 @@
+name: webnmap-model-ingest
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pytest>=8
+  - pyyaml>=6
+  - numpy>=1.26
+  - xarray>=2025.1.2
+  - dask>=2025.1
+  - zarr>=3.2,<4
+  - pyproj>=3.6
+  - contourpy>=1.2
+  - psycopg>=3.1
+  - python-dotenv>=1
+  - numcodecs>=0.16
+  # ECMWF open-data downloads and tropical-cyclone BUFR decoding.
+  - ecmwf-opendata>=0.3
+  - eccodes>=2.35
+  - python-eccodes>=2.35
+  - pandas>=2.2
+  - requests>=2.32
+  - netcdf4>=1.7
+  # Include ipython for interactive debugging and exploration.
+  - ipython
+  - pip:
+      - dynamical-catalog==1.1.0
+      - gribberish>=1.8.4

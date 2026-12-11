@@ -1,0 +1,136 @@
+{
+  "runtime": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "validTime": "2026-11-16T21:00:00Z",
+  "ni": 1799,
+  "nj": 1059,
+  "inputSigmaKm": 6,
+  "products": {
+    "sfcoa_hrrr_850mb_temperature_advection": {
+      "prepareMs": 857,
+      "makeLayersMs": 726,
+      "layers": [
+        "sfcoa_hrrr_850mb_temperature_advection_fill",
+        "sfcoa_hrrr_850mb_temperature_advection_height_contour",
+        "sfcoa_hrrr_850mb_temperature_advection_height_labels",
+        "sfcoa_hrrr_850mb_temperature_advection_temperature_contour",
+        "sfcoa_hrrr_850mb_temperature_advection_temperature_labels",
+        "sfcoa_hrrr_850mb_temperature_advection_barbs"
+      ],
+      "colorbars": 1,
+      "sample": {
+        "hght_850mb": 1578,
+        "tmpk_850mb": 277.75,
+        "uwin_850mb": 4.765625,
+        "vwin_850mb": 11.75,
+        "temperature_advection_c_per_hour": 0.178466796875
+      }
+    },
+    "sfcoa_hrrr_250mb_wind_divergence": {
+      "prepareMs": 326,
+      "makeLayersMs": 647,
+      "layers": [
+        "sfcoa_hrrr_250mb_wind_divergence_speed",
+        "sfcoa_hrrr_250mb_wind_divergence_height_contour",
+        "sfcoa_hrrr_250mb_wind_divergence_height_labels",
+        "sfcoa_hrrr_250mb_wind_divergence_negative_contour",
+        "sfcoa_hrrr_250mb_wind_divergence_negative_labels",
+        "sfcoa_hrrr_250mb_wind_divergence_positive_contour",
+        "sfcoa_hrrr_250mb_wind_divergence_positive_labels",
+        "sfcoa_hrrr_250mb_wind_divergence_barbs"
+      ],
+      "colorbars": 2,
+      "sample": {
+        "hght_250mb": 10704,
+        "uwin_250mb": 9.5546875,
+        "vwin_250mb": -19.34375,
+        "divergence_1e5_per_second": 0.6337890625
+      }
+    },
+    "sfcoa_hrrr_850mb_deformation_axes": {
+      "prepareMs": 337,
+      "makeLayersMs": 251,
+      "layers": [
+        "sfcoa_hrrr_850mb_deformation_axes_temperature_contour",
+        "sfcoa_hrrr_850mb_deformation_axes_temperature_labels",
+        "sfcoa_hrrr_850mb_deformation_axes_dilatation"
+      ],
+      "colorbars": 2,
+      "sample": {
+        "tmpk_850mb": 277.75,
+        "uwin_850mb": 4.765625,
+        "vwin_850mb": 11.75,
+        "total_deformation_1e5_per_second": 2.1953125
+      },
+      "temperatureContours": {
+        "min": -3.150390625,
+        "max": 23.265625,
+        "finite": 1701548,
+        "autoLevels": [
+          -2
+        ],
+        "float32AutoLevels": [
+          -2,
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22
+        ],
+        "requestedLevels": [
+          -2,
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22
+        ],
+        "levels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8",
+          "10",
+          "12",
+          "14",
+          "16",
+          "18",
+          "20",
+          "22",
+          "-2"
+        ],
+        "pathsByLevel": {
+          "0": 173,
+          "2": 181,
+          "4": 152,
+          "6": 162,
+          "8": 148,
+          "10": 172,
+          "12": 135,
+          "14": 110,
+          "16": 81,
+          "18": 56,
+          "20": 48,
+          "22": 20,
+          "-2": 119
+        }
+      }
+    }
+  },
+  "sourceBuffersPreserved": true,
+  "validation_scope": "Native local SfcOA inputs; actual browser worker/WASM, Autumnplot layer/colorbar construction, center sampling, and actual marching-squares temperature contour paths; excludes GPU upload/render and download timings"
+}

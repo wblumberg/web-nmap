@@ -41,8 +41,8 @@ class AvailableTime:
     valid_time  : datetime
     key         : str
     path        : Path | None   = None
-    cycle       : datetime | None = None
-    fhr         : int | None    = None
+    cycle       : datetime | str | None = None
+    fhr         : float | None    = None
     size_bytes  : int | None    = None
 
     def as_dict(self) -> dict:
@@ -51,7 +51,7 @@ class AvailableTime:
             "valid_time" : self.valid_time.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "key"        : self.key,
             "path"       : str(self.path) if self.path else None,
-            "cycle"      : self.cycle.strftime("%Y%m%d%H") if self.cycle else None,
+            "cycle"      : self.cycle.strftime("%Y%m%d%H") if isinstance(self.cycle, datetime) else self.cycle,
             "fhr"        : self.fhr,
             "size_bytes" : self.size_bytes,
         }

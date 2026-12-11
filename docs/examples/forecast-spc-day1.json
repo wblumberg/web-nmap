@@ -1,0 +1,197 @@
+{
+  "formatVersion": 1,
+  "definition": {
+    "id": "spc-day1-hazards",
+    "definitionVersion": 2,
+    "title": "SPC Day 1 Tornado, Hail and Wind Suite",
+    "description": "SPC-style hazard probabilities within 25 miles of a point. Set referenceTime to the desired UTC start of the Day 1 valid period (normally 12 UTC for a full-day exercise). This example collects the three probability products, not categorical outlooks or conditional intensity groups.",
+    "sources": [
+      "https://www.weather.gov/media/ctp/BasicSpotterTraining.pdf",
+      "https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/SPC_wx_outlks/MapServer"
+    ],
+    "regions": [
+      {
+        "id": "conus",
+        "label": "CONUS",
+        "description": "NOAA NCEI contiguous United States boundary, including coastal islands.",
+        "boundary": "noaa-ncei-conus"
+      }
+    ],
+    "timeWindows": [
+      {
+        "id": "day1",
+        "label": "Day 1 \u00b7 24-hour outlook",
+        "startOffsetHours": 0,
+        "endOffsetHours": 24
+      }
+    ],
+    "products": [
+      {
+        "id": "tornado",
+        "label": "Tornado probability",
+        "kind": "probability_area",
+        "event": {
+          "variable": "tornado_occurrence",
+          "qualifyingEvent": "Any tornado",
+          "spatialSupport": {
+            "kind": "within_radius_of_point",
+            "radiusMiles": 25
+          }
+        },
+        "forecast": {
+          "probabilityLevels": [
+            0.02,
+            0.05,
+            0.1,
+            0.15,
+            0.3,
+            0.45,
+            0.6
+          ],
+          "probabilityUnit": "fraction",
+          "representation": "cumulative_probability_isopleths",
+          "outsideContours": {
+            "meaning": "below_lowest_drawn_probability"
+          }
+        },
+        "presentation": {
+          "colors": [
+            "#008b00",
+            "#8b4726",
+            "#ffd700",
+            "#ff0000",
+            "#ff00ff",
+            "#912cee",
+            "#104e8b"
+          ]
+        }
+      },
+      {
+        "id": "hail",
+        "label": "Severe hail probability",
+        "kind": "probability_area",
+        "event": {
+          "variable": "hail_diameter",
+          "comparison": "greater_than_or_equal",
+          "thresholds": {
+            "values": [
+              1
+            ],
+            "unit": "in"
+          },
+          "spatialSupport": {
+            "kind": "within_radius_of_point",
+            "radiusMiles": 25
+          }
+        },
+        "forecast": {
+          "probabilityLevels": [
+            0.05,
+            0.15,
+            0.3,
+            0.45,
+            0.6
+          ],
+          "probabilityUnit": "fraction",
+          "representation": "cumulative_probability_isopleths",
+          "outsideContours": {
+            "meaning": "below_lowest_drawn_probability"
+          }
+        },
+        "presentation": {
+          "colors": [
+            "#8b4726",
+            "#ffd700",
+            "#ff0000",
+            "#ff00ff",
+            "#912cee"
+          ]
+        }
+      },
+      {
+        "id": "wind",
+        "label": "Severe wind probability",
+        "kind": "probability_area",
+        "event": {
+          "variable": "convective_wind_gust",
+          "comparison": "greater_than_or_equal",
+          "thresholds": {
+            "values": [
+              50
+            ],
+            "unit": "kt"
+          },
+          "qualifyingEvent": "Wind gusts at least 50 kt or thunderstorm wind damage",
+          "spatialSupport": {
+            "kind": "within_radius_of_point",
+            "radiusMiles": 25
+          }
+        },
+        "forecast": {
+          "probabilityLevels": [
+            0.05,
+            0.15,
+            0.3,
+            0.45,
+            0.6
+          ],
+          "probabilityUnit": "fraction",
+          "representation": "cumulative_probability_isopleths",
+          "outsideContours": {
+            "meaning": "below_lowest_drawn_probability"
+          }
+        },
+        "presentation": {
+          "colors": [
+            "#8b4726",
+            "#ffd700",
+            "#ff0000",
+            "#ff00ff",
+            "#912cee"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "productId": "tornado",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "hail",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true,
+        "eventThresholdValues": [
+          1
+        ]
+      },
+      {
+        "productId": "wind",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true,
+        "eventThresholdValues": [
+          50
+        ]
+      }
+    ],
+    "verification": {
+      "mode": "collect_only"
+    }
+  }
+}

@@ -18,8 +18,8 @@
  *       ProductGen     → UI panel for drawing products on the map
  *
  * The full flow (triggered by appController.init()):
- *   1. Fetch catalog → group products by source
- *   2. Create MapLibre map → wire toolbar + keyboard
+ *   1. Create MapLibre map → wire toolbar + keyboard
+ *   2. Fetch catalog → group products by source in parallel
  *   3. User clicks "Load Data" → LayerManager opens
  *   4. User applies → for each source:
  *        fetch times → time-match → fetch data → buildMultiLayers → add to map
@@ -36,10 +36,13 @@
  *   - Cloud top height algorithm from NMAP2
  */
 
+import {initializeSmoothing} from './services/smoothingWasm.js';
 import { init } from './controllers/appController.js';
 import {installGempakToolbarIcons} from './views/components/gempakToolbarIcons.js';
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
+    // Smoothing is optional; its download must not delay the blank basemap.
+    void initializeSmoothing();
     installGempakToolbarIcons();
     init().catch(err => {
         console.error('%c[NMAP]%c Fatal initialization error:',

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map glyphs · WebNMAP prototypes</title>
+  <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet">
+  <style>
+    :root {color-scheme:dark;font:14px/1.5 system-ui,sans-serif;color:#dfe9f6;background:#101925}
+    * {box-sizing:border-box} body {margin:0} button,select,input {font:inherit} button,select {background:#1b2d43;color:inherit;border:1px solid #45607d;border-radius:6px;padding:7px 10px}
+    button {cursor:pointer} button:hover {background:#304861} button:focus-visible,select:focus-visible,input:focus-visible {outline:2px solid #75dfc2}
+    #map {position:absolute;inset:0} .panel {position:absolute;z-index:2;background:#111e30f2;border:1px solid #425b77;border-radius:12px;box-shadow:0 8px 32px #0005}
+    #controls {left:18px;top:18px;width:294px;padding:18px;max-height:calc(100dvh - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:#45607d transparent}
+    .eyebrow {color:#79dfc3;font-size:11px;letter-spacing:.15em;text-transform:uppercase} h1 {font-size:24px;line-height:1.2;margin:7px 0 10px} h2 {font-size:19px;margin:0 0 8px} p {margin:8px 0;color:#aebfd4}
+    label {display:block;margin-top:13px;font-size:12px;color:#b4c6dc} label span {float:right;color:#e3edf8} select,input[type=range] {width:100%;margin-top:5px} input[type=checkbox] {accent-color:#79dfc3}
+    .row {display:flex;gap:7px;align-items:center;margin-top:12px}.row button {flex:1} .row label {margin:0}.tag {font-size:11px;border:1px solid #45607d;border-radius:5px;padding:2px 6px;color:#b4c6dc}
+    #legend {border-top:1px solid #344960;padding-top:10px;margin-top:15px;font-size:12px} .swatch {display:inline-block;width:17px;height:3px;vertical-align:middle;margin-right:7px}
+    #stats {font:11px/1.7 ui-monospace,monospace;color:#98adc6;margin-top:12px;white-space:pre-line} #status {font-size:12px;color:#79dfc3}
+    #detail {right:18px;top:18px;width:410px;padding:18px;max-height:calc(100dvh - 36px);overflow:auto} #detail[hidden] {display:none} #close {float:right;padding:2px 9px}
+    #detail canvas {display:block;width:100%;height:auto} #metadata {font-size:12px;color:#b4c6dc;white-space:pre-wrap;overflow-wrap:anywhere} .maplibregl-ctrl-attrib {font-size:10px}
+    @media(max-width:760px) {#controls {left:8px;top:8px;width:240px;padding:12px;max-height:55dvh} #detail {top:auto;bottom:8px;right:8px;width:min(390px,calc(100vw - 16px));max-height:60dvh} h1 {font-size:20px}}
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="Interactive map of synthetic glyphs"></div>
+  <aside id="controls" class="panel">
+    <div class="eyebrow">WebNMAP / Prototypes</div><h1>Weather in miniature</h1>
+    <span class="tag">Synthetic data only</span><p>Small charts, anchored to the map. Click a glyph to inspect its profile and metadata.</p>
+    <label>Glyph<select id="kind"><option value="skew">Skew-T</option><option value="pressure">Vertical profile · pressure</option><option value="height">Vertical profile · height AGL</option><option value="pie">Categorical pie</option></select></label>
+    <label>Chart size<span id="size-value"></span><input id="size" type="range" min="65" max="180" step="5" value="100"></label>
+    <label>Minimum spacing<span id="spacing-value"></span><input id="spacing" type="range" min="0" max="250" step="10" value="120"></label>
+    <label>Stations<select id="count"><option value="24">24 example stations</option><option value="120">120 stations</option><option value="500">500 stations</option><option value="1000">1,000 stations</option></select></label>
+    <label>Synthetic time<span id="frame-value"></span><input id="frame" type="range" min="0" max="11" step="1" value="0"></label>
+    <div class="row"><button id="play">Play</button><button id="reset">Reset map</button></div>
+    <div class="row"><button id="tilt">Tilt & rotate</button><button id="world">Dateline</button></div>
+    <label>Projection<select id="projection"><option value="mercator">Mercator</option><option value="globe">Globe</option></select></label>
+    <label><input id="visible" type="checkbox" checked> Show glyphs</label>
+    <div id="legend"></div><div id="stats"></div><p id="status" role="status">Loading map…</p>
+  </aside>
+  <aside id="detail" class="panel" hidden><button id="close" aria-label="Close detail">×</button><h2 id="station"></h2><canvas id="chart" width="720" height="900"></canvas><div id="metadata"></div></aside>
+  <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
+</body>
+</html>

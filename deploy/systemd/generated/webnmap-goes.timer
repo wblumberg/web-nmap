@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule WebNMAP goes ingest
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+RandomizedDelaySec=10s
+AccuracySec=1s
+Unit=webnmap-ingest@goes.service
+
+[Install]
+WantedBy=timers.target

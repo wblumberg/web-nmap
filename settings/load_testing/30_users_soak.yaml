@@ -1,0 +1,16 @@
+# Thirty-second ramp followed by five minutes at 30 users.
+# Combined benchmark submission bursts start at 60, 150, and 240 seconds.
+version: 1
+stages:
+  - duration_seconds: 10
+    users: 5
+    spawn_rate: 5
+  - duration_seconds: 10
+    users: 10
+    spawn_rate: 5
+  - duration_seconds: 10
+    users: 20
+    spawn_rate: 10
+  - duration_seconds: 300
+    users: 30
+    spawn_rate: 10

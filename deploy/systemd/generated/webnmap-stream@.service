@@ -1,0 +1,27 @@
+[Unit]
+Description=WebNMAP stream ingest (%i)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=15min
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=30s
+User=gblumberg
+Group=gblumberg
+WorkingDirectory=/home/gblumberg/dev/web-nmap
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=webnmap-%i
+UMask=0027
+NoNewPrivileges=true
+KillMode=control-group
+TimeoutStopSec=90s
+Nice=5
+ExecStart="/opt/miniforge3/envs/webnmap/bin/python" -u -m backend.ingest_pipelines.service_runner %i --kind stream
+
+[Install]
+WantedBy=multi-user.target

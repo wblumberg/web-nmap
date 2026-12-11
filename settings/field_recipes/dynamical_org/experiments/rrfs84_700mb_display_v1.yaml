@@ -1,0 +1,115 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: noaa-rrfs-forecast-84-hour-virtual
+source_id: DYNAMICAL_RRFS84
+label: RRFS · 84-hour
+mode: deterministic
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours: all
+# Minimum source members required by this recipe.
+minimum_members: 1
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 1
+max_output_gib: 96
+resolve_inputs: true
+product_suite: regional-v1
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  geopotential_height_700hpa:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: geopotential_height
+    group: pressure_level
+    # Native coordinate selections; pressure coordinate units must match the source.
+    selectors:
+      pressure_level: 700
+    input_units: m
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - identity
+    label: 700-mb geopotential height
+    style: height
+  temperature_700hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 700-mb temperature
+    style: temperature
+  wind_u_700hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 700-mb wind u
+    style: wind_component
+  wind_v_700hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 700-mb wind v
+    style: wind_component
+  relative_humidity_700hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 700-mb relative humidity
+    style: humidity
+unavailable_products: {}
+# Explicit numeric storage policy; changing precision can affect scientific results.
+storage_encoding:
+  # Settings schema version; independent of package and weather-data versions.
+  version: 1
+  # Compression choices are separate from numeric precision and packing.
+  compressor:
+    cname: zstd
+    clevel: 6
+    shuffle: byte
+  fields:
+    geopotential_height_700hpa:
+      # Stored numeric type; Float16 is lossy unless the field is exactly representable.
+      dtype: float16
+      units: m
+    temperature_700hpa:
+      dtype: float16
+      units: degree_Celsius
+    wind_u_700hpa:
+      dtype: int16
+      units: m s-1
+      # Physical value = stored value * scale_factor + add_offset.
+      scale_factor: 0.1
+    wind_v_700hpa:
+      dtype: int16
+      units: m s-1
+      scale_factor: 0.1
+    relative_humidity_700hpa:
+      dtype: uint8
+      units: percent
+      scale_factor: 1

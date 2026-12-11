@@ -1,0 +1,857 @@
+{
+  "schema": "webnmap-component-pipeline-comparison-v1",
+  "date": "2026-11-19",
+  "method": {
+    "event_selection": "phase=load, bounded by latestLoad.startedAt/completedAt; prior loads and playback excluded",
+    "readiness": "map-load-complete.durationMs; last renderer collection completion also checked",
+    "first_frame": "renderer-first-frame-ready timestamp minus map-load-start timestamp",
+    "request_bytes": "sum workerRequests.responseBytes for isChunk=true; consumed response bytes, not independently measured network traffic",
+    "metadata": "worker metadata cache replays appear in request metrics; do not count all entries as network requests",
+    "memory": "currentSnapshot estimates at export, not peak process/browser memory",
+    "cross_frame_overlap": "next frame first component-start occurs before previous frame last component-ready",
+    "limitations": "Two different products/cycles and frame counts; both use prototype. No contemporaneous prototype-off control or CPU profile."
+  },
+  "loads": [
+    {
+      "input_file": "web-nmap-diagnostics-2026-11-19T20-57-59-428Z.json",
+      "input_sha256": "236c3c704a2ee96de4fdfe2e11b68d420253b46053f28855518516ec84a47827",
+      "source": "DYNAMICAL_RRFS",
+      "product": "dynamical_suite_upper_air_500hpa_grid",
+      "cycle": "2026111812",
+      "lead_hours": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "start": "2026-11-19T20:57:11.341Z",
+      "end": "2026-11-19T20:57:25.843Z",
+      "complete_load_trace": true,
+      "load_events": 2877,
+      "full_loop_ms": 14502,
+      "first_frame_from_load_start_ms": 556,
+      "last_collection_from_load_start_ms": 14492,
+      "pipeline_configuration": {
+        "id": "1795121831369-234b8a87dd90b8",
+        "timestamp": "2026-11-19T20:57:11.369Z",
+        "type": "component-pipeline-start",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "frames": 85,
+        "maxFrames": 3,
+        "fetchConcurrency": 2,
+        "frameBundles": false,
+        "components": [
+          {
+            "id": "height",
+            "dataKeys": [
+              "geopotential_height_500hpa"
+            ]
+          },
+          {
+            "id": "temperature",
+            "dataKeys": [
+              "temperature_500hpa"
+            ]
+          },
+          {
+            "id": "shading",
+            "dataKeys": [
+              "relative_humidity_500hpa"
+            ]
+          },
+          {
+            "id": "wind",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          }
+        ]
+      },
+      "delivery_configuration": {
+        "id": "1795121831366-35de901b6a82a8",
+        "timestamp": "2026-11-19T20:57:11.366Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "frameBundles": false,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "component-fields"
+      },
+      "renderer_configuration": {
+        "id": "1795121831366-084cbe76ec02d",
+        "timestamp": "2026-11-19T20:57:11.366Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": true,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "chunk_requests": 425,
+      "chunk_bytes": 302820701,
+      "http_statuses": {
+        "200": 425
+      },
+      "indexeddb_hits": 0,
+      "metadata_metric_entries": 850,
+      "unique_metadata_backend_ids": 20,
+      "chunk_total_ms": {
+        "count": 425,
+        "median": 23,
+        "p95_lower_rank": 66,
+        "maximum": 124,
+        "sum": 12141
+      },
+      "field_fetch_decode_handoff_ms": {
+        "count": 425,
+        "median": 62,
+        "p95_lower_rank": 119,
+        "maximum": 183,
+        "sum": 27728
+      },
+      "worker_message_delivery_ms": {
+        "count": 425,
+        "median": 3,
+        "p95_lower_rank": 34,
+        "maximum": 53,
+        "sum": 3578
+      },
+      "contour_kernel_ms": {
+        "count": 170,
+        "median": 75.0,
+        "p95_lower_rank": 126,
+        "maximum": 148,
+        "sum": 13952
+      },
+      "contour_round_trip_ms": {
+        "count": 170,
+        "median": 88.0,
+        "p95_lower_rank": 145,
+        "maximum": 295,
+        "sum": 16830
+      },
+      "contour_vertices": 5213567,
+      "contour_grid_shapes": [
+        [
+          1799,
+          1059
+        ]
+      ],
+      "smoothing_total_ms": 0,
+      "line_kernel_ms": {
+        "count": 170,
+        "median": 6.0,
+        "p95_lower_rank": 12,
+        "maximum": 69,
+        "sum": 1195
+      },
+      "line_queue_ms": {
+        "count": 170,
+        "median": 0.0,
+        "p95_lower_rank": 0,
+        "maximum": 1,
+        "sum": 2
+      },
+      "line_result_delivery_ms": {
+        "count": 170,
+        "median": 10.0,
+        "p95_lower_rank": 39,
+        "maximum": 55,
+        "sum": 2556
+      },
+      "component_elapsed_ms": {
+        "height": {
+          "count": 85,
+          "median": 142,
+          "p95_lower_rank": 199,
+          "maximum": 346,
+          "sum": 12536
+        },
+        "temperature": {
+          "count": 85,
+          "median": 123,
+          "p95_lower_rank": 158,
+          "maximum": 338,
+          "sum": 10906
+        },
+        "shading": {
+          "count": 85,
+          "median": 3,
+          "p95_lower_rank": 6,
+          "maximum": 10,
+          "sum": 307
+        },
+        "wind": {
+          "count": 85,
+          "median": 4,
+          "p95_lower_rank": 7,
+          "maximum": 115,
+          "sum": 480
+        }
+      },
+      "height_start_before_all_fields_ms": {
+        "count": 85,
+        "median": 130.0,
+        "p95_lower_rank": 202.0,
+        "maximum": 317.0,
+        "sum": 11766.0
+      },
+      "height_start_before_all_fields_count": 85,
+      "adjacent_frame_preparation_overlap_count": 51,
+      "adjacent_frame_pairs": 84,
+      "published_in_order": true,
+      "errors_and_fallbacks": [],
+      "export_memory": {
+        "cpu_typed_array_bytes": 1623499732,
+        "gpu_estimated_bytes": 86588444,
+        "resident_forecast_frames": 8
+      },
+      "variables": {
+        "geopotential_height_500hpa": {
+          "count": 85,
+          "compressed_bytes": 14842732,
+          "source_types": {
+            "Float16Array": 85
+          },
+          "output_types": {
+            "Float16Array": 85
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 85,
+            "median": 65,
+            "p95_lower_rank": 107,
+            "maximum": 169,
+            "sum": 5571
+          },
+          "worker_ms": {
+            "count": 85,
+            "median": 47,
+            "p95_lower_rank": 88,
+            "maximum": 122,
+            "sum": 4430
+          },
+          "worker_message_delivery_ms": {
+            "count": 85,
+            "median": 7,
+            "p95_lower_rank": 37,
+            "maximum": 53,
+            "sum": 1000
+          }
+        },
+        "relative_humidity_500hpa": {
+          "count": 85,
+          "compressed_bytes": 54874765,
+          "source_types": {
+            "Uint8Array": 85
+          },
+          "output_types": {
+            "Float16Array": 85
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 85,
+            "median": 49,
+            "p95_lower_rank": 101,
+            "maximum": 157,
+            "sum": 4587
+          },
+          "worker_ms": {
+            "count": 85,
+            "median": 46,
+            "p95_lower_rank": 81,
+            "maximum": 151,
+            "sum": 4185
+          },
+          "worker_message_delivery_ms": {
+            "count": 85,
+            "median": 1,
+            "p95_lower_rank": 16,
+            "maximum": 35,
+            "sum": 347
+          }
+        },
+        "temperature_500hpa": {
+          "count": 85,
+          "compressed_bytes": 34370392,
+          "source_types": {
+            "Int16Array": 85
+          },
+          "output_types": {
+            "Float16Array": 85
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 85,
+            "median": 65,
+            "p95_lower_rank": 103,
+            "maximum": 183,
+            "sum": 5842
+          },
+          "worker_ms": {
+            "count": 85,
+            "median": 60,
+            "p95_lower_rank": 93,
+            "maximum": 139,
+            "sum": 5048
+          },
+          "worker_message_delivery_ms": {
+            "count": 85,
+            "median": 2,
+            "p95_lower_rank": 32,
+            "maximum": 46,
+            "sum": 674
+          }
+        },
+        "wind_u_500hpa": {
+          "count": 85,
+          "compressed_bytes": 101013055,
+          "source_types": {
+            "Int16Array": 85
+          },
+          "output_types": {
+            "Float16Array": 85
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 85,
+            "median": 58,
+            "p95_lower_rank": 124,
+            "maximum": 149,
+            "sum": 5586
+          },
+          "worker_ms": {
+            "count": 85,
+            "median": 54,
+            "p95_lower_rank": 93,
+            "maximum": 134,
+            "sum": 4927
+          },
+          "worker_message_delivery_ms": {
+            "count": 85,
+            "median": 1,
+            "p95_lower_rank": 32,
+            "maximum": 37,
+            "sum": 606
+          }
+        },
+        "wind_v_500hpa": {
+          "count": 85,
+          "compressed_bytes": 97719757,
+          "source_types": {
+            "Int16Array": 85
+          },
+          "output_types": {
+            "Float16Array": 85
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 85,
+            "median": 70,
+            "p95_lower_rank": 119,
+            "maximum": 176,
+            "sum": 6142
+          },
+          "worker_ms": {
+            "count": 85,
+            "median": 55,
+            "p95_lower_rank": 111,
+            "maximum": 170,
+            "sum": 5129
+          },
+          "worker_message_delivery_ms": {
+            "count": 85,
+            "median": 6,
+            "p95_lower_rank": 35,
+            "maximum": 40,
+            "sum": 951
+          }
+        }
+      }
+    },
+    {
+      "input_file": "web-nmap-diagnostics-2026-11-19T20-58-32-212Z.json",
+      "input_sha256": "335a429cd940d006d5c0852adb7bfac30b8130b208d947aa6e992d4550d63e89",
+      "source": "SPC_REFS",
+      "product": "spc_refs_upper_air_500hpa_grid",
+      "cycle": "2026111706",
+      "lead_hours": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "start": "2026-11-19T20:58:13.053Z",
+      "end": "2026-11-19T20:58:29.361Z",
+      "complete_load_trace": true,
+      "load_events": 1757,
+      "full_loop_ms": 16307,
+      "first_frame_from_load_start_ms": 502,
+      "last_collection_from_load_start_ms": 16292,
+      "pipeline_configuration": {
+        "id": "1795121893151-e691cf3af9b11",
+        "timestamp": "2026-11-19T20:58:13.151Z",
+        "type": "component-pipeline-start",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "frames": 60,
+        "maxFrames": 3,
+        "fetchConcurrency": 2,
+        "frameBundles": false,
+        "components": [
+          {
+            "id": "height",
+            "dataKeys": [
+              "geopotential_height_500hpa"
+            ]
+          },
+          {
+            "id": "temperature",
+            "dataKeys": [
+              "temperature_500hpa"
+            ]
+          },
+          {
+            "id": "shading",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          },
+          {
+            "id": "wind",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          }
+        ]
+      },
+      "delivery_configuration": {
+        "id": "1795121893144-8ab4e4a191395",
+        "timestamp": "2026-11-19T20:58:13.144Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "frameBundles": false,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "component-fields"
+      },
+      "renderer_configuration": {
+        "id": "1795121893148-3dcb143c1d91a8",
+        "timestamp": "2026-11-19T20:58:13.148Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": false,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "chunk_requests": 240,
+      "chunk_bytes": 192429099,
+      "http_statuses": {
+        "200": 240
+      },
+      "indexeddb_hits": 0,
+      "metadata_metric_entries": 480,
+      "unique_metadata_backend_ids": 16,
+      "chunk_total_ms": {
+        "count": 240,
+        "median": 29.0,
+        "p95_lower_rank": 69,
+        "maximum": 115,
+        "sum": 8407
+      },
+      "field_fetch_decode_handoff_ms": {
+        "count": 240,
+        "median": 115.5,
+        "p95_lower_rank": 183,
+        "maximum": 250,
+        "sum": 28465
+      },
+      "worker_message_delivery_ms": {
+        "count": 240,
+        "median": 26.5,
+        "p95_lower_rank": 70,
+        "maximum": 109,
+        "sum": 6758
+      },
+      "contour_kernel_ms": {
+        "count": 120,
+        "median": 59.0,
+        "p95_lower_rank": 68,
+        "maximum": 74,
+        "sum": 6932
+      },
+      "contour_round_trip_ms": {
+        "count": 120,
+        "median": 89.0,
+        "p95_lower_rank": 159,
+        "maximum": 181,
+        "sum": 11783
+      },
+      "contour_vertices": 1737726,
+      "contour_grid_shapes": [
+        [
+          1799,
+          1059
+        ]
+      ],
+      "smoothing_total_ms": 0,
+      "line_kernel_ms": {
+        "count": 120,
+        "median": 3.0,
+        "p95_lower_rank": 6,
+        "maximum": 7,
+        "sum": 358
+      },
+      "line_queue_ms": {
+        "count": 120,
+        "median": 0.0,
+        "p95_lower_rank": 0,
+        "maximum": 0,
+        "sum": 0
+      },
+      "line_result_delivery_ms": {
+        "count": 120,
+        "median": 51.5,
+        "p95_lower_rank": 108,
+        "maximum": 125,
+        "sum": 6412
+      },
+      "component_elapsed_ms": {
+        "height": {
+          "count": 60,
+          "median": 194.5,
+          "p95_lower_rank": 227,
+          "maximum": 256,
+          "sum": 11318
+        },
+        "temperature": {
+          "count": 60,
+          "median": 180.0,
+          "p95_lower_rank": 229,
+          "maximum": 248,
+          "sum": 10638
+        },
+        "shading": {
+          "count": 60,
+          "median": 19.0,
+          "p95_lower_rank": 23,
+          "maximum": 88,
+          "sum": 1213
+        },
+        "wind": {
+          "count": 60,
+          "median": 15.0,
+          "p95_lower_rank": 18,
+          "maximum": 158,
+          "sum": 1023
+        }
+      },
+      "height_start_before_all_fields_ms": {
+        "count": 60,
+        "median": 141.0,
+        "p95_lower_rank": 196.0,
+        "maximum": 208.0,
+        "sum": 8378.0
+      },
+      "height_start_before_all_fields_count": 60,
+      "adjacent_frame_preparation_overlap_count": 0,
+      "adjacent_frame_pairs": 59,
+      "published_in_order": true,
+      "errors_and_fallbacks": [],
+      "export_memory": {
+        "cpu_typed_array_bytes": 1172029350,
+        "gpu_estimated_bytes": 649018272,
+        "resident_forecast_frames": 60
+      },
+      "variables": {
+        "geopotential_height_500hpa": {
+          "count": 60,
+          "compressed_bytes": 43471150,
+          "source_types": {
+            "Float32Array": 60
+          },
+          "output_types": {
+            "Float32Array": 60
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 60,
+            "median": 148.0,
+            "p95_lower_rank": 195,
+            "maximum": 250,
+            "sum": 8915
+          },
+          "worker_ms": {
+            "count": 60,
+            "median": 124.0,
+            "p95_lower_rank": 163,
+            "maximum": 244,
+            "sum": 7518
+          },
+          "worker_message_delivery_ms": {
+            "count": 60,
+            "median": 22.0,
+            "p95_lower_rank": 49,
+            "maximum": 109,
+            "sum": 1372
+          }
+        },
+        "temperature_500hpa": {
+          "count": 60,
+          "compressed_bytes": 10848898,
+          "source_types": {
+            "Float16Array": 60
+          },
+          "output_types": {
+            "Float16Array": 60
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 60,
+            "median": 86.5,
+            "p95_lower_rank": 128,
+            "maximum": 183,
+            "sum": 5414
+          },
+          "worker_ms": {
+            "count": 60,
+            "median": 77.0,
+            "p95_lower_rank": 108,
+            "maximum": 182,
+            "sum": 4732
+          },
+          "worker_message_delivery_ms": {
+            "count": 60,
+            "median": 5.0,
+            "p95_lower_rank": 34,
+            "maximum": 84,
+            "sum": 633
+          }
+        },
+        "wind_u_500hpa": {
+          "count": 60,
+          "compressed_bytes": 69739584,
+          "source_types": {
+            "Float16Array": 60
+          },
+          "output_types": {
+            "Float16Array": 60
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 60,
+            "median": 112.5,
+            "p95_lower_rank": 176,
+            "maximum": 211,
+            "sum": 7152
+          },
+          "worker_ms": {
+            "count": 60,
+            "median": 76.5,
+            "p95_lower_rank": 130,
+            "maximum": 160,
+            "sum": 4923
+          },
+          "worker_message_delivery_ms": {
+            "count": 60,
+            "median": 34.5,
+            "p95_lower_rank": 75,
+            "maximum": 89,
+            "sum": 2182
+          }
+        },
+        "wind_v_500hpa": {
+          "count": 60,
+          "compressed_bytes": 68369467,
+          "source_types": {
+            "Float16Array": 60
+          },
+          "output_types": {
+            "Float16Array": 60
+          },
+          "fetch_decode_handoff_ms": {
+            "count": 60,
+            "median": 119.5,
+            "p95_lower_rank": 161,
+            "maximum": 189,
+            "sum": 6984
+          },
+          "worker_ms": {
+            "count": 60,
+            "median": 61.5,
+            "p95_lower_rank": 110,
+            "maximum": 131,
+            "sum": 4379
+          },
+          "worker_message_delivery_ms": {
+            "count": 60,
+            "median": 38.0,
+            "p95_lower_rank": 74,
+            "maximum": 94,
+            "sum": 2571
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2213 @@
+[
+  {
+    "key": "dynamical_suite_geopotential_height_500hpa_mean",
+    "fields": [
+      "geopotential_height_500hpa_mean"
+    ],
+    "style": "height",
+    "label": "Mean 500-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 6,
+    "group": "overlays",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_500hpa_mean_spread",
+    "fields": [
+      "geopotential_height_500hpa_mean",
+      "geopotential_height_500hpa_spread"
+    ],
+    "style": "mean_spread",
+    "base_style": "height",
+    "units": "m",
+    "label": "500-mb Heights \u00b7 Mean and Spread",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 6,
+    "group": "basic",
+    "ensemble_tags": [
+      "MNSD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_850hpa_mean",
+    "fields": [
+      "geopotential_height_850hpa_mean"
+    ],
+    "style": "height",
+    "label": "Mean 850-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 3,
+    "group": "overlays",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_850hpa_mean_spread",
+    "fields": [
+      "geopotential_height_850hpa_mean",
+      "geopotential_height_850hpa_spread"
+    ],
+    "style": "mean_spread",
+    "base_style": "height",
+    "units": "m",
+    "label": "850-mb Heights \u00b7 Mean and Spread",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 3,
+    "group": "basic",
+    "ensemble_tags": [
+      "MNSD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_700hpa_mean",
+    "fields": [
+      "geopotential_height_700hpa_mean"
+    ],
+    "style": "height",
+    "label": "Mean 700-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 3,
+    "group": "overlays",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_700hpa_mean_spread",
+    "fields": [
+      "geopotential_height_700hpa_mean",
+      "geopotential_height_700hpa_spread"
+    ],
+    "style": "mean_spread",
+    "base_style": "height",
+    "units": "m",
+    "label": "700-mb Heights \u00b7 Mean and Spread",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 3,
+    "group": "basic",
+    "ensemble_tags": [
+      "MNSD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_temperature_850hpa_mean",
+    "fields": [
+      "temperature_850hpa_mean"
+    ],
+    "style": "temperature",
+    "label": "Mean 850-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_temperature_850hpa_max",
+    "fields": [
+      "temperature_850hpa_max"
+    ],
+    "style": "temperature",
+    "label": "Maximum 850-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MX"
+    ]
+  },
+  {
+    "key": "dynamical_suite_temperature_850hpa_mean_spread",
+    "fields": [
+      "temperature_850hpa_mean",
+      "temperature_850hpa_spread"
+    ],
+    "style": "mean_spread",
+    "base_style": "temperature",
+    "units": "degree_Celsius",
+    "label": "850-mb Temperature \u00b7 Mean and Spread",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MNSD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_temperature_2m_mean",
+    "fields": [
+      "temperature_2m_mean"
+    ],
+    "style": "temperature",
+    "label": "Mean 2-m Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_temperature_2m_max",
+    "fields": [
+      "temperature_2m_max"
+    ],
+    "style": "temperature",
+    "label": "Maximum 2-m Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MX"
+    ]
+  },
+  {
+    "key": "dynamical_suite_dewpoint_2m_mean",
+    "fields": [
+      "dewpoint_2m_mean"
+    ],
+    "style": "dewpoint",
+    "label": "Mean 2-m Dewpoint",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "moisture",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_type_prob_freezing_rain",
+    "fields": [
+      "precipitation_type_prob_freezing_rain"
+    ],
+    "style": "probability",
+    "label": "Probability of Freezing Rain",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_type_prob_snow",
+    "fields": [
+      "precipitation_type_prob_snow"
+    ],
+    "style": "probability",
+    "label": "Probability of Snow",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_type_prob_rain",
+    "fields": [
+      "precipitation_type_prob_rain"
+    ],
+    "style": "probability",
+    "label": "Probability of Rain",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_type_prob_sleet",
+    "fields": [
+      "precipitation_type_prob_sleet"
+    ],
+    "style": "probability",
+    "label": "Probability of Sleet",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_type_dominant",
+    "fields": [
+      "precipitation_type_dominant"
+    ],
+    "style": "ptype",
+    "label": "Dominant Precipitation Type \u00b7 Precipitating Members",
+    "units": "1",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "MODE"
+    ]
+  },
+  {
+    "key": "dynamical_suite_surface_cape_prob_gt_1000jkg",
+    "fields": [
+      "surface_cape_prob_gt_1000jkg"
+    ],
+    "style": "probability",
+    "label": "Probability Surface-based CAPE > 1000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_surface_cape_prob_gt_2000jkg",
+    "fields": [
+      "surface_cape_prob_gt_2000jkg"
+    ],
+    "style": "probability",
+    "label": "Probability Surface-based CAPE > 2000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_surface_cape_prob_gt_3000jkg",
+    "fields": [
+      "surface_cape_prob_gt_3000jkg"
+    ],
+    "style": "probability",
+    "label": "Probability Surface-based CAPE > 3000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_surface_cape_prob_gt_4000jkg",
+    "fields": [
+      "surface_cape_prob_gt_4000jkg"
+    ],
+    "style": "probability",
+    "label": "Probability Surface-based CAPE > 4000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitable_water_prob_gt_1in",
+    "fields": [
+      "precipitable_water_prob_gt_1in"
+    ],
+    "style": "probability",
+    "label": "Probability Precipitable Water > 1 in",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "moisture",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitable_water_prob_gt_2in",
+    "fields": [
+      "precipitable_water_prob_gt_2in"
+    ],
+    "style": "probability",
+    "label": "Probability Precipitable Water > 2 in",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "moisture",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_bulk_wind_difference_10m_500hpa_prob_gt_30kt",
+    "fields": [
+      "bulk_wind_difference_10m_500hpa_prob_gt_30kt"
+    ],
+    "style": "probability",
+    "label": "Probability 10-m to 500-mb Wind Difference > 30 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_bulk_wind_difference_10m_500hpa_prob_gt_40kt",
+    "fields": [
+      "bulk_wind_difference_10m_500hpa_prob_gt_40kt"
+    ],
+    "style": "probability",
+    "label": "Probability 10-m to 500-mb Wind Difference > 40 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_bulk_wind_difference_10m_500hpa_prob_gt_50kt",
+    "fields": [
+      "bulk_wind_difference_10m_500hpa_prob_gt_50kt"
+    ],
+    "style": "probability",
+    "label": "10-m to 500-mb Wind Difference > 50 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_tropopause_pressure_mean",
+    "fields": [
+      "tropopause_pressure_mean"
+    ],
+    "style": "tropopause",
+    "label": "Tropopause Pressure",
+    "units": "hPa",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_srh_0_3km_prob_gt_100m2s2",
+    "fields": [
+      "srh_0_3km_prob_gt_100m2s2"
+    ],
+    "style": "probability",
+    "label": "Probability 0\u20133 km SRH > 100 m\u00b2/s\u00b2",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_srh_0_3km_prob_gt_200m2s2",
+    "fields": [
+      "srh_0_3km_prob_gt_200m2s2"
+    ],
+    "style": "probability",
+    "label": "Probability 0\u20133 km SRH > 200 m\u00b2/s\u00b2",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_srh_0_3km_prob_gt_300m2s2",
+    "fields": [
+      "srh_0_3km_prob_gt_300m2s2"
+    ],
+    "style": "probability",
+    "label": "Probability 0\u20133 km SRH > 300 m\u00b2/s\u00b2",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050"
+    ],
+    "group": "shear",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_pressure_msl_mean",
+    "fields": [
+      "pressure_msl_mean"
+    ],
+    "style": "pressure",
+    "label": "Mean Mean Sea Level Pressure",
+    "units": "hPa",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 4,
+    "group": "overlays",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_pressure_msl_spread",
+    "fields": [
+      "pressure_msl_spread"
+    ],
+    "style": "spread_pressure",
+    "label": "Spread Mean Sea Level Pressure",
+    "units": "hPa",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 4,
+    "group": "basic",
+    "ensemble_tags": [
+      "SD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_pressure_msl_mean_spread",
+    "fields": [
+      "pressure_msl_mean",
+      "pressure_msl_spread"
+    ],
+    "style": "mean_spread",
+    "base_style": "pressure",
+    "units": "hPa",
+    "label": "Mean Sea Level Pressure \u00b7 Mean and Spread",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "contour_interval": 4,
+    "group": "basic",
+    "ensemble_tags": [
+      "MNSD"
+    ]
+  },
+  {
+    "key": "dynamical_suite_relative_humidity_2m_mean",
+    "fields": [
+      "relative_humidity_2m_mean"
+    ],
+    "style": "humidity",
+    "label": "Mean 2-m Relative Humidity",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "moisture",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_snow_depth_mean",
+    "fields": [
+      "snow_depth_mean"
+    ],
+    "style": "snow_depth",
+    "label": "Mean Snow Depth",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_snow_water_equivalent_mean",
+    "fields": [
+      "snow_water_equivalent_mean"
+    ],
+    "style": "snow_water",
+    "label": "Mean Snow Water Equivalent",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "winter",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_run_total_mean",
+    "fields": [
+      "precipitation_run_total_mean"
+    ],
+    "style": "precipitation",
+    "label": "Mean Total Precipitation \u00b7 Since Initialization",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_run_total_max",
+    "fields": [
+      "precipitation_run_total_max"
+    ],
+    "style": "precipitation",
+    "label": "Maximum Total Precipitation \u00b7 Since Initialization",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": [
+      "MX"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_interval_mean",
+    "fields": [
+      "precipitation_interval_mean"
+    ],
+    "style": "precipitation",
+    "label": "Mean Precipitation \u00b7 Native Interval",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_interval_max",
+    "fields": [
+      "precipitation_interval_max"
+    ],
+    "style": "precipitation",
+    "label": "Maximum Precipitation \u00b7 Native Interval",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": [
+      "MX"
+    ]
+  },
+  {
+    "key": "dynamical_suite_precipitation_rate_mean",
+    "fields": [
+      "precipitation_rate_mean"
+    ],
+    "style": "precipitation_rate",
+    "label": "Mean Precipitation Rate \u00b7 Native-period Average",
+    "units": "mm h-1",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_wind_10m_mean",
+    "fields": [
+      "wind_u_10m_mean",
+      "wind_v_10m_mean"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "Mean 10-m Winds",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": [
+      "MN"
+    ]
+  },
+  {
+    "key": "dynamical_suite_wind_gust_prob_gt_30kt",
+    "fields": [
+      "wind_gust_prob_gt_30kt"
+    ],
+    "style": "probability",
+    "label": "Probability Surface Wind Gust > 30 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_wind_gust_prob_gt_40kt",
+    "fields": [
+      "wind_gust_prob_gt_40kt"
+    ],
+    "style": "probability",
+    "label": "Probability Surface Wind Gust > 40 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_wind_gust_prob_gt_50kt",
+    "fields": [
+      "wind_gust_prob_gt_50kt"
+    ],
+    "style": "probability",
+    "label": "Probability Surface Wind Gust > 50 kt",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "basic",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_850hpa_mean",
+    "fields": [
+      "geopotential_height_850hpa_mean",
+      "wind_u_850hpa_mean",
+      "wind_v_850hpa_mean",
+      "temperature_850hpa_mean",
+      "relative_humidity_850hpa_mean"
+    ],
+    "style": "upper_air",
+    "pressure_level": 850,
+    "label": "Mean 850-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ],
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_700hpa_mean",
+    "fields": [
+      "geopotential_height_700hpa_mean",
+      "wind_u_700hpa_mean",
+      "wind_v_700hpa_mean",
+      "temperature_700hpa_mean",
+      "relative_humidity_700hpa_mean"
+    ],
+    "style": "upper_air",
+    "pressure_level": 700,
+    "label": "Mean 700-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ],
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_500hpa_mean",
+    "fields": [
+      "geopotential_height_500hpa_mean",
+      "wind_u_500hpa_mean",
+      "wind_v_500hpa_mean",
+      "temperature_500hpa_mean",
+      "relative_humidity_500hpa_mean"
+    ],
+    "style": "upper_air",
+    "pressure_level": 500,
+    "label": "Mean 500-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 60,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ],
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_300hpa_mean",
+    "fields": [
+      "geopotential_height_300hpa_mean",
+      "wind_u_300hpa_mean",
+      "wind_v_300hpa_mean"
+    ],
+    "style": "upper_air",
+    "pressure_level": 300,
+    "label": "Mean 300-mb Heights / Winds and Wind Speed",
+    "units": "m / kt",
+    "height_interval": 120,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [
+      "MN"
+    ],
+    "available_for": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_IFS_ENS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_most_unstable_cape_prob_gt_1000jkg",
+    "fields": [
+      "most_unstable_cape_prob_gt_1000jkg"
+    ],
+    "style": "probability",
+    "label": "MUCAPE > 1000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_most_unstable_cape_prob_gt_2000jkg",
+    "fields": [
+      "most_unstable_cape_prob_gt_2000jkg"
+    ],
+    "style": "probability",
+    "label": "MUCAPE > 2000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_most_unstable_cape_prob_gt_3000jkg",
+    "fields": [
+      "most_unstable_cape_prob_gt_3000jkg"
+    ],
+    "style": "probability",
+    "label": "MUCAPE > 3000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_most_unstable_cape_prob_gt_4000jkg",
+    "fields": [
+      "most_unstable_cape_prob_gt_4000jkg"
+    ],
+    "style": "probability",
+    "label": "MUCAPE > 4000 J/kg",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "group": "instability",
+    "ensemble_tags": [
+      "PR"
+    ]
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_925hpa",
+    "fields": [
+      "geopotential_height_925hpa"
+    ],
+    "style": "height",
+    "label": "925-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 3,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_925hpa",
+    "fields": [
+      "temperature_925hpa"
+    ],
+    "style": "temperature",
+    "label": "925-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_925hpa",
+    "fields": [
+      "wind_u_925hpa",
+      "wind_v_925hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "925-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_850hpa",
+    "fields": [
+      "geopotential_height_850hpa"
+    ],
+    "style": "height",
+    "label": "850-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 3,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_850hpa",
+    "fields": [
+      "temperature_850hpa"
+    ],
+    "style": "temperature",
+    "label": "850-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_850hpa",
+    "fields": [
+      "wind_u_850hpa",
+      "wind_v_850hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "850-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_700hpa",
+    "fields": [
+      "geopotential_height_700hpa"
+    ],
+    "style": "height",
+    "label": "700-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 3,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_700hpa",
+    "fields": [
+      "temperature_700hpa"
+    ],
+    "style": "temperature",
+    "label": "700-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_700hpa",
+    "fields": [
+      "wind_u_700hpa",
+      "wind_v_700hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "700-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_500hpa",
+    "fields": [
+      "geopotential_height_500hpa"
+    ],
+    "style": "height",
+    "label": "500-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 6,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_500hpa",
+    "fields": [
+      "temperature_500hpa"
+    ],
+    "style": "temperature",
+    "label": "500-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_500hpa",
+    "fields": [
+      "wind_u_500hpa",
+      "wind_v_500hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "500-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_300hpa",
+    "fields": [
+      "geopotential_height_300hpa"
+    ],
+    "style": "height",
+    "label": "300-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 6,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_300hpa",
+    "fields": [
+      "temperature_300hpa"
+    ],
+    "style": "temperature",
+    "label": "300-mb Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_300hpa",
+    "fields": [
+      "wind_u_300hpa",
+      "wind_v_300hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "300-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_geopotential_height_200hpa",
+    "fields": [
+      "geopotential_height_200hpa"
+    ],
+    "style": "height",
+    "label": "200-mb Heights",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "contour_interval": 6,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_200hpa",
+    "fields": [
+      "wind_u_200hpa",
+      "wind_v_200hpa"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "200-mb Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_temperature_2m",
+    "fields": [
+      "temperature_2m"
+    ],
+    "style": "temperature",
+    "label": "2-m Temperature",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_composite_reflectivity",
+    "fields": [
+      "composite_reflectivity"
+    ],
+    "style": "reflectivity",
+    "label": "Composite Reflectivity",
+    "units": "dBZ",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "subgroup": "reflectivity"
+  },
+  {
+    "key": "dynamical_suite_derived_radar_reflectivity_1000m",
+    "fields": [
+      "derived_radar_reflectivity_1000m"
+    ],
+    "style": "reflectivity",
+    "label": "Derived Reflectivity \u00b7 1000 m",
+    "units": "dBZ",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "subgroup": "reflectivity"
+  },
+  {
+    "key": "dynamical_suite_haines_index",
+    "fields": [
+      "haines_index"
+    ],
+    "style": "haines",
+    "label": "Surface Haines Index",
+    "units": "1",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "composite",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_storm_motion",
+    "fields": [
+      "storm_motion_u",
+      "storm_motion_v"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "Storm Motion \u00b7 0\u20136 km",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "shear",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_bulk_wind_difference",
+    "fields": [
+      "bulk_wind_difference_10m_500hpa_u",
+      "bulk_wind_difference_10m_500hpa_v"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "10-m to 500-mb Bulk Wind Difference",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "shear",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_dewpoint_2m",
+    "fields": [
+      "dewpoint_2m"
+    ],
+    "style": "dewpoint",
+    "label": "2-m Dewpoint",
+    "units": "degree_Celsius",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "moisture",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_precipitation_type",
+    "fields": [
+      "precipitation_type"
+    ],
+    "style": "ptype",
+    "label": "Precipitation Type",
+    "units": "1",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "winter",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_surface_cape",
+    "fields": [
+      "surface_cape"
+    ],
+    "style": "cape",
+    "label": "Surface-based CAPE",
+    "units": "J kg-1",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "group": "instability",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_precipitable_water",
+    "fields": [
+      "precipitable_water"
+    ],
+    "style": "pwat",
+    "label": "Precipitable Water",
+    "units": "inch",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "moisture",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_tropopause_pressure",
+    "fields": [
+      "tropopause_pressure"
+    ],
+    "style": "tropopause",
+    "label": "Tropopause Pressure",
+    "units": "hPa",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "basic",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_srh_0_3km",
+    "fields": [
+      "srh_0_3km"
+    ],
+    "style": "srh",
+    "label": "0\u20133 km SRH",
+    "units": "m2 s-2",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "group": "shear",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_pressure_msl",
+    "fields": [
+      "pressure_msl"
+    ],
+    "style": "pressure",
+    "label": "Mean Sea Level Pressure",
+    "units": "hPa",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "contour_interval": 4,
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_relative_humidity_2m",
+    "fields": [
+      "relative_humidity_2m"
+    ],
+    "style": "humidity",
+    "label": "2-m Relative Humidity",
+    "units": "percent",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "moisture",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_snow_depth",
+    "fields": [
+      "snow_depth"
+    ],
+    "style": "snow_depth",
+    "label": "Snow Depth",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "group": "winter",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_snow_water_equivalent",
+    "fields": [
+      "snow_water_equivalent"
+    ],
+    "style": "snow_water",
+    "label": "Snow Water Equivalent",
+    "units": "m",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "group": "winter",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_precipitation_run_total",
+    "fields": [
+      "precipitation_run_total"
+    ],
+    "style": "precipitation",
+    "label": "Total Precipitation \u00b7 Since Initialization",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_precipitation_interval",
+    "fields": [
+      "precipitation_interval"
+    ],
+    "style": "precipitation",
+    "label": "Precipitation \u00b7 Native Interval",
+    "units": "mm",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_precipitation_rate",
+    "fields": [
+      "precipitation_rate"
+    ],
+    "style": "precipitation_rate",
+    "label": "Precipitation Rate \u00b7 Instantaneous",
+    "units": "mm h-1",
+    "available_for": [
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ],
+    "group": "precipitation",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_10m",
+    "fields": [
+      "wind_u_10m",
+      "wind_v_10m"
+    ],
+    "style": "wind_vector",
+    "units": "m s-1",
+    "label": "10-m Winds",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "overlays",
+    "ensemble_tags": []
+  },
+  {
+    "key": "dynamical_suite_wind_gust",
+    "fields": [
+      "wind_gust"
+    ],
+    "style": "wind_speed",
+    "label": "Surface Wind Gust",
+    "units": "knots",
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ],
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "subgroup": "surface_winds"
+  },
+  {
+    "key": "dynamical_suite_upper_air_850hpa",
+    "fields": [
+      "geopotential_height_850hpa",
+      "wind_u_850hpa",
+      "wind_v_850hpa",
+      "temperature_850hpa",
+      "relative_humidity_850hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 850,
+    "label": "850-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_700hpa",
+    "fields": [
+      "geopotential_height_700hpa",
+      "wind_u_700hpa",
+      "wind_v_700hpa",
+      "temperature_700hpa",
+      "relative_humidity_700hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 700,
+    "label": "700-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_500hpa",
+    "fields": [
+      "geopotential_height_500hpa",
+      "wind_u_500hpa",
+      "wind_v_500hpa",
+      "temperature_500hpa",
+      "relative_humidity_500hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 500,
+    "label": "500-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 60,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_300hpa",
+    "fields": [
+      "geopotential_height_300hpa",
+      "wind_u_300hpa",
+      "wind_v_300hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 300,
+    "label": "300-mb Heights / Winds and Wind Speed",
+    "units": "m / kt",
+    "height_interval": 120,
+    "temperature_interval": 5,
+    "wind_relative_to": "earth",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_GFS"
+    ]
+  },
+  {
+    "key": "dynamical_suite_total_snowfall",
+    "fields": [
+      "total_snowfall"
+    ],
+    "style": "snow_depth",
+    "units": "m",
+    "label": "Total Snowfall \u00b7 Since Initialization",
+    "group": "winter",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ]
+  },
+  {
+    "key": "dynamical_suite_snowfall_water_equivalent",
+    "fields": [
+      "snowfall_water_equivalent"
+    ],
+    "style": "snow_water",
+    "units": "m",
+    "label": "Snowfall Water Equivalent \u00b7 Preceding Hour",
+    "group": "winter",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_snowfall_water_equivalent_run_total",
+    "fields": [
+      "snowfall_water_equivalent_run_total"
+    ],
+    "style": "snow_water",
+    "units": "m",
+    "label": "Snowfall Water Equivalent \u00b7 Since Initialization",
+    "group": "winter",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84",
+      "DYNAMICAL_RRFS_SUBHOURLY"
+    ]
+  },
+  {
+    "key": "dynamical_suite_pbl_height",
+    "fields": [
+      "pbl_height"
+    ],
+    "style": "pbl_height",
+    "units": "m",
+    "label": "Planetary Boundary Layer Height",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_aerosol_optical_thickness",
+    "fields": [
+      "aerosol_optical_thickness"
+    ],
+    "style": "aerosol",
+    "units": "1",
+    "label": "Aerosol Optical Thickness",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_column_integrated_mass_density",
+    "fields": [
+      "column_integrated_mass_density"
+    ],
+    "style": "column_mass",
+    "units": "kg m-2",
+    "label": "Column Integrated Smoke Mass Density",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48"
+    ]
+  },
+  {
+    "key": "dynamical_suite_smoke_mass_density_8m",
+    "fields": [
+      "smoke_mass_density_8m"
+    ],
+    "style": "smoke",
+    "units": "\u00b5g m-3",
+    "label": "8-m Smoke Concentration",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48"
+    ]
+  },
+  {
+    "key": "dynamical_suite_most_unstable_cape",
+    "fields": [
+      "most_unstable_cape"
+    ],
+    "style": "cape",
+    "units": "J kg-1",
+    "label": "Most-unstable CAPE \u00b7 Lowest 300 hPa",
+    "group": "instability",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_mixed_layer_cape",
+    "fields": [
+      "mixed_layer_cape"
+    ],
+    "style": "cape",
+    "units": "J kg-1",
+    "label": "Mixed-layer CAPE \u00b7 Lowest 90 hPa",
+    "group": "instability",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_cape_0_3km",
+    "fields": [
+      "cape_0_3km"
+    ],
+    "style": "cape",
+    "units": "J kg-1",
+    "label": "0\u20133 km CAPE",
+    "group": "instability",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_srh_0_1km",
+    "fields": [
+      "srh_0_1km"
+    ],
+    "style": "srh",
+    "units": "m2 s-2",
+    "label": "0\u20131 km SRH",
+    "group": "shear",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_effective_layer_srh",
+    "fields": [
+      "effective_layer_srh"
+    ],
+    "style": "srh",
+    "units": "m2 s-2",
+    "label": "Effective Layer Storm Relative Helicity",
+    "group": "shear",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_hourly_maximum_reflectivity_1km",
+    "fields": [
+      "hourly_maximum_reflectivity_1km"
+    ],
+    "style": "reflectivity",
+    "units": "dBZ",
+    "label": "Hourly Maximum Reflectivity \u00b7 1 km",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "reflectivity"
+  },
+  {
+    "key": "dynamical_suite_maximum_downward_velocity",
+    "fields": [
+      "maximum_downward_velocity"
+    ],
+    "style": "vertical_velocity",
+    "units": "m s-1",
+    "label": "Hourly Maximum Downward Velocity \u00b7 100\u20131000 hPa",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "downdraft_speed"
+  },
+  {
+    "key": "dynamical_suite_maximum_upward_velocity",
+    "fields": [
+      "maximum_upward_velocity"
+    ],
+    "style": "vertical_velocity",
+    "units": "m s-1",
+    "label": "Hourly Maximum Upward Velocity \u00b7 100\u20131000 hPa",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "updraft_speed"
+  },
+  {
+    "key": "dynamical_suite_max_min_updraft_helicity_0_2km",
+    "fields": [
+      "maximum_updraft_helicity_0_2km",
+      "minimum_updraft_helicity_0_2km"
+    ],
+    "style": "helicity_extrema",
+    "units": "m2 s-2",
+    "label": "Hourly Max and Min Updraft Helicity \u00b7 0\u20132km",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48"
+    ],
+    "subgroup": "updraft_helicity"
+  },
+  {
+    "key": "dynamical_suite_max_min_updraft_helicity_0_3km",
+    "fields": [
+      "maximum_updraft_helicity_0_3km",
+      "minimum_updraft_helicity_0_3km"
+    ],
+    "style": "helicity_extrema",
+    "units": "m2 s-2",
+    "label": "Hourly Max and Min Updraft Helicity \u00b7 0\u20133km",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "updraft_helicity"
+  },
+  {
+    "key": "dynamical_suite_max_min_updraft_helicity_2_5km",
+    "fields": [
+      "maximum_updraft_helicity_2_5km",
+      "minimum_updraft_helicity_2_5km"
+    ],
+    "style": "helicity_extrema",
+    "units": "m2 s-2",
+    "label": "Hourly Max and Min Updraft Helicity \u00b7 2\u20135km",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "updraft_helicity"
+  },
+  {
+    "key": "dynamical_suite_maximum_hail_diameter_surface",
+    "fields": [
+      "maximum_hail_diameter_surface"
+    ],
+    "style": "hail",
+    "units": "inch",
+    "label": "Hourly Maximum Hail Diameter \u00b7 Surface",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "hail"
+  },
+  {
+    "key": "dynamical_suite_maximum_hail_diameter_atmosphere",
+    "fields": [
+      "maximum_hail_diameter_atmosphere"
+    ],
+    "style": "hail",
+    "units": "inch",
+    "label": "Hourly Maximum Hail Diameter \u00b7 Column",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48"
+    ],
+    "subgroup": "hail"
+  },
+  {
+    "key": "dynamical_suite_maximum_wind_speed_10m",
+    "fields": [
+      "maximum_wind_speed_10m"
+    ],
+    "style": "wind_speed",
+    "units": "knots",
+    "label": "Hourly Maximum 10-m Wind Speed",
+    "group": "storm_attributes",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ],
+    "subgroup": "surface_winds"
+  },
+  {
+    "key": "dynamical_suite_upper_air_850hpa_grid",
+    "fields": [
+      "geopotential_height_850hpa",
+      "wind_u_850hpa",
+      "wind_v_850hpa",
+      "temperature_850hpa",
+      "relative_humidity_850hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 850,
+    "label": "850-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "grid",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_700hpa_grid",
+    "fields": [
+      "geopotential_height_700hpa",
+      "wind_u_700hpa",
+      "wind_v_700hpa",
+      "temperature_700hpa",
+      "relative_humidity_700hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 700,
+    "label": "700-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 30,
+    "temperature_interval": 5,
+    "wind_relative_to": "grid",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_500hpa_grid",
+    "fields": [
+      "geopotential_height_500hpa",
+      "wind_u_500hpa",
+      "wind_v_500hpa",
+      "temperature_500hpa",
+      "relative_humidity_500hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 500,
+    "label": "500-mb Heights / Temperature / Winds / RH \u226570%",
+    "units": "m / \u00b0C / kt / percent",
+    "height_interval": 60,
+    "temperature_interval": 5,
+    "wind_relative_to": "grid",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_upper_air_300hpa_grid",
+    "fields": [
+      "geopotential_height_300hpa",
+      "wind_u_300hpa",
+      "wind_v_300hpa"
+    ],
+    "style": "upper_air",
+    "pressure_level": 300,
+    "label": "300-mb Heights / Winds and Wind Speed",
+    "units": "m / kt",
+    "height_interval": 120,
+    "temperature_interval": 5,
+    "wind_relative_to": "grid",
+    "group": "basic",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_HRRR",
+      "DYNAMICAL_HRRR18",
+      "DYNAMICAL_HRRR48",
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_column_mass_dust_dry_below_2p5um",
+    "fields": [
+      "column_mass_dust_dry_below_2p5um"
+    ],
+    "style": "column_mass",
+    "units": "kg m-2",
+    "label": "Column Mass \u00b7 Dust <2.5 \u00b5m",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_column_mass_dust_dry_from_2p5_to_10um",
+    "fields": [
+      "column_mass_dust_dry_from_2p5_to_10um"
+    ],
+    "style": "column_mass",
+    "units": "kg m-2",
+    "label": "Column Mass \u00b7 Dust 2.5\u201310 \u00b5m",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_column_mass_dust_dry_below_10um",
+    "fields": [
+      "column_mass_dust_dry_below_10um"
+    ],
+    "style": "column_mass",
+    "units": "kg m-2",
+    "label": "Column Mass \u00b7 Dust <10 \u00b5m",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_column_mass_particulate_organic_matter_dry_below_2p5um",
+    "fields": [
+      "column_mass_particulate_organic_matter_dry_below_2p5um"
+    ],
+    "style": "column_mass",
+    "units": "kg m-2",
+    "label": "Column Mass \u00b7 Organic Matter <2.5 \u00b5m",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  },
+  {
+    "key": "dynamical_suite_organic_matter_8m",
+    "fields": [
+      "organic_matter_8m"
+    ],
+    "style": "smoke",
+    "units": "\u00b5g m-3",
+    "label": "8-m Organic Matter <2.5 \u00b5m",
+    "group": "composite",
+    "ensemble_tags": [],
+    "available_for": [
+      "DYNAMICAL_RRFS",
+      "DYNAMICAL_RRFS84"
+    ]
+  }
+]

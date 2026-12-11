@@ -107,6 +107,19 @@
 }
 .lm-source-item:hover   { background: #14142e; }
 .lm-source-item.selected { background: #1a1a3e; outline: 1px solid #3344aa; }
+.lm-source-hidden .lm-src-name,
+.lm-source-hidden .lm-src-swatch { opacity: 0.5; }
+.lm-src-visibility {
+    color: #d5def2;
+    background: #24283e;
+    border: 1px solid #596581;
+    border-radius: 3px;
+    padding: 3px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.lm-src-visibility[aria-pressed="false"] { color: #80c8ff; }
+.lm-src-visibility:focus-visible { outline: 2px solid #80c8ff; }
 
 .lm-src-swatch {
     width: 14px;

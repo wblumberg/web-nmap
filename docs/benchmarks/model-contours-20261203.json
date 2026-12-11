@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-03",
+  "seeded_frames": [
+    {
+      "source": "DYNAMICAL_GEFS050",
+      "cycle": "2026120312",
+      "members": 31,
+      "features": 96,
+      "paths": 116,
+      "statistics": [
+        "mean",
+        "member"
+      ]
+    },
+    {
+      "source": "DYNAMICAL_GFS",
+      "cycle": "2026120312",
+      "members": 0,
+      "features": 3,
+      "paths": 5,
+      "statistics": [
+        "deterministic"
+      ]
+    },
+    {
+      "source": "DYNAMICAL_IFS_ENS",
+      "cycle": "2026120306",
+      "members": 51,
+      "features": 156,
+      "paths": 156,
+      "statistics": [
+        "mean",
+        "member"
+      ]
+    }
+  ],
+  "browser": {
+    "afterRemoval": {
+      "activeKey": "F000",
+      "cpuBytes": 0,
+      "cpuReleasedBytes": 0,
+      "frameCount": 0,
+      "gpuBufferBytes": 0,
+      "gpuBuffers": 0,
+      "gpuBytes": 0,
+      "gpuResources": 0,
+      "gpuTextureBytes": 0,
+      "gpuTextures": 0,
+      "layerId": "spaghetti",
+      "readyFrameCount": 0,
+      "stagedFrameCount": 0,
+      "unmeasuredGpuResources": 0
+    },
+    "beforeRemoval": {
+      "activeKey": "F000",
+      "cpuBytes": 79246,
+      "cpuReleasedBytes": 0,
+      "frameCount": 1,
+      "gpuBufferBytes": 1428200,
+      "gpuBuffers": 30,
+      "gpuBytes": 1903646,
+      "gpuResources": 42,
+      "gpuTextureBytes": 475446,
+      "gpuTextures": 12,
+      "layerId": "spaghetti",
+      "readyFrameCount": 1,
+      "stagedFrameCount": 0,
+      "unmeasuredGpuResources": 0
+    },
+    "bluePixels": 8756,
+    "done": true,
+    "errors": [],
+    "features": 96,
+    "glError": 0,
+    "greenPixels": 7433,
+    "linePaths": 116,
+    "members": 31,
+    "redPixels": 7138,
+    "textBatches": 6,
+    "textPixels": 2313
+  },
+  "scope": "Real local TimescaleDB contour frames and Firefox WebGL rendering; not a Safari or full-cycle performance benchmark.",
+  "backend_checks": {
+    "passed": 41,
+    "includes_isolated_timescaledb_postgis_round_trip": true
+  },
+  "frontend_checks": {
+    "passed": 50,
+    "unrelated_failures": 3,
+    "failure_file": "dynamicalRequested.test.js",
+    "failure_details": "Existing Haines category and low-band palette expectations."
+  }
+}

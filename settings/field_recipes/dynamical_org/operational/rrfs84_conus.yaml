@@ -1,0 +1,626 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: noaa-rrfs-forecast-84-hour-virtual
+source_id: DYNAMICAL_RRFS84
+label: RRFS · 84-hour
+mode: deterministic
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours: all
+# Minimum source members required by this recipe.
+minimum_members: 1
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 1
+max_output_gib: 96
+resolve_inputs: true
+product_suite: regional-v1
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  temperature_2m:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: temperature_2m
+    input_units: degree_Celsius
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: degree_Celsius
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - identity
+    label: 2-m Temperature
+    style: temperature
+    scale: 1
+  dewpoint_2m:
+    source: dew_point_temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 2-m Dewpoint
+    style: dewpoint
+    scale: 1
+  composite_reflectivity:
+    source: composite_reflectivity
+    input_units: dBZ
+    units: dBZ
+    statistics:
+    - identity
+    label: Composite Reflectivity
+    style: reflectivity
+    scale: 1
+  derived_radar_reflectivity_1000m:
+    source: derived_radar_reflectivity_1000m
+    input_units: dBZ
+    units: dBZ
+    statistics:
+    - identity
+    label: Derived Reflectivity · 1000 m
+    style: reflectivity
+    scale: 1
+  pressure_msl:
+    source: pressure_reduced_to_mean_sea_level
+    input_units: Pa
+    units: hPa
+    statistics:
+    - identity
+    label: Mean Sea Level Pressure
+    style: pressure
+    scale: 0.01
+    contour_interval: 4
+  precipitation_rate:
+    source: precipitation_rate_surface
+    input_units: kg m-2 s-1
+    units: mm h-1
+    statistics:
+    - identity
+    label: Precipitation Rate · Instantaneous
+    style: precipitation_rate
+    scale: 3600
+    allow_missing_initialization: true
+  precipitation_run_total:
+    source: total_precipitation_run_total_surface
+    input_units: kg m-2
+    units: mm
+    statistics:
+    - identity
+    label: Total Precipitation · Since Initialization
+    style: precipitation
+    scale: 1
+    allow_missing_initialization: true
+  total_snowfall:
+    source: total_snowfall_run_total_surface
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: Total Snowfall · Since Initialization
+    style: snow_depth
+    scale: 1
+    allow_missing_initialization: true
+  snowfall_water_equivalent:
+    source: total_snow_precipitation_surface
+    input_units: kg m-2
+    units: m
+    statistics:
+    - identity
+    label: Snowfall Water Equivalent · Preceding Hour
+    style: snow_water
+    scale: 0.001
+    allow_missing_initialization: true
+  snowfall_water_equivalent_run_total:
+    source: total_snow_precipitation_run_total_surface
+    input_units: kg m-2
+    units: m
+    statistics:
+    - identity
+    label: Snowfall Water Equivalent · Since Initialization
+    style: snow_water
+    scale: 0.001
+    allow_missing_initialization: true
+  relative_humidity_2m:
+    source: relative_humidity_2m
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 2-m Relative Humidity
+    style: humidity
+    scale: 1
+    valid_min: 0
+  snow_depth:
+    source: snow_thickness_surface
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: Snow Depth
+    style: snow_depth
+    scale: 1
+    valid_min: 0
+  snow_water_equivalent:
+    source: snow_water_equivalent_surface
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: Snow Water Equivalent
+    style: snow_water
+    scale: 1
+    valid_min: 0
+  pbl_height:
+    source: planetary_boundary_layer_height_surface
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: Planetary Boundary Layer Height
+    style: pbl_height
+    scale: 1
+    valid_min: 0
+  aerosol_optical_thickness:
+    source: aerosol_optical_thickness_atmosphere
+    input_units: '1'
+    units: '1'
+    statistics:
+    - identity
+    label: Aerosol Optical Thickness
+    style: aerosol
+    scale: 1
+    valid_min: 0
+  column_mass_dust_dry_below_2p5um:
+    source: column_integrated_mass_density_atmosphere_dust_dry_below_2p5um
+    input_units: kg m-2
+    units: kg m-2
+    statistics:
+    - identity
+    label: Column Mass · Dust <2.5 µm
+    style: column_mass
+    scale: 1
+  column_mass_dust_dry_from_2p5_to_10um:
+    source: column_integrated_mass_density_atmosphere_dust_dry_from_2p5_to_10um
+    input_units: kg m-2
+    units: kg m-2
+    statistics:
+    - identity
+    label: Column Mass · Dust 2.5–10 µm
+    style: column_mass
+    scale: 1
+  column_mass_dust_dry_below_10um:
+    source: column_integrated_mass_density_atmosphere_dust_dry_below_10um
+    input_units: kg m-2
+    units: kg m-2
+    statistics:
+    - identity
+    label: Column Mass · Dust <10 µm
+    style: column_mass
+    scale: 1
+  column_mass_particulate_organic_matter_dry_below_2p5um:
+    source: column_integrated_mass_density_atmosphere_particulate_organic_matter_dry_below_2p5um
+    input_units: kg m-2
+    units: kg m-2
+    statistics:
+    - identity
+    label: Column Mass · Organic Matter <2.5 µm
+    style: column_mass
+    scale: 1
+  organic_matter_8m:
+    source: mass_density_8m_particulate_organic_matter_dry_below_2p5um
+    input_units: kg m-3
+    units: µg m-3
+    statistics:
+    - identity
+    label: 8-m Organic Matter <2.5 µm
+    style: smoke
+    scale: 1000000000.0
+  surface_cape:
+    source: convective_available_potential_energy_surface
+    input_units: J kg-1
+    units: J kg-1
+    statistics:
+    - identity
+    label: Surface-based CAPE
+    style: cape
+    scale: 1
+    valid_min: 0
+  most_unstable_cape:
+    source: convective_available_potential_energy_255_0mb
+    input_units: J kg-1
+    units: J kg-1
+    statistics:
+    - identity
+    label: Most-unstable CAPE · Lowest 300 hPa
+    style: cape
+    scale: 1
+    valid_min: 0
+  mixed_layer_cape:
+    source: convective_available_potential_energy_90_0mb
+    input_units: J kg-1
+    units: J kg-1
+    statistics:
+    - identity
+    label: Mixed-layer CAPE · Lowest 90 hPa
+    style: cape
+    scale: 1
+    valid_min: 0
+  cape_0_3km:
+    source: convective_available_potential_energy_0_3000m
+    input_units: J kg-1
+    units: J kg-1
+    statistics:
+    - identity
+    label: 0–3 km CAPE
+    style: cape
+    scale: 1
+    valid_min: 0
+  effective_layer_srh:
+    source: effective_layer_helicity_surface
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: Effective Layer Storm Relative Helicity
+    style: srh
+    scale: 1
+  srh_0_1km:
+    source: storm_relative_helicity_1000_0m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: 0–1 km SRH
+    style: srh
+    scale: 1
+  srh_0_3km:
+    source: storm_relative_helicity_3000_0m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: 0–3 km SRH
+    style: srh
+    scale: 1
+  hourly_maximum_reflectivity_1km:
+    source: hourly_maximum_radar_reflectivity_1000m
+    input_units: dBZ
+    units: dBZ
+    statistics:
+    - identity
+    label: Hourly Maximum Reflectivity · 1 km
+    style: reflectivity
+    scale: 1
+    allow_missing_initialization: true
+  maximum_downward_velocity:
+    source: maximum_downward_vertical_velocity_100_1000mb
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: Hourly Maximum Downward Velocity · 100–1000 hPa
+    style: vertical_velocity
+    scale: 1
+    allow_missing_initialization: true
+  maximum_upward_velocity:
+    source: maximum_upward_vertical_velocity_100_1000mb
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: Hourly Maximum Upward Velocity · 100–1000 hPa
+    style: vertical_velocity
+    scale: 1
+    allow_missing_initialization: true
+  maximum_updraft_helicity_0_3km:
+    source: maximum_updraft_helicity_3000_0m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: Hourly Maximum Updraft Helicity · 0–3km
+    style: helicity_max
+    scale: 1
+    allow_missing_initialization: true
+  minimum_updraft_helicity_0_3km:
+    source: minimum_updraft_helicity_3000_0m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: Hourly Minimum Updraft Helicity · 0–3km
+    style: helicity_min
+    scale: 1
+    allow_missing_initialization: true
+  maximum_updraft_helicity_2_5km:
+    source: maximum_updraft_helicity_5000_2000m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: Hourly Maximum Updraft Helicity · 2–5km
+    style: helicity_max
+    scale: 1
+    allow_missing_initialization: true
+  minimum_updraft_helicity_2_5km:
+    source: minimum_updraft_helicity_5000_2000m
+    input_units: m2 s-2
+    units: m2 s-2
+    statistics:
+    - identity
+    label: Hourly Minimum Updraft Helicity · 2–5km
+    style: helicity_min
+    scale: 1
+    allow_missing_initialization: true
+  maximum_hail_diameter_surface:
+    source: maximum_hail_diameter_surface
+    input_units: m
+    units: inch
+    statistics:
+    - identity
+    label: Hourly Maximum Hail Diameter · Surface
+    style: hail
+    scale: 39.37007874015748
+    allow_missing_initialization: true
+  maximum_wind_speed_10m:
+    source: maximum_wind_speed_10m
+    input_units: m s-1
+    units: knots
+    statistics:
+    - identity
+    label: Hourly Maximum 10-m Wind Speed
+    style: wind_speed
+    scale: 1.9438444924406046
+    allow_missing_initialization: true
+  shear_0_6km_u:
+    source: vertical_u_component_shear_0_6000m
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 0–6 km Shear U · Grid-relative
+    style: shear_component
+    scale: 1
+  shear_0_6km_v:
+    source: vertical_v_component_shear_0_6000m
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 0–6 km Shear V · Grid-relative
+    style: shear_component
+    scale: 1
+  precipitation_type:
+    derive: ptype_flags
+    inputs:
+      rain:
+        source: categorical_rain_surface
+        input_units: '1'
+      snow:
+        source: categorical_snow_surface
+        input_units: '1'
+      freezing_rain:
+        source: categorical_freezing_rain_surface
+        input_units: '1'
+      sleet:
+        source: categorical_ice_pellets_surface
+        input_units: '1'
+    units: '1'
+    statistics:
+    - identity
+    label: Precipitation Type
+    style: ptype
+    allow_missing_initialization: true
+  geopotential_height_850hpa:
+    source: geopotential_height
+    group: pressure_level
+    # Native coordinate selections; pressure coordinate units must match the source.
+    selectors:
+      pressure_level: 850
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: 850-mb geopotential height
+    style: height
+  wind_u_850hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 850-mb wind u
+    style: wind_component
+  wind_v_850hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 850-mb wind v
+    style: wind_component
+  temperature_850hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 850-mb temperature
+    style: temperature
+  relative_humidity_850hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 850-mb relative humidity
+    style: humidity
+  geopotential_height_700hpa:
+    source: geopotential_height
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: 700-mb geopotential height
+    style: height
+  wind_u_700hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 700-mb wind u
+    style: wind_component
+  wind_v_700hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 700-mb wind v
+    style: wind_component
+  temperature_700hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 700-mb temperature
+    style: temperature
+  relative_humidity_700hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 700-mb relative humidity
+    style: humidity
+  geopotential_height_500hpa:
+    source: geopotential_height
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: 500-mb geopotential height
+    style: height
+  wind_u_500hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 500-mb wind u
+    style: wind_component
+  wind_v_500hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 500-mb wind v
+    style: wind_component
+  temperature_500hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 500-mb temperature
+    style: temperature
+  relative_humidity_500hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 500-mb relative humidity
+    style: humidity
+  geopotential_height_300hpa:
+    source: geopotential_height
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: 300-mb geopotential height
+    style: height
+  wind_u_300hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 300-mb wind u
+    style: wind_component
+  wind_v_300hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - identity
+    label: 300-mb wind v
+    style: wind_component
+unavailable_products:
+  column_integrated_mass_density: RRFS publishes individual aerosol species; no undifferentiated HRRR
+    smoke column tracer.
+  smoke_mass_density_8m: RRFS publishes particulate organic matter and dust, not the HRRR smoke tracer.
+  maximum_updraft_helicity_0_2km: RRFS does not publish 0–2 km maximum/minimum updraft helicity.
+  minimum_updraft_helicity_0_2km: RRFS does not publish 0–2 km maximum/minimum updraft helicity.
+  maximum_hail_diameter_atmosphere: RRFS publishes maximum surface hail diameter only.
+  maximum_hail_diameter_0p1sigma: RRFS publishes maximum surface hail diameter only.
+  shear_0_1km_u: RRFS does not publish native 0–1 km U/V shear; its fixed-height winds are above MSL,
+    not AGL.
+  shear_0_1km_v: RRFS does not publish native 0–1 km U/V shear; its fixed-height winds are above MSL,
+    not AGL.

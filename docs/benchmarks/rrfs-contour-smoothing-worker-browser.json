@@ -1,0 +1,41 @@
+{
+  "runtime": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "cases": 192,
+  "exactMatches": 192,
+  "timings": [
+    {
+      "upstreamMs": 157,
+      "packedMs": 110
+    },
+    {
+      "upstreamMs": 156,
+      "packedMs": 99
+    },
+    {
+      "upstreamMs": 145,
+      "packedMs": 96
+    }
+  ],
+  "smoothing": {
+    "exactMatch": true,
+    "lineLabelShared": true,
+    "sourcePreserved": true,
+    "workerRoundTripMs": 21,
+    "computeMs": 2,
+    "smoothingMs": 2,
+    "smoothingBackend": "wasm",
+    "smoothing": {
+      "method": "binomial",
+      "fwhmKm": 12,
+      "passesX": 6,
+      "passesY": 6
+    },
+    "unpackAndTransformMs": 0,
+    "ni": 65,
+    "nj": 65,
+    "paths": 230,
+    "vertices": 918,
+    "payloadBytes": 9188
+  },
+  "scope": "Smoothing-worker integration correctness; 65x65 synthetic Lambert input, original source preserved and line/label results shared. Not an 85-frame smoothing performance benchmark."
+}

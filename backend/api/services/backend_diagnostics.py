@@ -6,6 +6,7 @@ recent request detail to correlate a browser session with backend behavior.
 
 from __future__ import annotations
 
+import asyncio
 import itertools
 import threading
 import time
@@ -15,6 +16,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from .grid_cache import CACHE_HITS, CACHE_MISSES, grid_cache
+from ..sources.types.inventory_io import inventory_scan_snapshot
+from ..sources.types.inventory_snapshot import inventory_snapshots
+from .grid_metadata import grid_metadata_snapshot
+from .loop_stacks import LoopStackSampler
+from .gc_diagnostics import GCDiagnostics
 
 _MAX_REQUESTS = 500
 
@@ -38,6 +44,28 @@ class BackendDiagnostics:
         self._total_requests = 0
         self._total_errors = 0
         self._total_bytes = 0
+        self._loop_lag: deque[dict[str, float]] = deque(maxlen=500)
+        self._stack_sampler = None
+        self._gc = GCDiagnostics()
+
+    async def monitor_event_loop(self, interval: float = .25, stack_threshold: float = .1) -> None:
+        """Measure scheduling delay; each process owns its own rolling window."""
+        loop = asyncio.get_running_loop()
+        sampler = self._stack_sampler = LoopStackSampler(threading.get_ident(), interval, stack_threshold)
+        self._gc.start()
+        sampler.thread.start()
+        try:
+            while True:
+                expected = loop.time() + interval
+                sampler.expected = time.monotonic() + interval
+                await asyncio.sleep(interval)
+                lag = max(0, (loop.time() - expected) * 1000)
+                with self._lock:
+                    self._loop_lag.append({'timestamp': time.time(), 'lag_ms': round(lag, 3)})
+        finally:
+            self._gc.stop()
+            sampler.stop_event.set()
+            await asyncio.to_thread(sampler.thread.join, .5)
 
     def start(self) -> RequestToken:
         with self._lock:
@@ -81,6 +109,7 @@ class BackendDiagnostics:
             else:
                 recent = [item.copy() for item in window if item["sequence"] > since_sequence]
             active = self._active
+            loop_samples = list(self._loop_lag)
             totals = {
                 "requests": self._total_requests,
                 "errors": self._total_errors,
@@ -96,11 +125,27 @@ class BackendDiagnostics:
                 return None
             return values[int((len(values) - 1) * fraction)]
 
+        lags = sorted(item['lag_ms'] for item in loop_samples)
         return {
             "instance_id": self._instance_id,
             "started_at": self._started_at,
             "captured_at": time.time(),
             "active_requests": active,
+            "event_loop": {
+                "sample_count": len(lags), "interval_ms": 250,
+                "latest_ms": loop_samples[-1]['lag_ms'] if loop_samples else None,
+                "p95_ms": percentile(lags, .95),
+                "maximum_ms": lags[-1] if lags else None,
+                "recent_stalls": [item for item in loop_samples if item['lag_ms'] >= 50][-30:],
+                "stack_samples": self._stack_sampler.snapshot() if self._stack_sampler else [],
+                "stack_sampling": {'threshold_ms': self._stack_sampler.threshold * 1000 if self._stack_sampler else 100,
+                    'capacity': 24, 'samples_per_episode': 3,
+                    'note': 'Python thread sampler; C code holding the GIL can prevent sampling. Sampling gaps reveal this limitation. No locals or source text captured.'},
+            },
+            "inventory_scans": inventory_scan_snapshot(),
+            "inventory_snapshots": inventory_snapshots(),
+            "grid_metadata_cache": grid_metadata_snapshot(),
+            "garbage_collection": self._gc.snapshot(),
             "latest_sequence": window[-1]["sequence"] if window else since_sequence,
             "totals": totals,
             "window": {

@@ -1,0 +1,527 @@
+{
+  "schema": "webnmap-component-pipeline-on-off-comparison-v1",
+  "date": "2026-11-19",
+  "method": {
+    "event_selection": "phase=load within latestLoad.startedAt/completedAt; ignore earlier loads and playback",
+    "duration": "map-load-complete.durationMs; first-frame latency uses event timestamps",
+    "bytes": "compressed chunk payload excludes bundle envelope; response bytes include it; these are consumed bytes, not independently measured network traffic",
+    "worker_messages": "zarr-frame-ready count equals decode-job result count; on has one field/job, off one frame/job",
+    "comparison_limits": [
+      "Sequential captures, no repeated alternating trials or browser CPU profile.",
+      "RRFS off restores bundles and preparationConcurrency=4; prototype uses individual fields and a three-frame total window.",
+      "REFS preserves individual-chunk transport; effective field concurrency and job grouping still differ.",
+      "Per-field/frame and component timings overlap and cannot be added as wall time."
+    ]
+  },
+  "runs": [
+    {
+      "product": "RRFS",
+      "component_pipeline": "on",
+      "input_file": "web-nmap-diagnostics-2026-11-19T20-57-59-428Z.json",
+      "input_sha256": "236c3c704a2ee96de4fdfe2e11b68d420253b46053f28855518516ec84a47827",
+      "source": "DYNAMICAL_RRFS",
+      "cycle": "2026111812",
+      "frames": 85,
+      "full_loop_ms": 14502,
+      "first_frame_ms": 556,
+      "last_collection_ms": 14492,
+      "delivery": {
+        "id": "1795121831366-35de901b6a82a8",
+        "timestamp": "2026-11-19T20:57:11.366Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "frameBundles": false,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "component-fields"
+      },
+      "scheduling": {
+        "id": "1795121831369-234b8a87dd90b8",
+        "timestamp": "2026-11-19T20:57:11.369Z",
+        "type": "component-pipeline-start",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "frames": 85,
+        "maxFrames": 3,
+        "fetchConcurrency": 2,
+        "frameBundles": false,
+        "components": [
+          {
+            "id": "height",
+            "dataKeys": [
+              "geopotential_height_500hpa"
+            ]
+          },
+          {
+            "id": "temperature",
+            "dataKeys": [
+              "temperature_500hpa"
+            ]
+          },
+          {
+            "id": "shading",
+            "dataKeys": [
+              "relative_humidity_500hpa"
+            ]
+          },
+          {
+            "id": "wind",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          }
+        ]
+      },
+      "renderer": {
+        "id": "1795121831366-084cbe76ec02d",
+        "timestamp": "2026-11-19T20:57:11.366Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": true,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "complete_trace": true,
+      "published_in_order": true,
+      "logical_fields": 425,
+      "data_requests": 425,
+      "data_response_bytes": 302820701,
+      "compressed_payload_bytes": 302820701,
+      "status_counts": {
+        "200": 425
+      },
+      "zarr_result_messages": 425,
+      "fetch_decode_job_ms": {
+        "count": 425,
+        "median": 62,
+        "p95_lower_rank": 119,
+        "sum": 27728
+      },
+      "zarr_result_delivery_ms": {
+        "count": 425,
+        "median": 3,
+        "p95_lower_rank": 34,
+        "sum": 3578
+      },
+      "data_request_total_ms": {
+        "count": 425,
+        "median": 23,
+        "p95_lower_rank": 66,
+        "sum": 12141
+      },
+      "contour_kernel_ms": {
+        "count": 170,
+        "median": 75.0,
+        "p95_lower_rank": 126,
+        "sum": 13952
+      },
+      "contour_round_trip_ms": {
+        "count": 170,
+        "median": 88.0,
+        "p95_lower_rank": 145,
+        "sum": 16830
+      },
+      "smoothing_total_ms": 0,
+      "contour_vertices": 5213567,
+      "line_result_delivery_ms": {
+        "count": 170,
+        "median": 10.0,
+        "p95_lower_rank": 39,
+        "sum": 2556
+      },
+      "export_memory": {
+        "cpu_typed_arrays": 1623499732,
+        "gpu_estimated_bytes": 86588444
+      },
+      "fresh_backend_request_samples": 100,
+      "errors_and_fallbacks": []
+    },
+    {
+      "product": "REFS",
+      "component_pipeline": "on",
+      "input_file": "web-nmap-diagnostics-2026-11-19T20-58-32-212Z.json",
+      "input_sha256": "335a429cd940d006d5c0852adb7bfac30b8130b208d947aa6e992d4550d63e89",
+      "source": "SPC_REFS",
+      "cycle": "2026111706",
+      "frames": 60,
+      "full_loop_ms": 16307,
+      "first_frame_ms": 502,
+      "last_collection_ms": 16292,
+      "delivery": {
+        "id": "1795121893144-8ab4e4a191395",
+        "timestamp": "2026-11-19T20:58:13.144Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "frameBundles": false,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "component-fields"
+      },
+      "scheduling": {
+        "id": "1795121893151-e691cf3af9b11",
+        "timestamp": "2026-11-19T20:58:13.151Z",
+        "type": "component-pipeline-start",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "frames": 60,
+        "maxFrames": 3,
+        "fetchConcurrency": 2,
+        "frameBundles": false,
+        "components": [
+          {
+            "id": "height",
+            "dataKeys": [
+              "geopotential_height_500hpa"
+            ]
+          },
+          {
+            "id": "temperature",
+            "dataKeys": [
+              "temperature_500hpa"
+            ]
+          },
+          {
+            "id": "shading",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          },
+          {
+            "id": "wind",
+            "dataKeys": [
+              "wind_u_500hpa",
+              "wind_v_500hpa"
+            ]
+          }
+        ]
+      },
+      "renderer": {
+        "id": "1795121893148-3dcb143c1d91a8",
+        "timestamp": "2026-11-19T20:58:13.148Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": false,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "complete_trace": true,
+      "published_in_order": true,
+      "logical_fields": 240,
+      "data_requests": 240,
+      "data_response_bytes": 192429099,
+      "compressed_payload_bytes": 192429099,
+      "status_counts": {
+        "200": 240
+      },
+      "zarr_result_messages": 240,
+      "fetch_decode_job_ms": {
+        "count": 240,
+        "median": 115.5,
+        "p95_lower_rank": 183,
+        "sum": 28465
+      },
+      "zarr_result_delivery_ms": {
+        "count": 240,
+        "median": 26.5,
+        "p95_lower_rank": 70,
+        "sum": 6758
+      },
+      "data_request_total_ms": {
+        "count": 240,
+        "median": 29.0,
+        "p95_lower_rank": 69,
+        "sum": 8407
+      },
+      "contour_kernel_ms": {
+        "count": 120,
+        "median": 59.0,
+        "p95_lower_rank": 68,
+        "sum": 6932
+      },
+      "contour_round_trip_ms": {
+        "count": 120,
+        "median": 89.0,
+        "p95_lower_rank": 159,
+        "sum": 11783
+      },
+      "smoothing_total_ms": 0,
+      "contour_vertices": 1737726,
+      "line_result_delivery_ms": {
+        "count": 120,
+        "median": 51.5,
+        "p95_lower_rank": 108,
+        "sum": 6412
+      },
+      "export_memory": {
+        "cpu_typed_arrays": 1172029350,
+        "gpu_estimated_bytes": 649018272
+      },
+      "fresh_backend_request_samples": 172,
+      "errors_and_fallbacks": []
+    },
+    {
+      "product": "RRFS",
+      "component_pipeline": "off",
+      "input_file": "web-nmap-diagnostics-2026-11-19T21-07-02-909Z.json",
+      "input_sha256": "73b2746dd00925433fae730cb812c39ec58bc383d0bf354525a1a3e85579277b",
+      "source": "DYNAMICAL_RRFS",
+      "cycle": "2026111812",
+      "frames": 85,
+      "full_loop_ms": 9893,
+      "first_frame_ms": 625,
+      "last_collection_ms": 9887,
+      "delivery": {
+        "id": "1795122372822-c571b9837fbb18",
+        "timestamp": "2026-11-19T21:06:12.822Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "frameBundles": true,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "frame-bundle"
+      },
+      "scheduling": {
+        "id": "1795122372822-f2f24ac54a6078",
+        "timestamp": "2026-11-19T21:06:12.822Z",
+        "type": "forecast-stream-start",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "frames": 85,
+        "networkConcurrency": 2,
+        "preparationConcurrency": 4,
+        "maxBufferedItems": 5,
+        "maxBufferedBytes": 134217728,
+        "message": "prepare window 4"
+      },
+      "renderer": {
+        "id": "1795122372822-690c39574a9a88",
+        "timestamp": "2026-11-19T21:06:12.822Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": true,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "complete_trace": true,
+      "published_in_order": true,
+      "logical_fields": 425,
+      "data_requests": 85,
+      "data_response_bytes": 303157716,
+      "compressed_payload_bytes": 302820701,
+      "status_counts": {
+        "200": 85
+      },
+      "zarr_result_messages": 85,
+      "fetch_decode_job_ms": {
+        "count": 85,
+        "median": 173,
+        "p95_lower_rank": 222,
+        "sum": 14755
+      },
+      "zarr_result_delivery_ms": {
+        "count": 85,
+        "median": 10,
+        "p95_lower_rank": 41,
+        "sum": 1292
+      },
+      "data_request_total_ms": {
+        "count": 85,
+        "median": 60,
+        "p95_lower_rank": 98,
+        "sum": 4974
+      },
+      "contour_kernel_ms": {
+        "count": 170,
+        "median": 74.0,
+        "p95_lower_rank": 129,
+        "sum": 13990
+      },
+      "contour_round_trip_ms": {
+        "count": 170,
+        "median": 139.5,
+        "p95_lower_rank": 246,
+        "sum": 25234
+      },
+      "smoothing_total_ms": 0,
+      "contour_vertices": 5213567,
+      "line_result_delivery_ms": {
+        "count": 170,
+        "median": 15.0,
+        "p95_lower_rank": 49,
+        "sum": 3385
+      },
+      "export_memory": {
+        "cpu_typed_arrays": 1623499732,
+        "gpu_estimated_bytes": 86588444
+      },
+      "fresh_backend_request_samples": 85,
+      "errors_and_fallbacks": []
+    },
+    {
+      "product": "REFS",
+      "component_pipeline": "off",
+      "input_file": "web-nmap-diagnostics-2026-11-19T21-07-33-125Z.json",
+      "input_sha256": "3be2d65db5c2e0c524b5b4a6c5693d440fdbf5ee4b8cece7c3dffa1e23a713ec",
+      "source": "SPC_REFS",
+      "cycle": "2026111706",
+      "frames": 60,
+      "full_loop_ms": 4987,
+      "first_frame_ms": 303,
+      "last_collection_ms": 4986,
+      "delivery": {
+        "id": "1795122438623-11c4006afb9a6",
+        "timestamp": "2026-11-19T21:07:18.623Z",
+        "type": "zarr-delivery-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "frameBundles": false,
+        "frontendOrigin": "http://localhost:5173",
+        "transportOrigin": "http://localhost:5173",
+        "frontendProxyBypassed": false,
+        "mode": "individual-chunks"
+      },
+      "scheduling": {
+        "id": "1795122438623-bc308bb8ca6a18",
+        "timestamp": "2026-11-19T21:07:18.623Z",
+        "type": "forecast-stream-start",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "frames": 60,
+        "networkConcurrency": 2,
+        "preparationConcurrency": 2,
+        "maxBufferedItems": 3,
+        "maxBufferedBytes": 134217728,
+        "message": "prepare window 2"
+      },
+      "renderer": {
+        "id": "1795122438623-db63f568146da",
+        "timestamp": "2026-11-19T21:07:18.623Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "SPC_REFS",
+        "product": "spc_refs_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": false,
+        "visibility": "visible",
+        "hardwareConcurrency": 32,
+        "rendererReadinessAwaited": true
+      },
+      "complete_trace": true,
+      "published_in_order": true,
+      "logical_fields": 240,
+      "data_requests": 240,
+      "data_response_bytes": 192429099,
+      "compressed_payload_bytes": 192429099,
+      "status_counts": {
+        "200": 240
+      },
+      "zarr_result_messages": 60,
+      "fetch_decode_job_ms": {
+        "count": 60,
+        "median": 103.5,
+        "p95_lower_rank": 142,
+        "sum": 6421
+      },
+      "zarr_result_delivery_ms": {
+        "count": 60,
+        "median": 2.0,
+        "p95_lower_rank": 16,
+        "sum": 285
+      },
+      "data_request_total_ms": {
+        "count": 240,
+        "median": 56.0,
+        "p95_lower_rank": 97,
+        "sum": 13413
+      },
+      "contour_kernel_ms": {
+        "count": 120,
+        "median": 51.0,
+        "p95_lower_rank": 57,
+        "sum": 6085
+      },
+      "contour_round_trip_ms": {
+        "count": 120,
+        "median": 76.0,
+        "p95_lower_rank": 111,
+        "sum": 9462
+      },
+      "smoothing_total_ms": 0,
+      "contour_vertices": 1737726,
+      "line_result_delivery_ms": {
+        "count": 120,
+        "median": 6.0,
+        "p95_lower_rank": 27,
+        "sum": 920
+      },
+      "export_memory": {
+        "cpu_typed_arrays": 1172029350,
+        "gpu_estimated_bytes": 649018272
+      },
+      "fresh_backend_request_samples": 100,
+      "errors_and_fallbacks": []
+    }
+  ],
+  "comparison": {
+    "RRFS": {
+      "off_load_reduction_percent": 31.781823196800442,
+      "on_over_off_load_ratio": 1.4658849691701203,
+      "same_cycle_frames_payload_vertices_and_export_memory": true
+    },
+    "REFS": {
+      "off_load_reduction_percent": 69.41804133194334,
+      "on_over_off_load_ratio": 3.269901744535793,
+      "same_cycle_frames_payload_vertices_and_export_memory": true
+    }
+  }
+}

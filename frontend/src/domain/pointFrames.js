@@ -57,6 +57,13 @@ export function pointRangeForFrames(frameSpecs, policyValue) {
     return { startMs, endMs };
 }
 
+/** End of the last represented minute for sources transmitted at minute precision. */
+export function pointRangeEndIso(endMs, productSuite) {
+    if (!productSuite.point_range_minute_resolution) return new Date(endMs).toISOString();
+    const lastSecond = Math.floor(endMs / 60_000) * 60_000 + 59_000;
+    return new Date(lastSecond).toISOString().replace('.000Z', '.999999Z');
+}
+
 function _identity(point, mostRecentBy) {
     if (mostRecentBy === 'station_id') {
         const stationId = point.data?.station_id;

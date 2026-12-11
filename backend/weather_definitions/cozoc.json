@@ -1,0 +1,29 @@
+{
+  "display_pressure_levels_hpa": [925, 850, 700, 500, 250],
+  "display_layers_hpa": [[1000, 850], [850, 700], [700, 500], [500, 300]],
+  "omega_fields": {
+    "omega_total": "Total Generalized Omega",
+    "omega_vorticity_advection": "Vorticity Advection Omega",
+    "omega_temperature_advection": "Temperature Advection Omega",
+    "omega_heating": "Diabatic Heating Omega",
+    "omega_friction": "Friction Omega",
+    "omega_imbalance": "Imbalance Omega",
+    "omega_orographic": "Orographic Omega",
+    "omega_qg_total": "Total QG Omega",
+    "omega_qg_interior": "Interior QG Omega",
+    "omega_qg_orographic": "Orographic QG Omega",
+    "omega_qg_across_isotherm": "Across-Isotherm QG Omega",
+    "omega_qg_along_isotherm": "Along-Isotherm QG Omega",
+    "omega_qg_qvector": "Q-Vector QG Omega"
+  },
+  "qvector_fields": {
+    "q_x": "Q-Vector Grid-X Component",
+    "q_y": "Q-Vector Grid-Y Component",
+    "q_n": "Across-Isotherm Q Component",
+    "q_s": "Along-Isotherm Q Component",
+    "q_n_x": "Across-Isotherm Q Grid-X Component",
+    "q_n_y": "Across-Isotherm Q Grid-Y Component",
+    "q_s_x": "Along-Isotherm Q Grid-X Component",
+    "q_s_y": "Along-Isotherm Q Grid-Y Component"
+  }
+}

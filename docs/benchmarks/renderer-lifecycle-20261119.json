@@ -1,0 +1,611 @@
+{
+  "schema": "webnmap-renderer-lifecycle-regression-v1",
+  "date": "2026-11-19",
+  "browser": "Firefox, headless, real WebGL2",
+  "workload": "20 repetitions of Raster, ContourFill and Barbs, using one GL context and PlateCarree grid; render pixels, remove each product, check GL errors and live allocations",
+  "control": "Same compiled code bypasses the custom-layer vertex-state guard when vertexIsolation=off",
+  "result": "Both guarded runs render 60 products each without errors or growing allocations. Unguarded control renders the first cycle, then the next raster is blank.",
+  "scope": "Synthetic render/removal regression; no live server data or full interactive MapLibre session required. Driver allocations are observed by wrapping create/delete calls; surviving domain buffers are intentional.",
+  "runs": [
+    {
+      "cycles": [
+        {
+          "cycle": 0,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 1,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 2,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 3,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 4,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 5,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 6,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 7,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 8,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 9,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 10,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 11,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 12,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 13,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 14,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 15,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 16,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 17,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 18,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 19,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        }
+      ],
+      "done": true,
+      "errors": [],
+      "sharedBarbs": true,
+      "vertexIsolation": true
+    },
+    {
+      "cycles": [
+        {
+          "cycle": 0,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 1,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 2,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 3,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 4,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 5,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 6,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 7,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 8,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 9,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 10,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 11,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 12,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 13,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 14,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 15,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 16,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 17,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 18,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        },
+        {
+          "cycle": 19,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        }
+      ],
+      "done": true,
+      "errors": [],
+      "sharedBarbs": false,
+      "vertexIsolation": true
+    },
+    {
+      "cycles": [
+        {
+          "cycle": 0,
+          "live": {
+            "Buffer": 2,
+            "Program": 0,
+            "Shader": 0,
+            "Texture": 0
+          },
+          "pixelsByType": {
+            "barbs": 65536,
+            "fill": 209,
+            "raster": 209
+          }
+        }
+      ],
+      "done": true,
+      "errors": [
+        "Error: Cycle 1: raster produced no visible pixels"
+      ],
+      "sharedBarbs": true,
+      "vertexIsolation": false
+    }
+  ]
+}

@@ -118,7 +118,7 @@ class ZarrReader(Reader):
         try:
             import zarr
         except ImportError:
-            raise ImportError("zarr is not installed. Run: pip install zarr")
+            raise ImportError("zarr is not installed. Run: conda env update -f environments/python/backend.yaml")
 
         store    = self._open_store(path)
         results  = []
@@ -164,6 +164,46 @@ class ZarrReader(Reader):
 
             print(f"[DEBUG zarr] data_array after time select: shape={data_array.shape} dtype={data_array.dtype} "
                   f"first5={data_array.flatten()[:5].tolist()}")
+
+            # The protobuf client reserves -32768 for missing int16 values.
+            if (grid.grid_type == 'geostationary' and data_array.dtype == np.int16
+                    and 'scale_factor' in attrs and '_FillValue' in attrs):
+                source_fill = int(attrs['_FillValue'])
+                if source_fill != -32768 and np.any(data_array == -32768):
+                    raise ValueError("packed imagery uses -32768 as valid data; protobuf reserves it for missing values")
+                packed_data = data_array.copy()
+                packed_data[packed_data == source_fill] = -32768
+                results.append(GriddedResult(
+                    variable=generic_name,
+                    units=attrs.get('units', 'unknown'),
+                    data=packed_data.flatten(),
+                    grid=grid,
+                    valid_time=valid_time,
+                    cycle=cycle,
+                    fhr=fhr_val,
+                    fill_value=-32768,
+                    scale_factor=float(attrs['scale_factor']),
+                    add_offset=float(attrs.get('add_offset', 0)),
+                    data_type='int16',
+                    metadata={
+                        "long_name": attrs.get('long_name', generic_name),
+                        "zarr_name": zarr_name,
+                        "level": level,
+                        "array_dims": list(dims),
+                    },
+                ))
+                continue
+
+            # CF packing applies to float storage too (e.g. Float16 hPa with
+            # physical Pa units). Restore in Float32 before transport packing.
+            if 'scale_factor' in attrs or 'add_offset' in attrs:
+                fill = getattr(arr, 'fill_value', attrs.get('_FillValue'))
+                missing = ~np.isfinite(data_array)
+                if fill is not None and np.isfinite(fill):
+                    missing |= data_array == fill
+                data_array = (data_array.astype(np.float32) * float(attrs.get('scale_factor', 1))
+                              + float(attrs.get('add_offset', 0)))
+                data_array[missing] = np.nan
 
             # ── Float16 pass-through ──────────────────────────────────────────
             # If the source array is already float16, skip the int16 quantization
@@ -250,7 +290,7 @@ class ZarrReader(Reader):
         self,
         path: Path,
         var_map: dict[str, str] | None = None,
-    ) -> list[int]:
+    ) -> list[float]:
         """
         Infer available forecast-hour indices from a Zarr store.
 
@@ -260,7 +300,7 @@ class ZarrReader(Reader):
         try:
             import zarr
         except ImportError:
-            raise ImportError("zarr is not installed. Run: pip install zarr")
+            raise ImportError("zarr is not installed. Run: conda env update -f environments/python/backend.yaml")
 
         store = self._open_store(path)
 
@@ -303,11 +343,15 @@ class ZarrReader(Reader):
         return []
 
     async def read_grid_info(self, path) -> GridInfo:
+        from ..services.grid_metadata import read_grid_metadata
+        return await read_grid_metadata(path, self._read_grid_info_path_sync)
+
+    def _read_grid_info_path_sync(self, path) -> GridInfo:
         """Extract grid metadata from Zarr store attributes."""
         try:
             import zarr
         except ImportError:
-            raise ImportError("zarr is not installed. Run: pip install zarr")        
+            raise ImportError("zarr is not installed. Run: conda env update -f environments/python/backend.yaml")
 
         store = self._open_store(path)
         return self._read_grid_info(store)
@@ -439,7 +483,7 @@ class ZarrReader(Reader):
 
         return None
 
-    def _time_coord_to_fhrs(self, store) -> list[int] | None:
+    def _time_coord_to_fhrs(self, store) -> list[float] | None:
         """Convert a Zarr 'time' coordinate to a list of integer forecast hours.
 
         Handles two common CF encodings:
@@ -463,7 +507,7 @@ class ZarrReader(Reader):
 
         units = time_attrs.get('units', '')
         if isinstance(units, str) and units.lower().startswith('hours since'):
-            fhrs = [int(round(float(v))) for v in time_arr]
+            fhrs = [float(v) if float(v) % 1 else int(v) for v in time_arr]
             print(f"[zarr] _time_coord_to_fhrs (hours-since): fhrs[:5]={fhrs[:5]}")
             return fhrs
 
@@ -481,11 +525,11 @@ class ZarrReader(Reader):
         init_ns   = np.datetime64(init_dt.replace(tzinfo=None), 'ns').astype('int64')
         deltas_ns = time_arr.astype('int64') - init_ns
         ns_per_hour = int(3.6e12)
-        fhrs = [int(round(d / ns_per_hour)) for d in deltas_ns]
+        fhrs = [float(d / ns_per_hour) if d % ns_per_hour else int(d // ns_per_hour) for d in deltas_ns]
         print(f"[zarr] _time_coord_to_fhrs (ns-epoch): init={init_dt.isoformat()}, fhrs[:5]={fhrs[:5]}")
         return fhrs
 
-    def _fhr_to_index(self, store, fhr: int) -> int:
+    def _fhr_to_index(self, store, fhr: float) -> int:
         """Return the time-array index that corresponds to `fhr` hours after init.
 
         Falls back to using fhr directly as an index when the store has no
@@ -515,7 +559,7 @@ class ZarrReader(Reader):
                 init_dt = self._parse_init_time(attrs)
                 if init_dt is not None:
                     init_ns   = np.datetime64(init_dt.replace(tzinfo=None), 'ns').astype('int64')
-                    target_ns = init_ns + int(fhr) * int(3.6e12)
+                    target_ns = init_ns + int(float(fhr) * 3.6e12)
                     deltas    = np.abs(time_arr.astype('int64') - target_ns)
                     return int(np.argmin(deltas))
 

@@ -1,0 +1,507 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: ecmwf-ifs-ens-forecast-6-day-0-25-degree-virtual
+source_id: DYNAMICAL_IFS_ENS
+label: ECMWF IFS ENS · 6-day virtual
+mode: ensemble
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours: all
+# Minimum source members required by this recipe.
+minimum_members: 51
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 0.8
+max_output_gib: 8
+resolve_inputs: true
+product_suite: requested-v1
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  geopotential_height_500hpa:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    # Native coordinate selections; pressure coordinate units must match the source.
+    selectors:
+      pressure_level: 500
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    scale: 1
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - mean
+    - spread
+    label: 500-mb Heights
+    style: height
+  geopotential_height_850hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: m
+    scale: 1
+    statistics:
+    - mean
+    - spread
+    label: 850-mb Heights
+    style: height
+  geopotential_height_700hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    units: m
+    scale: 1
+    statistics:
+    - mean
+    - spread
+    label: 700-mb Heights
+    style: height
+  temperature_850hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - mean
+    - max
+    - spread
+    label: 850-mb Temperature
+    style: temperature
+  temperature_2m:
+    source: temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - mean
+    - max
+    label: 2-m Temperature
+    style: temperature
+  dewpoint_2m:
+    source: dew_point_temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - mean
+    label: 2-m Dewpoint
+    style: dewpoint
+  precipitation_type:
+    derive: ptype_ecmwf
+    inputs:
+      code:
+        source: categorical_precipitation_type_surface
+        input_units: '1'
+    units: '1'
+    scale: 1
+    statistics:
+    - type: category_probability
+      value: 3
+      name: prob_freezing_rain
+      label: Probability of Freezing Rain
+    - type: category_probability
+      value: 2
+      name: prob_snow
+      label: Probability of Snow
+    - type: category_probability
+      value: 1
+      name: prob_rain
+      label: Probability of Rain
+    - type: category_probability
+      value: 4
+      name: prob_sleet
+      label: Probability of Sleet
+    - type: dominant_category
+      name: dominant
+      label: Dominant Precipitation Type · Precipitating Members
+    label: Precipitation Type
+    style: ptype
+    allow_missing_initialization: true
+  most_unstable_cape:
+    source: most_unstable_convective_available_potential_energy_surface
+    input_units: J kg-1
+    valid_min: 0
+    units: J kg-1
+    scale: 1
+    statistics:
+    - type: probability_exceedance
+      # Threshold is interpreted in the physical units of the associated calculation.
+      threshold: 1000
+      name: prob_gt_1000jkg
+      label: Probability Most-unstable CAPE > 1000 J/kg
+    - type: probability_exceedance
+      threshold: 2000
+      name: prob_gt_2000jkg
+      label: Probability Most-unstable CAPE > 2000 J/kg
+    - type: probability_exceedance
+      threshold: 3000
+      name: prob_gt_3000jkg
+      label: Probability Most-unstable CAPE > 3000 J/kg
+    - type: probability_exceedance
+      threshold: 4000
+      name: prob_gt_4000jkg
+      label: Probability Most-unstable CAPE > 4000 J/kg
+    label: Most-unstable CAPE
+    style: scalar
+  precipitable_water:
+    source: precipitable_water_atmosphere
+    input_units: kg m-2
+    valid_min: 0
+    units: inch
+    scale: 0.03937007874015748
+    statistics:
+    - type: probability_exceedance
+      threshold: 1
+      name: prob_gt_1in
+      label: Probability Precipitable Water > 1 in
+    - type: probability_exceedance
+      threshold: 2
+      name: prob_gt_2in
+      label: Probability Precipitable Water > 2 in
+    label: Precipitable Water
+    style: scalar
+  bulk_wind_difference_10m_500hpa:
+    derive: bulk_wind_speed
+    inputs:
+      u_upper:
+        source: wind_u
+        input_units: m s-1
+        group: pressure_level
+        selectors:
+          pressure_level: 500
+      u_lower:
+        source: wind_u_10m
+        input_units: m s-1
+      v_upper:
+        source: wind_v
+        input_units: m s-1
+        group: pressure_level
+        selectors:
+          pressure_level: 500
+      v_lower:
+        source: wind_v_10m
+        input_units: m s-1
+    units: knots
+    scale: 1.9438444924406046
+    statistics:
+    - type: probability_exceedance
+      threshold: 30
+      name: prob_gt_30kt
+      label: Probability 10-m to 500-mb Wind Difference > 30 kt
+    - type: probability_exceedance
+      threshold: 40
+      name: prob_gt_40kt
+      label: Probability 10-m to 500-mb Wind Difference > 40 kt
+    - type: probability_exceedance
+      threshold: 50
+      name: prob_gt_50kt
+      label: Probability 10-m to 500-mb Wind Difference > 50 kt
+    label: 10-m to 500-mb Wind Difference
+    style: scalar
+  pressure_msl:
+    source: pressure_reduced_to_mean_sea_level
+    input_units: Pa
+    units: hPa
+    scale: 0.01
+    statistics:
+    - mean
+    - spread
+    label: Mean Sea Level Pressure
+    style: pressure
+  relative_humidity_2m:
+    derive: relative_humidity
+    inputs:
+      temperature:
+        source: temperature_2m
+        input_units: degree_Celsius
+      dewpoint:
+        source: dew_point_temperature_2m
+        input_units: degree_Celsius
+    units: percent
+    scale: 1
+    statistics:
+    - mean
+    label: 2-m Relative Humidity
+    style: humidity
+  snow_depth:
+    derive: snow_depth
+    inputs:
+      swe:
+        source: snow_water_equivalent_surface
+        input_units: m
+        valid_min: 0
+      density:
+        source: snow_density_surface
+        input_units: kg m-3
+    units: m
+    scale: 1
+    statistics:
+    - mean
+    label: Snow Depth
+    style: snow_depth
+  snow_water_equivalent:
+    source: snow_water_equivalent_surface
+    input_units: m
+    valid_min: 0
+    units: m
+    scale: 1
+    statistics:
+    - mean
+    label: Snow Water Equivalent
+    style: snow_water
+  precipitation_run_total:
+    source: total_precipitation_run_total_surface
+    input_units: kg m-2
+    valid_min: 0
+    units: mm
+    scale: 1
+    statistics:
+    - mean
+    - max
+    label: Total Precipitation · Since Initialization
+    style: precipitation
+    allow_missing_initialization: true
+  precipitation_interval:
+    derive: run_total_interval
+    inputs:
+      amount:
+        source: total_precipitation_run_total_surface
+        input_units: kg m-2
+        valid_min: 0
+    units: mm
+    scale: 1
+    statistics:
+    - mean
+    - max
+    label: Precipitation · Native Interval
+    style: precipitation
+    allow_missing_initialization: true
+  precipitation_rate:
+    source: precipitation_rate_surface
+    input_units: kg m-2 s-1
+    valid_min: 0
+    units: mm h-1
+    scale: 3600
+    statistics:
+    - mean
+    label: Precipitation Rate · Instantaneous
+    style: precipitation_rate
+    allow_missing_initialization: true
+  wind_u_10m:
+    source: wind_u_10m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - mean
+    label: 10-m U Wind
+    style: wind_component
+  wind_v_10m:
+    source: wind_v_10m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - mean
+    label: 10-m V Wind
+    style: wind_component
+  wind_gust:
+    source: wind_gust_10m
+    input_units: m s-1
+    valid_min: 0
+    units: knots
+    scale: 1.9438444924406046
+    statistics:
+    - type: probability_exceedance
+      threshold: 30
+      name: prob_gt_30kt
+      label: Probability Surface Wind Gust > 30 kt
+    - type: probability_exceedance
+      threshold: 40
+      name: prob_gt_40kt
+      label: Probability Surface Wind Gust > 40 kt
+    - type: probability_exceedance
+      threshold: 50
+      name: prob_gt_50kt
+      label: Probability Surface Wind Gust > 50 kt
+    label: Surface Wind Gust
+    style: scalar
+    allow_missing_initialization: true
+  wind_u_850hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 850-mb wind u
+    style: wind_component
+  wind_v_850hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 850-mb wind v
+    style: wind_component
+  relative_humidity_850hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: percent
+    units: percent
+    statistics:
+    - mean
+    label: 850-mb relative humidity
+    style: humidity
+  wind_u_700hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 700-mb wind u
+    style: wind_component
+  wind_v_700hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 700-mb wind v
+    style: wind_component
+  temperature_700hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - mean
+    label: 700-mb temperature
+    style: temperature
+  relative_humidity_700hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: percent
+    units: percent
+    statistics:
+    - mean
+    label: 700-mb relative humidity
+    style: humidity
+  wind_u_500hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 500-mb wind u
+    style: wind_component
+  wind_v_500hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 500-mb wind v
+    style: wind_component
+  temperature_500hpa:
+    source: temperature
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - mean
+    label: 500-mb temperature
+    style: temperature
+  relative_humidity_500hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: percent
+    units: percent
+    statistics:
+    - mean
+    label: 500-mb relative humidity
+    style: humidity
+  geopotential_height_300hpa:
+    source: geopotential_height
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m
+    units: m
+    statistics:
+    - mean
+    label: 300-mb geopotential height
+    style: height
+  wind_u_300hpa:
+    source: wind_u
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 300-mb wind u
+    style: wind_component
+  wind_v_300hpa:
+    source: wind_v
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    input_units: m s-1
+    units: m s-1
+    statistics:
+    - mean
+    label: 300-mb wind v
+    style: wind_component
+unavailable_products:
+  tropopause_pressure_mean: The six-day IFS ENS virtual dataset does not provide tropopause pressure.
+  srh_0_3km_prob_gt_100m2s2: The six-day IFS ENS virtual dataset does not provide 0–3 km SRH or the matching
+    model storm-motion diagnostic.
+  srh_0_3km_prob_gt_200m2s2: The six-day IFS ENS virtual dataset does not provide 0–3 km SRH or the matching
+    model storm-motion diagnostic.
+  srh_0_3km_prob_gt_300m2s2: The six-day IFS ENS virtual dataset does not provide 0–3 km SRH or the matching
+    model storm-motion diagnostic.
+# Independently published contours require archived full-precision inputs.
+stored_contours:
+- height_500hpa

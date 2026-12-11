@@ -1,0 +1,95 @@
+{
+  "fixture_entries": 12600,
+  "method": "Synthetic local directory of 12,600 flat Zarr-named directories; three timed scans per method, alternating order; separate tracemalloc runs for allocation peaks; baseline uses pre-change Path enumeration/sort. GC is collected between trials. Publish/delete touch one entry and await the shared updater.",
+  "limitations": "Isolated microbenchmark, not production GC behavior, disk contention, HTTP delivery or end-to-end map load. Temporary fixtures are removed after the run.",
+  "summary": {
+    "baseline": {
+      "median_full_scan_ms": 281.36879205703735,
+      "peak_python_bytes": 13244293
+    },
+    "scandir": {
+      "median_full_scan_ms": 254.2798740323633,
+      "peak_python_bytes": 8047674
+    }
+  },
+  "samples": [
+    {
+      "method": "baseline",
+      "elapsed_ms": 287.3204618226737,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "scandir",
+      "elapsed_ms": 254.2798740323633,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "scandir",
+      "elapsed_ms": 245.0207939837128,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "baseline",
+      "elapsed_ms": 275.5812471732497,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "baseline",
+      "elapsed_ms": 281.36879205703735,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "scandir",
+      "elapsed_ms": 256.2765560578555,
+      "peak_python_bytes": null,
+      "memory_instrumented": false
+    },
+    {
+      "method": "scandir",
+      "elapsed_ms": 1046.3417421560735,
+      "peak_python_bytes": 8047674,
+      "memory_instrumented": true
+    },
+    {
+      "method": "baseline",
+      "elapsed_ms": 1154.993972973898,
+      "peak_python_bytes": 13244293,
+      "memory_instrumented": true
+    }
+  ],
+  "cold_snapshot_ms": 560.262287966907,
+  "incremental_events": [
+    {
+      "operation": "publish",
+      "elapsed_ms": 10.175196919590235
+    },
+    {
+      "operation": "delete",
+      "elapsed_ms": 5.981361959129572
+    }
+  ],
+  "inventory": {
+    "source": "BENCHMARK_RASTER",
+    "entries": 12600,
+    "ready": true,
+    "updated_at": 1796093844.5351875,
+    "validation_age_seconds": 0.0,
+    "refreshing": false,
+    "invalidated": false,
+    "hits": 2,
+    "scans": 1,
+    "signature_checks": 4,
+    "incremental_updates": 2,
+    "incremental_batches": 2,
+    "pending_events": 0,
+    "watcher_active": true,
+    "full_scan_age_seconds": 0.0,
+    "error": null
+  },
+  "identical_scan_keys": true
+}

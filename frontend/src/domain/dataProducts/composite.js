@@ -51,7 +51,7 @@ export default {
     
             const cape_lbls  = new apgl.ContourLabels(contour, {
                 text_color: '#aa2f2f', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             return {
@@ -89,7 +89,7 @@ export default {
     
             const scpe_lbls  = new apgl.ContourLabels(contour, {
                 text_color: '#aa2f2f', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             return {
@@ -127,7 +127,7 @@ export default {
     
             const stpe_lbls  = new apgl.ContourLabels(contour, {
                 text_color: '#aa2f2f', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             return {
@@ -216,7 +216,7 @@ export default {
             const contour = new apgl.Contour(fieldSmth, { levels: [10,30,50,70,90], color: '#000000', line_width: 2 });
             const contourLabels = new apgl.ContourLabels(contour, {
                 text_color: '#000000', halo: true, halo_color: '#ffffff', fontface: 'Trebuchet MS',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             const svg = apgl.makeColorBar(COLORMAPS['yrp_prob'], {
                 label: 'Probability',

@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import xarray as xr
 
-from api.ingest.ascat_ingest import _platform, _quality_reject_mask, rows_from_dataset
+from backend.ingest_pipelines.observations.ascat.run import _platform, _quality_reject_mask, rows_from_dataset
 
 
 class AscatNormalizationTests(unittest.TestCase):

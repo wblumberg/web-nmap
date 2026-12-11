@@ -1,6 +1,7 @@
 // Products group: INSTABILITY
 // Covers: CAPE, CIN, LI, STP, SCP, EHI, etc.
 
+import { ContourFill } from 'autumnplot-gl-extensions';
 import COLORMAPS from '../../config/colormaps.js';
 import { smooth2D } from './utils.js';
 
@@ -28,7 +29,7 @@ function makeContourLabelLayersByColor(field, levels, colors, layerIdPrefix, hal
             text_color: color,
             halo: true,
             halo_color: haloColor,
-            font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            font_url_template: '/static/font/{fontstack}/{range}.pbf',
             label_formatter: val => Math.round(val).toString(),
         });
 
@@ -61,7 +62,7 @@ export default {
             const field = new apgl.RawScalarField(grid, data.mlcape.data.map(v => Math.max(v, 0)));
             // console.warn('[mlcape_fill] RawScalarField created:', field);
 
-            const fill  = new apgl.ContourFill(field, { cmap: COLORMAPS['pw_cape'], opacity: 0.85 });
+            const fill  = new ContourFill(field, { cmap: COLORMAPS['pw_cape'], opacity: 0.85 });
             // console.warn('[mlcape_fill] ContourFill created:', fill);
 
             const svg   = apgl.makeColorBar(COLORMAPS['pw_cape'], {
@@ -100,7 +101,7 @@ export default {
                 ['#00000000'],
                 {underflow_color: '#00000000', overflow_color: '#00000000'},
             );
-            const fill = new apgl.ContourFill(field, {
+            const fill = new ContourFill(field, {
                 cmap: transparent,
                 patterns: [{
                     range: [-100, -50],
@@ -113,7 +114,7 @@ export default {
                 }],
             });
 
-            const fill2 = new apgl.ContourFill(field, {
+            const fill2 = new ContourFill(field, {
                 cmap: transparent,
                 patterns: [{
                     range: [-Infinity, -100],
@@ -159,7 +160,7 @@ export default {
                 ['#00000000'],
                 {underflow_color: '#00000000', overflow_color: '#00000000'},
             );
-            const fill = new apgl.ContourFill(data.mlcin, {
+            const fill = new ContourFill(data.mlcin, {
                 cmap: transparent,
                 patterns: [{
                     range: [-100, -50],
@@ -172,7 +173,7 @@ export default {
                 }],
             });
 
-            const fill2 = new apgl.ContourFill(data.mlcin, {
+            const fill2 = new ContourFill(data.mlcin, {
                 cmap: transparent,
                 patterns: [{
                     range: [-Infinity, -100],
@@ -268,7 +269,7 @@ export default {
             const field = data.mean_CAPE;
             // console.warn('[mlcape_fill] RawScalarField created:', field);
 
-            const fill  = new apgl.ContourFill(field, { cmap: COLORMAPS['pw_cape'], opacity: 0.85 });
+            const fill  = new ContourFill(field, { cmap: COLORMAPS['pw_cape'], opacity: 0.85 });
             // console.warn('[mlcape_fill] ContourFill created:', fill);
 
             const svg   = apgl.makeColorBar(COLORMAPS['pw_cape'], {
@@ -316,7 +317,7 @@ export default {
                 };
             }
 
-            const fill = new apgl.ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
+            const fill = new ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
             const svg = apgl.makeColorBar(COLORMAPS['yrp_prob'], {
                 label: 'Probability [%]',
                 orientation: 'horizontal',
@@ -358,7 +359,7 @@ export default {
                 };
             }
 
-            const fill = new apgl.ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
+            const fill = new ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
             const svg = apgl.makeColorBar(COLORMAPS['yrp_prob'], {
                 label: 'Probability [%]',
                 orientation: 'horizontal',
@@ -401,7 +402,7 @@ export default {
                 };
             }
 
-            const fill = new apgl.ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
+            const fill = new ContourFill(field, { cmap: COLORMAPS['yrp_prob'] });
             const svg = apgl.makeColorBar(COLORMAPS['yrp_prob'], {
                 label: 'Probability [%]',
                 orientation: 'horizontal',

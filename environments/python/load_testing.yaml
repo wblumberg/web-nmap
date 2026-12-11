@@ -1,0 +1,10 @@
+name: webnmap-load-testing
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - locust=2.47.0 # Isolated from API and ingest dependencies.
+  - pyyaml>=6
+  - requests>=2.32
+  - pytest>=8

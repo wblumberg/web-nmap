@@ -118,6 +118,34 @@ class NewFileHandler(FileSystemEventHandler):
             return
         self._emit(path, vt)
 
+    def on_moved(self, event):
+        """Observe completed Zarr stores published by atomic directory rename."""
+        self._remove_inventory_path(Path(event.src_path))
+        path = Path(event.dest_path)
+        if event.is_directory and path.suffix == '.zarr':
+            vt = self.source._extract_time(path.name)
+            if vt is not None:
+                self._schedule_zarr_check(path, vt)
+
+    def on_deleted(self, event):
+        self._remove_inventory_path(Path(event.src_path))
+
+    def _remove_inventory_path(self, path):
+        if _loop is None:
+            return
+        if path == getattr(self.source, '_data_dir', None):
+            if getattr(self.source, 'shared_inventory_snapshot', False):
+                _loop.call_soon_threadsafe(self.source.invalidate_inventory)
+            return
+        if self.source._extract_time(path.name) is None:
+            return
+        with self._stores_lock:
+            self._emitted_stores.discard(path)
+        if getattr(self.source, 'incremental_inventory', False):
+            _loop.call_soon_threadsafe(self.source.inventory_event, path, True)
+        elif getattr(self.source, 'shared_inventory_snapshot', False):
+            _loop.call_soon_threadsafe(self.source.invalidate_inventory)
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
@@ -193,7 +221,9 @@ class NewFileHandler(FileSystemEventHandler):
 
     def _emit(self, path: Path, vt):
         """Emit the requested value."""
-        key = self.source._make_key(vt)
+        key = self.source.key_for_path(path) if hasattr(self.source, 'key_for_path') else self.source._make_key(vt)
+        if key is None:
+            return
         event_data = {
             "source_id"  : self.source_id,
             "key"        : key,
@@ -203,6 +233,10 @@ class NewFileHandler(FileSystemEventHandler):
         }
         if _loop is None:
             return
+        if getattr(self.source, 'incremental_inventory', False):
+            _loop.call_soon_threadsafe(self.source.inventory_event, path)
+        elif getattr(self.source, 'shared_inventory_snapshot', False):
+            _loop.call_soon_threadsafe(self.source.invalidate_inventory)
         # Fan-out: deliver to every connected client's private queue.
         with _client_queues_lock:
             queues = list(_client_queues)
@@ -213,29 +247,34 @@ class NewFileHandler(FileSystemEventHandler):
                 pass  # Slow client; drop rather than block the watcher thread
 
 
-def start_watching():
+def start_watching(loop=None):
     """
     Start watching all configured data source directories.
     Call this once at API startup (from main.py's startup event).
     """
     global _loop
-    _loop = asyncio.get_event_loop()
+    _loop = loop if loop is not None else asyncio.get_event_loop()
 
     observer = Observer()
+    watched_sources = []
 
-    for source_id, source in SOURCES.items():
-        data_dir = getattr(source, '_data_dir', None)
-        if data_dir is None:
-            continue   # DB-backed or non-filesystem source; nothing to watch
-        if not data_dir.exists():
-            print(f"[watcher] Warning: {data_dir} does not exist, skipping.")
-            continue
-
-        handler = NewFileHandler(source_id, source)
-        observer.schedule(handler, str(data_dir), recursive=False)
-        print(f"[watcher] Watching {data_dir} for {source_id}")
+    for source_id, source in list(SOURCES.items()):
+        if getattr(source, 'catalog_hidden', False):continue
+        directories = getattr(source, 'watch_directories', None)
+        if directories is None:
+            directory = getattr(source, '_data_dir', None)
+            directories = [directory] if directory is not None else []
+        for data_dir in directories:
+            if not data_dir.exists():continue
+            handler = NewFileHandler(source_id, source)
+            observer.schedule(handler, str(data_dir), recursive=False)
+            watched_sources.append(source)
+            print(f"[watcher] Watching {data_dir} for {source_id}")
 
     observer.start()
+    for source in watched_sources:
+        source._inventory_watch_active = True
+    observer.inventory_sources = watched_sources
     print("[watcher] File system watcher started.")
     return observer
 
@@ -243,7 +282,7 @@ def start_watching():
 async def _poll_db_source(source_id: str, source, interval_seconds: int) -> None:
     """Poll MAX(valid_time) for one DB source and emit an event when it advances."""
     from sqlalchemy import text
-    from .db.engine import get_engine
+    from backend.data_access.postgres.engine import get_engine
 
     engine = get_engine()
     last_seen: datetime | None = None

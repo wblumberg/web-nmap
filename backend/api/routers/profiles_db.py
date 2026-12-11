@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from ..sources.registry import SOURCES
 from ..services.profiles_sql import query_profiles, most_recent_time
 from ..utils.time_helper import _parse_key_to_dt
+from backend.ingest_pipelines.common.profiles import vad_profile_to_vertical_profile
 
 router = APIRouter(tags=["DB Profiles"])
 
@@ -48,6 +49,7 @@ async def get_db_profiles(
     start: Optional[str] = Query(None, description="Explicit start datetime"),
     end: Optional[str] = Query(None, description="Explicit end datetime"),
     bbox: Optional[str] = Query(None, description="lon_min,lat_min,lon_max,lat_max"),
+    station_id: Optional[str] = Query(None, description="Exact station identifier"),
     limit: int = Query(5000, ge=1, le=200000),
 ):
     """Return profile observations in a time window as JSON."""
@@ -111,6 +113,7 @@ async def get_db_profiles(
             limit=limit,
             most_recent_only=bool(src_use_most_recent),
             most_recent_by=src_most_recent_by,
+            station_id=station_id,
         )
     except Exception as exc:
         raise HTTPException(500, f"DB query failed: {exc}")
@@ -119,12 +122,26 @@ async def get_db_profiles(
     for row in rows:
         vt = row["valid_time"]
         vt_str = _to_iso(vt) if isinstance(vt, datetime) else str(vt)
+        metadata = row.get("metadata", {}) or {}
         props = {
             "station_id": row.get("station_id"),
             "valid_time": vt_str,
             "profile": row.get("profile", {}),
-            **(row.get("metadata", {}) or {}),
+            **metadata,
         }
+        if source_id.upper() == "VAD_PROFILE":
+            canonical = vad_profile_to_vertical_profile(
+                row.get("profile", {}) or {},
+                station_id=str(row.get("station_id") or ""),
+                valid_time=vt_str,
+                latitude=row["lat"],
+                longitude=row["lon"],
+                station_elevation_m=metadata.get("station_elevation_m"),
+                metadata=metadata,
+            )
+            props["vertical_profile"] = canonical.to_dict()
+            props["valid_time"] = (row["valid_time"].isoformat() if isinstance(row["valid_time"], datetime) else vt_str)
+
         features.append({
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [row["lon"], row["lat"]]},

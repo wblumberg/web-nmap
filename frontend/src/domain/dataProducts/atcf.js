@@ -1,7 +1,12 @@
 import * as apgl from 'autumnplot-gl';
+import { GeometryComponent } from 'autumnplot-gl-extensions';
 
 const MODEL_COLORS = {
     OFCL: '#f97316',
+    HAFA: '#38bdf8',
+    HAFB: '#22c55e',
+    HFSA: '#38bdf8',
+    HFSB: '#22c55e',
     HWRF: '#38bdf8',
     HMON: '#22c55e',
     AVNO: '#facc15',
@@ -12,8 +17,8 @@ const MODEL_COLORS = {
     __default__: '#e2e8f0',
 };
 
-const INTENSITY_LEVELS = [34, 64, 83, 96, 113, 137, 170];
-const INTENSITY_COLORS = ['#7dd3fc', '#22c55e', '#facc15', '#fb923c', '#ef4444', '#a855f7'];
+const INTENSITY_LEVELS = [0, 34, 64, 83, 96, 113, 137, 200];
+const INTENSITY_COLORS = ['#94a3b8', '#7dd3fc', '#22c55e', '#facc15', '#fb923c', '#ef4444', '#a855f7'];
 
 function _isNum(v) {
     return typeof v === 'number' && Number.isFinite(v);
@@ -21,7 +26,12 @@ function _isNum(v) {
 
 function _modelColor(model) {
     if (!model) return MODEL_COLORS.__default__;
-    return MODEL_COLORS[String(model).toUpperCase()] || MODEL_COLORS.__default__;
+    const code = String(model).toUpperCase();
+    if (MODEL_COLORS[code]) return MODEL_COLORS[code];
+    // Stable member colors remain recognizable across cycles and source layers.
+    let hash = 0;
+    for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    return ['#38bdf8', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa', '#2dd4bf', '#fb923c'][hash % 7];
 }
 
 function _intensityColor(maxWindKt) {
@@ -44,23 +54,28 @@ function _trackStormLabel(props) {
     return (name && name.toUpperCase() !== 'INVEST') ? name : (props?.storm_id || '?').toString().trim();
 }
 
+function _trackLabel(p) {
+    const fhr = _isNum(p.fhr) ? `F${String(p.fhr).padStart(3, '0')}` : '';
+    const wind = _isNum(p.max_wind_kt) ? `${Math.round(p.max_wind_kt)} kt` : '';
+    const pressure = _isNum(p.min_pressure_mb) ? `${Math.round(p.min_pressure_mb)} mb` : '';
+    return [_trackStormLabel(p), p.model, fhr, wind, pressure].filter(Boolean).join(' ');
+}
+
 function _makeSampler(comp) {
-    return function _atcfSampler(lon, lat) {
-        if (!comp?.queryPoint) return null;
-        const hits = comp.queryPoint(lon, lat);
-        if (!hits?.length) return null;
-
-        const labels = hits.map((f) => {
-            const p = f.properties || {};
-            const storm = p.storm_name || p.storm_id || '?';
-            const model = p.model || '?';
-            const fhr = _isNum(p.fhr) ? `F${String(p.fhr).padStart(3, '0')}` : '';
-            const vmax = _isNum(p.max_wind_kt) ? `${Math.round(p.max_wind_kt)}kt` : '';
-            const mslp = _isNum(p.min_pressure_mb) ? `${Math.round(p.min_pressure_mb)}mb` : '';
-            return [storm, model, fhr, vmax, mslp].filter(Boolean).join(' ');
+    return (lon, lat) => {
+        const hits = comp?.queryPoint?.(lon, lat)?.filter(f => f.properties?.model) || [];
+        const labels = hits.map(({properties: p}) => {
+            const nearest = p.forecast_points?.reduce((best, point) => {
+                const [x, y] = point.coordinates;
+                const dx = ((x - lon + 540) % 360 - 180) * Math.cos(lat * Math.PI / 180);
+                const distance = dx * dx + (y-lat) ** 2;
+                return !best || distance < best.distance ? {point, distance} : best;
+            }, null)?.point;
+            const sample = nearest ? {...p, ...nearest} : p;
+            return [_trackLabel(sample), p.technique_label, p.cycle_time && `Init ${p.cycle_time}`,
+                sample.valid_time && `Valid ${sample.valid_time}`].filter(Boolean).join(' · ');
         });
-
-        return { Cyclone: labels.join(' | ') };
+        return labels.length ? {Cyclone: [...new Set(labels)].join(' | ')} : null;
     };
 }
 
@@ -87,8 +102,20 @@ function _toTrackGeomFeatures(fc, opts = {}) {
         const widthBase = _isNum(p.max_wind_kt) ? Math.max(1.5, Math.min(4.5, 1.5 + (p.max_wind_kt / 70))) : 2;
 
         if (colorBy === 'intensity' && Array.isArray(p.wind_kt_array) && p.wind_kt_array.length > 0) {
+            if (g.type === 'LineString' && p.wind_kt_array.some(v => !_isNum(v))) {
+                // Keep missing intensity visible in gray, without assigning a
+                // hurricane category or feeding NaN into the colormap shader.
+                return g.coordinates.slice(1).map((coordinate, index) => {
+                    const values = p.wind_kt_array.slice(index, index + 2);
+                    const known = values.every(_isNum);
+                    return {geometry: {type: 'LineString', coordinates: [g.coordinates[index], coordinate]},
+                        properties: p, ...(known ? {data: values} : {}),
+                        style: {line_width: widthBase, line_opacity: 0.95, line_style: '-',
+                            ...(known ? {line_cmap: INTENSITY_CMAP} : {line_color: '#cbd5e1'})}};
+                });
+            }
             // Per-vertex intensity coloring using the per-forecast-hour wind speeds
-            const vertexData = p.wind_kt_array.map(v => (_isNum(v) ? v : 0));
+            const vertexData = p.wind_kt_array.map(v => (_isNum(v) ? v : NaN));
             return [{
                 geometry: g,
                 properties: p,
@@ -157,13 +184,13 @@ function _toTrackLabelFeatures(fc) {
         const p = f?.properties || {};
 
         const startCoord = _extractLineStartCoordinate(g);
-        if (startCoord?.length >= 2) {
+        if (startCoord?.length >= 2 && !p.segment_index) {
             startPts.push([startCoord[0], startCoord[1]]);
             startLabels.push(_trackStormLabel(p));
         }
 
         const endCoord = _extractLineEndCoordinate(g);
-        if (endCoord?.length >= 2) {
+        if (endCoord?.length >= 2 && (p.segment_index ?? 0) === (p.segment_count ?? 1) - 1) {
             endPts.push([endCoord[0], endCoord[1]]);
             endLabels.push(_trackModelLabel(p));
         }
@@ -200,79 +227,40 @@ function _toTrackLabelFeatures(fc) {
 }
 
 function _toForecastPointFeature(fc) {
-    if (!fc?.features?.length) return [];
-
-    const coords = [];
-    const labels = [];
-    const winds = [];
-
-    for (const f of fc.features) {
-        const g = f?.geometry;
-        const p = f?.properties || {};
-        if (!g || g.type !== 'Point') continue;
-        const c = g.coordinates;
-        if (!Array.isArray(c) || c.length < 2) continue;
-
-        coords.push([c[0], c[1]]);
-        labels.push(_trackLabel(p));
-        winds.push(_isNum(p.max_wind_kt) ? p.max_wind_kt : 0);
+    const features = [];
+    for (const feature of fc?.features || []) {
+        if (feature.geometry?.type !== 'Point') continue;
+        const p = feature.properties || {};
+        const knownWind = _isNum(p.max_wind_kt);
+        // ASCII marker is present in the app's shipped glyph ranges.
+        features.push({geometry: feature.geometry, properties: p, text: '+',
+            data: knownWind ? p.max_wind_kt : NaN, style: {
+                ...(knownWind ? {text_cmap: INTENSITY_CMAP} : {text_color: '#cbd5e1'}),
+                text_halo: true, text_halo_color: '#020617', text_font_size: 15,
+            }}, {geometry: feature.geometry, properties: p, text: _trackLabel(p), data: 1,
+            style: {text_color: '#f8fafc', text_halo: true, text_halo_color: '#020617', text_font_size: 11,
+                text_offset_x: 12, text_offset_y: 8}});
     }
+    return {features, colorbar: features.length ? [_intensityKey()] : []};
+}
 
-    if (!coords.length) return [];
-
-    const windCmap = new apgl.ColorMap(
-        INTENSITY_LEVELS,
-        INTENSITY_COLORS,
-        { underflow_color: INTENSITY_COLORS[0], overflow_color: INTENSITY_COLORS[INTENSITY_COLORS.length - 1] },
-    );
-
-    const markerFeature = {
-        geometry: { type: 'MultiPoint', coordinates: coords },
-        text: labels.map(() => '●'),
-        data: winds,
-        style: {
-            text_cmap: windCmap,
-            text_halo: true,
-            text_halo_color: '#020617',
-            text_font_size: 15,
-        },
-    };
-
-    const labelFeature = {
-        geometry: { type: 'MultiPoint', coordinates: coords },
-        text: labels,
-        data: labels.map(() => 1),
-        style: {
-            text_color: '#f8fafc',
-            text_halo: true,
-            text_halo_color: '#020617',
-            text_font_size: 11,
-        },
-    };
-
-    return {
-        features: [markerFeature, labelFeature],
-        colorbar: [
-            apgl.makeColorBar(windCmap, {
-                label: 'ATCF Max Wind (kt)',
-                fontface: 'Trebuchet MS',
-                ticks: INTENSITY_LEVELS,
-                orientation: 'horizontal',
-                tick_direction: 'bottom',
-            }),
-        ],
-    };
+function _intensityKey() {
+    return apgl.makeColorBar(INTENSITY_CMAP, {
+        label: 'Maximum wind (kt)', ticks: INTENSITY_LEVELS.slice(0, -1),
+        fontface: 'Trebuchet MS', orientation: 'horizontal', tick_direction: 'bottom',
+    });
 }
 
 function _makeTrackLayers(layerId, data, opts = {}) {
     const fc = _asFeatureCollection(data);
     const lineFeatures = _toTrackGeomFeatures(fc, opts);
     const labelFeatures = opts.labels ? _toTrackLabelFeatures(fc) : [];
-    const geomComp = new apgl.GeometryComponent([...lineFeatures, ...labelFeatures]);
+    const singlePoints = _toForecastPointFeature({features: fc.features.filter(f => f.geometry?.type === 'Point')}).features;
+    const geomComp = new GeometryComponent([...lineFeatures, ...labelFeatures, ...singlePoints]);
 
     return {
         layers: [new apgl.PlotLayer(layerId, geomComp)],
-        colorbar: [],
+        colorbar: opts.colorBy === 'intensity' ? [_intensityKey()] : [],
         sampler: _makeSampler(geomComp),
     };
 }
@@ -299,7 +287,7 @@ function _makeBestTrackLayers(layerId, data) {
     const fc = _asFeatureCollection(data);
     const lineFeatures = _toBestTrackGeomFeatures(fc);
     const labelFeatures = _toTrackLabelFeatures(fc);
-    const geomComp = new apgl.GeometryComponent([...lineFeatures, ...labelFeatures]);
+    const geomComp = new GeometryComponent([...lineFeatures, ...labelFeatures]);
     return {
         layers: [new apgl.PlotLayer(layerId, geomComp)],
         colorbar: [],
@@ -314,7 +302,7 @@ function _makePointLayers(layerId, data) {
         return { layers: [], colorbar: [], sampler: null };
     }
 
-    const geomComp = new apgl.GeometryComponent(built.features);
+    const geomComp = new GeometryComponent(built.features);
     return {
         layers: [new apgl.PlotLayer(layerId, geomComp)],
         colorbar: built.colorbar || [],
@@ -322,15 +310,39 @@ function _makePointLayers(layerId, data) {
     };
 }
 
-export default {
+const products = {
+    atcf_tracks_hafs: {
+        label: 'Full Tracks · HAFS', group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS'], frame_mode: 'cycle', data_keys: ['_all'],
+        default_query_params: {family: 'hafs', forecast_only: true},
+        make_layers(data) {return _makeTrackLayers('atcf_tracks_hafs', data, {colorBy: 'intensity', labels: true});},
+    },
+    atcf_tracks_intensity: {
+        label: 'Full Tracks · Maximum Wind', group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'], frame_mode: 'cycle', data_keys: ['_all'],
+        default_query_params: {forecast_only: true},
+        make_layers(data) {return _makeTrackLayers('atcf_tracks_intensity', data, {colorBy: 'intensity', labels: true});},
+    },
+    atcf_tracks_ensemble_means: {
+        label: 'Full Tracks · Supplied Ensemble Means', group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'], frame_mode: 'cycle', data_keys: ['_all'],
+        default_query_params: {role: 'mean'},
+        make_layers(data) {return _makeTrackLayers('atcf_tracks_ensemble_means', data, {labels: true});},
+    },
+    atcf_points_ensemble_members: {
+        label: 'Forecast Points · Ensemble Members and Control', group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'], frame_mode: 'fhr', data_keys: ['_all'],
+        default_query_params: {members_only: true, forecast_only: true},
+        make_layers(data) {return _makePointLayers('atcf_points_ensemble_members', data);},
+    },
     atcf_tracks_all_models: {
-        label: 'ATCF Tracks (All Forecast Models)',
-        group: 'storm_attributes',
-        available_for: ['ATCF_TRACKS'],
+        label: 'Full Tracks · All Forecast Models',
+        group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'],
         frame_mode: 'cycle',
         data_keys: ['_all'],
         // exclude_best filters out the BEST track so only forecast models show
-        default_query_params: { exclude_best: true },
+        default_query_params: { exclude_best: true, forecast_only: true },
 
         make_layers(data, _grid) {
             return _makeTrackLayers('atcf_tracks_all_models', data, {
@@ -342,7 +354,7 @@ export default {
 
     atcf_tracks_best: {
         label: 'ATCF Best Track',
-        group: 'storm_attributes',
+        group: 'cyclone_tracks',
         available_for: ['ATCF_TRACKS'],
         frame_mode: 'cycle',
         data_keys: ['_all'],
@@ -354,8 +366,8 @@ export default {
     },
 
     atcf_tracks_ofcl: {
-        label: 'ATCF Tracks (OFCL)',
-        group: 'storm_attributes',
+        label: 'Full Tracks · NHC Official',
+        group: 'cyclone_tracks',
         available_for: ['ATCF_TRACKS'],
         frame_mode: 'cycle',
         data_keys: ['_all'],
@@ -371,7 +383,7 @@ export default {
 
     atcf_tracks_hwrf: {
         label: 'ATCF Tracks (HWRF)',
-        group: 'storm_attributes',
+        group: 'cyclone_tracks',
         available_for: ['ATCF_TRACKS'],
         frame_mode: 'cycle',
         data_keys: ['_all'],
@@ -386,13 +398,13 @@ export default {
     },
 
     atcf_tracks_gefs: {
-        label: 'ATCF Tracks (GEFS Ensemble)',
-        group: 'storm_attributes',
-        available_for: ['ATCF_TRACKS'],
+        label: 'Full Tracks · GEFS Members and Control',
+        group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'],
         frame_mode: 'cycle',
         data_keys: ['_all'],
-        // AP00–AP30 are the 30 GEFS ensemble members in ATCF
-        default_query_params: { model_prefix: 'AP' },
+        // Include AC00 (control) as well as AP01–AP30.
+        default_query_params: { family: 'gefs', members_only: true },
 
         make_layers(data, _grid) {
             return _makeTrackLayers('atcf_tracks_gefs', data, {
@@ -403,11 +415,12 @@ export default {
     },
 
     atcf_points_f024: {
-        label: 'ATCF Forecast Points',
-        group: 'storm_attributes',
-        available_for: ['ATCF_TRACKS'],
+        label: 'Forecast Points · Selected Forecast Hour',
+        group: 'cyclone_tracks',
+        available_for: ['ATCF_TRACKS', 'ENSEMBLE_TRACKER'],
         frame_mode: 'fhr',
         data_keys: ['_all'],
+        default_query_params: {forecast_only: true},
 
         make_layers(data, _grid) {
             return _makePointLayers('atcf_points_f024', data);
@@ -415,8 +428,8 @@ export default {
     },
 
     atcf_points_f048: {
-        label: 'ATCF Forecast Points (OFCL)',
-        group: 'storm_attributes',
+        label: 'Forecast Points · NHC Official',
+        group: 'cyclone_tracks',
         available_for: ['ATCF_TRACKS'],
         frame_mode: 'fhr',
         data_keys: ['_all'],
@@ -427,3 +440,10 @@ export default {
         },
     },
 };
+
+for (const product of Object.values(products)) {
+    product.description ??= product.frame_mode === 'cycle'
+        ? 'Complete forecast tracks. The timeline steps initialization cycles; filters select available storms and guidance.'
+        : 'Forecast positions at the selected run’s valid forecast hours. Filters select available storms, models and members.';
+}
+export default products;

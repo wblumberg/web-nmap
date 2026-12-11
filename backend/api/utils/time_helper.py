@@ -16,6 +16,7 @@ def _parse_key_to_dt(key: str) -> Optional[datetime]:
     """
     if not key:
         return None
+    key = key.removesuffix('_mrms2')
     
     # datetime.fromisoformat accepts fractional seconds and UTC offsets. Python
     # 3.10 does not consistently accept the RFC 3339 "Z" suffix, so normalize

@@ -1,0 +1,154 @@
+{
+  "done": true,
+  "errors": [],
+  "grid": [
+    256,
+    128
+  ],
+  "renders": [
+    {
+      "factor": 10,
+      "pixels": 2760,
+      "setupAndRenderMs": 78,
+      "sharing": false
+    },
+    {
+      "factor": 64,
+      "pixels": 2581,
+      "setupAndRenderMs": 50,
+      "sharing": false
+    },
+    {
+      "factor": 200,
+      "pixels": 1036,
+      "setupAndRenderMs": 44,
+      "sharing": false
+    },
+    {
+      "factor": 256,
+      "pixels": 1036,
+      "setupAndRenderMs": 41,
+      "sharing": false
+    },
+    {
+      "factor": 1024,
+      "pixels": 193,
+      "setupAndRenderMs": 43,
+      "sharing": false
+    },
+    {
+      "factor": 10,
+      "pixels": 2760,
+      "setupAndRenderMs": 47,
+      "sharing": true
+    },
+    {
+      "factor": 64,
+      "pixels": 2581,
+      "setupAndRenderMs": 42,
+      "sharing": true
+    },
+    {
+      "factor": 200,
+      "pixels": 1036,
+      "setupAndRenderMs": 38,
+      "sharing": true
+    },
+    {
+      "factor": 256,
+      "pixels": 1036,
+      "setupAndRenderMs": 37,
+      "sharing": true
+    },
+    {
+      "factor": 1024,
+      "pixels": 193,
+      "setupAndRenderMs": 38,
+      "sharing": true
+    }
+  ],
+  "timings": [
+    {
+      "factor": 10,
+      "fixed": {
+        "ms": 1,
+        "points": 32768,
+        "visibleAtZoom3": 2048,
+        "visibleAtZoom7": 32768
+      },
+      "upstream": {
+        "ms": 6975,
+        "points": 32768,
+        "visibleAtZoom3": 1352,
+        "visibleAtZoom7": 1352
+      }
+    },
+    {
+      "factor": 64,
+      "fixed": {
+        "ms": 0,
+        "points": 32768,
+        "visibleAtZoom3": 128,
+        "visibleAtZoom7": 32768
+      },
+      "upstream": {
+        "ms": 2,
+        "points": 32768,
+        "visibleAtZoom3": 128,
+        "visibleAtZoom7": 32768
+      }
+    },
+    {
+      "factor": 200,
+      "fixed": {
+        "ms": 1,
+        "points": 2048,
+        "visibleAtZoom3": 8,
+        "visibleAtZoom7": 2048
+      },
+      "upstream": {
+        "ms": 4706,
+        "points": 3362,
+        "visibleAtZoom3": 1,
+        "visibleAtZoom7": 1
+      }
+    },
+    {
+      "factor": 256,
+      "fixed": {
+        "ms": 0,
+        "points": 2048,
+        "visibleAtZoom3": 8,
+        "visibleAtZoom7": 2048
+      },
+      "upstream": {
+        "ms": 3,
+        "points": 2048,
+        "visibleAtZoom3": 8,
+        "visibleAtZoom7": 2048
+      }
+    },
+    {
+      "factor": 1024,
+      "fixed": {
+        "ms": 0,
+        "points": 128,
+        "visibleAtZoom3": 1,
+        "visibleAtZoom7": 128
+      },
+      "upstream": {
+        "ms": 8,
+        "points": 128,
+        "visibleAtZoom3": 1,
+        "visibleAtZoom7": 128
+      }
+    }
+  ],
+  "environment": {
+    "date": "2026-11-25",
+    "browser": "Headless Firefox, WebGL2",
+    "autumnplotGL": "4.1.1",
+    "syntheticGrid": true,
+    "timingNote": "Single-run visibility timings; zero means below the browser timer millisecond resolution, not zero work."
+  }
+}

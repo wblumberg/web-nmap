@@ -1,0 +1,20 @@
+# Synthetic schema example. Replace assignment/task UUIDs and responses with a
+# published package on an explicitly isolated API/database before a real burst.
+version: 1
+assignment_id: 00000000-0000-4000-8000-000000000001
+participants: 30
+timeout_seconds: 30
+check_idempotency: true # A deliberate second POST uses the SAME key/receipt.
+responses:
+  00000000-0000-4000-8000-000000000002:
+    status: complete
+    notes: Synthetic submission load test
+    collection:
+      type: FeatureCollection
+      features:
+        - type: Feature
+          properties: {kind: contour, value: 10, units: '%'}
+          geometry:
+            type: Polygon
+            coordinates:
+              - [[-100, 36], [-99, 36], [-99, 37], [-100, 37], [-100, 36]]

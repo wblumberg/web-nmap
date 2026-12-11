@@ -1,0 +1,694 @@
+{
+  "products": [
+    {
+      "name": "MergedBaseReflectivityQC",
+      "category": 11,
+      "parameter": 0,
+      "label": "Base Reflectivity QC",
+      "style": "reflectivity",
+      "units": "dBZ",
+      "group": "mrms_reflectivity",
+      "missing": [
+        -99,
+        -999
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "MergedReflectivityQCComposite",
+      "category": 10,
+      "parameter": 0,
+      "label": "Composite Reflectivity QC",
+      "style": "reflectivity",
+      "units": "dBZ",
+      "group": "mrms_reflectivity",
+      "missing": [
+        -99,
+        -999
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "ReflectivityAtLowestAltitude",
+      "category": 3,
+      "parameter": 57,
+      "label": "Reflectivity at Lowest Altitude",
+      "style": "reflectivity",
+      "units": "dBZ",
+      "group": "mrms_reflectivity",
+      "missing": [
+        -99,
+        -999
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "RotationTrack60min",
+      "category": 3,
+      "parameter": 3,
+      "label": "0\u20132 km Rotation Track \u00b7 60 min \u00b7 2\u00d72 Maximum",
+      "style": "rotation",
+      "units": "0.001 s-1",
+      "group": "mrms_rotation",
+      "missing": [
+        0
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 2,
+      "window_minutes": 60
+    },
+    {
+      "name": "RotationTrackML60min",
+      "category": 3,
+      "parameter": 15,
+      "label": "3\u20136 km Rotation Track \u00b7 60 min \u00b7 2\u00d72 Maximum",
+      "style": "rotation",
+      "units": "0.001 s-1",
+      "group": "mrms_rotation",
+      "missing": [
+        0
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 2,
+      "window_minutes": 60
+    },
+    {
+      "name": "MESH",
+      "category": 3,
+      "parameter": 28,
+      "label": "Maximum Estimated Hail Size",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "POSH",
+      "category": 3,
+      "parameter": 27,
+      "label": "Probability of Severe Hail",
+      "style": "probability",
+      "units": "%",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "MESHMax30min",
+      "category": 3,
+      "parameter": 29,
+      "label": "Maximum Hail Size \u00b7 30 min",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 30
+    },
+    {
+      "name": "MESHMax60min",
+      "category": 3,
+      "parameter": 30,
+      "label": "Maximum Hail Size \u00b7 60 min",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 60
+    },
+    {
+      "name": "MESHMax120min",
+      "category": 3,
+      "parameter": 31,
+      "label": "Maximum Hail Size \u00b7 120 min",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 120
+    },
+    {
+      "name": "MESHMax240min",
+      "category": 3,
+      "parameter": 32,
+      "label": "Maximum Hail Size \u00b7 240 min",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 240
+    },
+    {
+      "name": "MESHMax360min",
+      "category": 3,
+      "parameter": 33,
+      "label": "Maximum Hail Size \u00b7 360 min",
+      "style": "hail",
+      "units": "mm",
+      "group": "mrms_hail",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 360
+    },
+    {
+      "name": "EchoTop_30",
+      "category": 3,
+      "parameter": 45,
+      "label": "30 dBZ Echo Top",
+      "style": "echo_top",
+      "units": "km MSL",
+      "group": "mrms_echo_tops",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.01,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "EchoTop_50",
+      "category": 3,
+      "parameter": 46,
+      "label": "50 dBZ Echo Top",
+      "style": "echo_top",
+      "units": "km MSL",
+      "group": "mrms_echo_tops",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.01,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "EchoTop_60",
+      "category": 3,
+      "parameter": 47,
+      "label": "60 dBZ Echo Top",
+      "style": "echo_top",
+      "units": "km MSL",
+      "group": "mrms_echo_tops",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.01,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "PrecipFlag",
+      "category": 6,
+      "parameter": 0,
+      "label": "Precipitation Classification",
+      "style": "precip_flag",
+      "units": "flag",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.0,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "PrecipRate",
+      "category": 6,
+      "parameter": 1,
+      "label": "Precipitation Rate",
+      "style": "precip_rate",
+      "units": "mm h-1",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "RadarOnly_QPE_01H",
+      "category": 6,
+      "parameter": 2,
+      "label": "Radar-only QPE \u00b7 1 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 60
+    },
+    {
+      "name": "MultiSensor_QPE_01H_Pass1",
+      "category": 6,
+      "parameter": 30,
+      "label": "Multisensor QPE \u00b7 1 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 60,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_01H_Pass2",
+      "category": 6,
+      "parameter": 37,
+      "label": "Multisensor QPE \u00b7 1 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 60,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_03H",
+      "category": 6,
+      "parameter": 3,
+      "label": "Radar-only QPE \u00b7 3 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 180
+    },
+    {
+      "name": "MultiSensor_QPE_03H_Pass1",
+      "category": 6,
+      "parameter": 31,
+      "label": "Multisensor QPE \u00b7 3 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 180,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_03H_Pass2",
+      "category": 6,
+      "parameter": 38,
+      "label": "Multisensor QPE \u00b7 3 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 180,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_06H",
+      "category": 6,
+      "parameter": 4,
+      "label": "Radar-only QPE \u00b7 6 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 360
+    },
+    {
+      "name": "MultiSensor_QPE_06H_Pass1",
+      "category": 6,
+      "parameter": 32,
+      "label": "Multisensor QPE \u00b7 6 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 360,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_06H_Pass2",
+      "category": 6,
+      "parameter": 39,
+      "label": "Multisensor QPE \u00b7 6 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 360,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_12H",
+      "category": 6,
+      "parameter": 5,
+      "label": "Radar-only QPE \u00b7 12 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 720
+    },
+    {
+      "name": "MultiSensor_QPE_12H_Pass1",
+      "category": 6,
+      "parameter": 33,
+      "label": "Multisensor QPE \u00b7 12 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 720,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_12H_Pass2",
+      "category": 6,
+      "parameter": 40,
+      "label": "Multisensor QPE \u00b7 12 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 720,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_24H",
+      "category": 6,
+      "parameter": 6,
+      "label": "Radar-only QPE \u00b7 24 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 1440
+    },
+    {
+      "name": "MultiSensor_QPE_24H_Pass1",
+      "category": 6,
+      "parameter": 34,
+      "label": "Multisensor QPE \u00b7 24 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 1440,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_24H_Pass2",
+      "category": 6,
+      "parameter": 41,
+      "label": "Multisensor QPE \u00b7 24 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 1440,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_48H",
+      "category": 6,
+      "parameter": 7,
+      "label": "Radar-only QPE \u00b7 48 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 2880
+    },
+    {
+      "name": "MultiSensor_QPE_48H_Pass1",
+      "category": 6,
+      "parameter": 35,
+      "label": "Multisensor QPE \u00b7 48 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 2880,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_48H_Pass2",
+      "category": 6,
+      "parameter": 42,
+      "label": "Multisensor QPE \u00b7 48 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 2880,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarOnly_QPE_72H",
+      "category": 6,
+      "parameter": 8,
+      "label": "Radar-only QPE \u00b7 72 h",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 4320
+    },
+    {
+      "name": "MultiSensor_QPE_72H_Pass1",
+      "category": 6,
+      "parameter": 36,
+      "label": "Multisensor QPE \u00b7 72 h \u00b7 Pass 1",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 4320,
+      "pass_number": 1
+    },
+    {
+      "name": "MultiSensor_QPE_72H_Pass2",
+      "category": 6,
+      "parameter": 43,
+      "label": "Multisensor QPE \u00b7 72 h \u00b7 Pass 2",
+      "style": "qpe",
+      "units": "mm",
+      "group": "mrms_precipitation",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.05,
+      "spatial_reduction": 1,
+      "window_minutes": 4320,
+      "pass_number": 2
+    },
+    {
+      "name": "RadarQualityIndex",
+      "category": 8,
+      "parameter": 0,
+      "label": "Radar Quality Index",
+      "style": "quality",
+      "units": "1",
+      "group": "mrms_quality",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.00",
+      "float16_error_limit": 0.001,
+      "spatial_reduction": 1
+    },
+    {
+      "name": "VIL",
+      "category": 3,
+      "parameter": 41,
+      "label": "Vertically Integrated Liquid",
+      "style": "vil",
+      "units": "kg m-2",
+      "group": "mrms_echo_tops",
+      "missing": [
+        -1,
+        -3
+      ],
+      "level": "00.50",
+      "float16_error_limit": 0.1,
+      "spatial_reduction": 1
+    }
+  ],
+  "precip_flags": {
+    "0": "No precipitation",
+    "1": "Warm stratiform rain",
+    "3": "Snow",
+    "6": "Convective rain",
+    "7": "Rain mixed with hail",
+    "10": "Cold stratiform rain",
+    "91": "Tropical / stratiform mix",
+    "96": "Tropical / convective mix"
+  }
+}

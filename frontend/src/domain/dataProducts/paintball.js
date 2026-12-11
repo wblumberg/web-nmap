@@ -9,6 +9,7 @@ export default {
     'href_pb_cref40': {
         label: '[PB] CREF > 40 dBZ',
         group: 'storm_attributes',
+        subgroup: 'reflectivity',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  {source}  Paintball Composite Reflectivity > 40 dBZ',
         available_for: ['HREF'],
         data_keys: ['paintball_REFC_gt40', 'prob_MAXREF_hght_1000_max_4h_gt40_4h_40km'],
@@ -19,7 +20,7 @@ export default {
             // Draw the contour labels
             const labels = new apgl.ContourLabels(nh_prob_contour, {text_color: '#ffffff', halo: true, 
                                                             label_formatter: val => Math.round(val).toString(),
-                                                            font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf'})
+                                                            font_url_template: '/static/font/{fontstack}/{range}.pbf'})
 
             // Set up colors for paintball plot
             const href_pb_colors = ['#9d4c1c', '#f2b368', '#792394', '#d99cf9', '#1e3293', '#aabee3', '#bc373b', '#f0928f', '#397d21', '#b5f0ab'];
@@ -48,6 +49,7 @@ export default {
         label: '[PB] BREF > 40 dBZ',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  {source}  Paintball Base Reflectivity > 40 dBZ',
         group: 'storm_attributes',
+        subgroup: 'reflectivity',
         available_for: ['HREF'],
         data_keys: ['paintball_REFD_hght_1000_gt40'],
         make_layers(data, grid) {
@@ -76,6 +78,7 @@ export default {
     'href_pb_uh75': {
         label: '[PB] 4 hr 2-5 km UH>75 m²/s²',
         group: 'storm_attributes',
+        subgroup: 'updraft_helicity',
         available_for: ['HREF'],
         data_keys: ['paintball_MXUPHL_hght_5000_2000_max_4h_gt75'],
         make_layers(data, grid) {
@@ -105,6 +108,7 @@ export default {
         label: '[MX, NP] 4h 2-5 km UH & NP >75 m²/s²',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  {source}  4h Ensemble Max 2-5 km UH & 40-km Neighborhood Prob. of UH>75 m²/s²',
         group: 'storm_attributes',
+        subgroup: 'updraft_helicity',
         available_for: ['HREF'],
         data_keys: ['max4h_MXUPHL_hght_5000_2000_max_4h', 'prob_MXUPHL_hght_5000_2000_max_4h_gt75_4h_40km'],
         make_layers(data, grid) {
@@ -114,7 +118,7 @@ export default {
             // Draw the contour labels
             const labels = new apgl.ContourLabels(nh_prob_contour, {text_color: '#e52b1a', halo: true, font_size: 16, halo_color: '#1f1c1c',
                                                             label_formatter: val => Math.round(val).toString(),
-                                                            font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf'})
+                                                            font_url_template: '/static/font/{fontstack}/{range}.pbf'})
 
             // Set up paintball field
             const ensmax_field = data.max4h_MXUPHL_hght_5000_2000_max_4h;
@@ -142,6 +146,7 @@ export default {
         label: '[MX, NP] 4h 2-5 km UH & NP >150 m²/s²',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  {source}  4h Ensemble Max 2-5 km UH & 40-km Neighborhood Prob. of UH>150 m²/s²',
         group: 'storm_attributes',
+        subgroup: 'updraft_helicity',
         available_for: ['HREF'],
         data_keys: ['max4h_MXUPHL_hght_5000_2000_max_4h', 'prob_MXUPHL_hght_5000_2000_max_4h_gt150_4h_40km'],
         make_layers(data, grid) {
@@ -151,7 +156,7 @@ export default {
             // Draw the contour labels
             const labels = new apgl.ContourLabels(nh_prob_contour, {text_color: '#e52b1a', halo: true, font_size: 16, halo_color: '#1f1c1c',
                                 label_formatter: val => Math.round(val).toString(),
-                                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf'})
+                                font_url_template: '/static/font/{fontstack}/{range}.pbf'})
 
             // Set up paintball field
             const ensmax_field = data.max4h_MXUPHL_hght_5000_2000_max_4h;
@@ -178,6 +183,7 @@ export default {
     '1km_refl_and_uh': {
         label: '1-km Refl. and UH',
         group: 'storm_attributes',
+        subgroup: 'updraft_helicity',
         title: '{cycle_YYYY}-{cycle_MM}-{cycle_DD}  {cycle_HH}z  {source}  F{fhr3}  1-km Base Reflectivity & 2-5 km Updraft Helicity > 75 m²/s²',
         available_for: ['NSSL_WRF', "HRRR", 'HRW_ARW', 'HRW_FV3', 'NAM_NEST', 'NSSL_MPAS_RN'],
         data_keys: ['REFD_hght_1000', 'MXUPHL_hght_5000_2000_max_1h'],
@@ -223,6 +229,7 @@ export default {
     'cref': {
         label: 'Composite Reflectivity',
         group: 'storm_attributes',
+        subgroup: 'reflectivity',
         title: '{cycle_YYYY}-{cycle_MM}-{cycle_DD}  {cycle_HH}z  {source}  F{fhr3}  Composite Reflectivity',
         available_for: ['NSSL_WRF', "HRRR", 'HRW_ARW', 'HRW_FV3', 'NAM_NEST', 'NSSL_MPAS_RN'],
         data_keys: ['REFC'],

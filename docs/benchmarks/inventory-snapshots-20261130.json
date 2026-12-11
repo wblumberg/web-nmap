@@ -1,0 +1,40 @@
+{
+  "source": "MRMS_CONUS_MergedBaseReflectivityQC",
+  "baseline_separate_scans": [
+    {
+      "limit": 200,
+      "rows": 200,
+      "duration_ms": 114.67890185303986
+    },
+    {
+      "limit": 1,
+      "rows": 1,
+      "duration_ms": 103.047737153247
+    },
+    {
+      "limit": 500,
+      "rows": 500,
+      "duration_ms": 2255.2745749708265
+    }
+  ],
+  "cold_snapshot_ms": 372.6091699209064,
+  "concurrent_warm_queries": 30,
+  "concurrent_warm_total_ms": 1.8447218462824821,
+  "concurrent_status_queries": 30,
+  "concurrent_status_total_ms": 0.34721801057457924,
+  "maximum_heartbeat_delay_ms": 8.720095036551356,
+  "inventory": {
+    "source": "MRMS_CONUS_MergedBaseReflectivityQC",
+    "entries": 12606,
+    "ready": true,
+    "updated_at": 1796090823.970828,
+    "validation_age_seconds": 0.0,
+    "refreshing": false,
+    "invalidated": false,
+    "hits": 61,
+    "scans": 1,
+    "signature_checks": 2,
+    "error": null
+  },
+  "limitations": "Local filesystem microbenchmark, not Cloudflare delivery or a full production load. Baseline scans request at most 500 rows; the snapshot indexes the entire source."
+}

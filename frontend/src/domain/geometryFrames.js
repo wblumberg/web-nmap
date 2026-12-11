@@ -26,6 +26,7 @@ function deepEqual(a, b) {
 }
 
 function countCoordinates(value) {
+    if (ArrayBuffer.isView(value)) return value.length / 2;
     if (!Array.isArray(value)) return 0;
     if (value.length >= 2 && typeof value[0] === 'number' && typeof value[1] === 'number') return 1;
     return value.reduce((sum, child) => sum + countCoordinates(child), 0);

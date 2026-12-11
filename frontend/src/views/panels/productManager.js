@@ -24,8 +24,56 @@
 
 import { DataSelector } from "./dataSelector.js";
 import { getState } from '../../app/store.js';
+import {selectTimelineFrames} from '../../domain/timelineSelection.js';
+import {canonicalSourceId} from '../../domain/forecastInventory.js';
+import {modelCycleForSource, mixedModelCycles} from '../../domain/modelCycleLock.js';
 import * as CatalogClient from '../../services/api/catalogClient.js';
 import { PRODUCT_SUITES } from '../../domain/dataProducts/productIndex.js';
+
+export function makeSourceEntry(sourceId, apiSources) {
+    const canonicalId = canonicalSourceId(sourceId, apiSources);
+    const apiSrc = apiSources.find(s => s.source_id === canonicalId);
+    if (!apiSrc) return null;
+    return {
+        id:               apiSrc.source_id,
+        name:             apiSrc.label,
+        category:         apiSrc.source_type || apiSrc.data_category || 'MISC',
+        subcategory:      apiSrc.data_category || null,
+        description:      apiSrc.label,
+        endpoint_type:    apiSrc.endpoint_type || 'gridded',
+        track_filters:    !!apiSrc.track_filters,
+        contour_products: apiSrc.contour_products || {},
+        has_forecast_hour: !!(apiSrc.has_fhrs || apiSrc.has_cycles),
+        has_cycles:        !!(apiSrc.has_cycles),
+        forecast_inventory: !!apiSrc.forecast_inventory,
+        has_fhrs:          !!(apiSrc.has_fhrs),
+        zarr_transport:    !!(apiSrc.zarr_transport),
+        zarr_decode_worker: !!(apiSrc.zarr_decode_worker),
+        zarr_stream_concurrency: apiSrc.zarr_stream_concurrency ?? null,
+        zarr_preserve_native_dtype: !!(apiSrc.zarr_preserve_native_dtype),
+        zarr_cache_decoded: apiSrc.zarr_cache_decoded !== false,
+        zarr_chunk_cache_enabled: !!apiSrc.zarr_chunk_cache_enabled,
+        zarr_chunk_cache_max_bytes: apiSrc.zarr_chunk_cache_max_bytes ?? null,
+        zarr_chunk_cache_ttl_ms: apiSrc.zarr_chunk_cache_ttl_ms ?? null,
+        gpu_frame_budget_bytes: apiSrc.gpu_frame_budget_bytes ?? null,
+        gpu_frame_max_frames: apiSrc.gpu_frame_max_frames ?? null,
+        gpu_upload_ahead_frames: apiSrc.gpu_upload_ahead_frames ?? null,
+        variable_map:      apiSrc.variable_map ?? {},
+        // Keep the API point-observation window/filter policy with the source.
+        binflag:            !!apiSrc.binflag,
+        before_minutes:     apiSrc.before_minutes ?? null,
+        after_minutes:      apiSrc.after_minutes ?? null,
+        use_most_recent_filter: !!apiSrc.use_most_recent_filter,
+        most_recent_by:     apiSrc.most_recent_by ?? 'geom',
+        return_age:         !!apiSrc.return_age,
+        // Defaults for fields no longer in the API.
+        temporal_frequency_min: null,
+        forecast_hr_step:       null,
+        default_frame_no:       apiSrc.default_selected ?? null,
+        default_range_hr:       apiSrc.timeline_hours   ?? 48,
+        max_forecast_hr:        null,
+    };
+}
 
 export const LayerManager = (() => {
     'use strict';
@@ -68,6 +116,12 @@ export const LayerManager = (() => {
     let _probing      = false;  // true while HEAD requests are in flight
     let _probeToken   = 0;      // incremented to cancel stale probe results
     let _probeTimer   = null;   // debounce timer handle
+    let _lastProbeKey = null, _lastProbeAt = 0, _activeProbeKey = null;
+    let _lockModelCycles = true;
+    const _cycleSelectionOptions = {lockedCycleForSource: id => _lockModelCycles
+        ? modelCycleForSource(_sources, id, getState().sources || [], _editingUid) : null};
+    let _selectionAnchor = null;
+    let _selectionIdentity = null;
 
     // Visible timeline range (set by Range/Int dialog; null = auto from allFrames)
     let _rangeStart       = null;  // Date | null — left edge of visible timeline
@@ -110,46 +164,7 @@ export const LayerManager = (() => {
      * and convert to the entry shape used internally.
      */
     function _makeEntry(sourceId) {
-        const apiSources = getState().sources || [];
-        const apiSrc = apiSources.find(s => s.source_id === sourceId);
-        if (!apiSrc) return null;
-        return {
-            id:               apiSrc.source_id,
-            name:             apiSrc.label,
-            category:         apiSrc.source_type || apiSrc.data_category || 'MISC',
-            subcategory:      apiSrc.data_category || null,
-            description:      apiSrc.label,
-            endpoint_type:    apiSrc.endpoint_type || 'gridded',
-            has_forecast_hour: !!(apiSrc.has_fhrs || apiSrc.has_cycles),
-            has_cycles:        !!(apiSrc.has_cycles),
-            has_fhrs:          !!(apiSrc.has_fhrs),
-            zarr_transport:    !!(apiSrc.zarr_transport),
-            zarr_decode_worker: !!(apiSrc.zarr_decode_worker),
-            zarr_stream_concurrency: apiSrc.zarr_stream_concurrency ?? null,
-            zarr_preserve_native_dtype: !!(apiSrc.zarr_preserve_native_dtype),
-            zarr_cache_decoded: apiSrc.zarr_cache_decoded !== false,
-            zarr_chunk_cache_enabled: !!apiSrc.zarr_chunk_cache_enabled,
-            zarr_chunk_cache_max_bytes: apiSrc.zarr_chunk_cache_max_bytes ?? null,
-            zarr_chunk_cache_ttl_ms: apiSrc.zarr_chunk_cache_ttl_ms ?? null,
-            gpu_frame_budget_bytes: apiSrc.gpu_frame_budget_bytes ?? null,
-            gpu_upload_ahead_frames: apiSrc.gpu_upload_ahead_frames ?? null,
-            variable_map:      apiSrc.variable_map ?? {},
-            // Point-observation window/filter policy. These values must travel
-            // with the selected source so the loader requests the same range
-            // the backend uses (not the generic symmetric-window fallback).
-            binflag:            !!apiSrc.binflag,
-            before_minutes:     apiSrc.before_minutes ?? null,
-            after_minutes:      apiSrc.after_minutes ?? null,
-            use_most_recent_filter: !!apiSrc.use_most_recent_filter,
-            most_recent_by:     apiSrc.most_recent_by ?? 'geom',
-            return_age:         !!apiSrc.return_age,
-            // Defaults for fields no longer in the API
-            temporal_frequency_min: null,
-            forecast_hr_step:       null,
-            default_frame_no:       apiSrc.default_selected ?? null,
-            default_range_hr:       apiSrc.timeline_hours   ?? 48,
-            max_forecast_hr:        null,
-        };
+        return makeSourceEntry(sourceId, getState().sources || []);
     }
 
     /**
@@ -211,6 +226,7 @@ export const LayerManager = (() => {
       <button class="lm-btn lm-btn-action" id="lm-btn-edit" disabled>Edit Source</button>
       <button class="lm-btn lm-btn-remove" id="lm-btn-remove" disabled>&#10005; Remove</button>
       <label class="lm-bin-label" title="Bin Source (not yet implemented)"><input type="checkbox" id="lm-bin-check" disabled /> Bin Source</label>
+      <label class="lm-bin-label" title="Additional products from a model use its first selected cycle. Uncheck to mix cycles intentionally."><input type="checkbox" id="lm-cycle-lock" checked /> Lock model cycles</label>
     </div>
   </div>
   <div id="lm-settings">
@@ -295,6 +311,12 @@ export const LayerManager = (() => {
 `;
 
         document.body.appendChild(overlay);
+        document.addEventListener('source-visibility-updated', event => {
+            const source = _sources.find(item => String(item.uid) === event.detail.slotId);
+            if (!source || (source.visible !== false) === event.detail.visible) return;
+            source.visible = event.detail.visible;
+            _renderSourceList();
+        });
         overlay.style.display = 'none';
 
         // Close / cancel / apply
@@ -316,15 +338,22 @@ export const LayerManager = (() => {
         // New / Edit / Remove
         overlay.querySelector('#lm-btn-new').addEventListener('click', () => {
             _editingUid = null;
-            DataSelector.open(_onDataSelected);
+            DataSelector.open(_onDataSelected, null, _cycleSelectionOptions);
         });
         overlay.querySelector('#lm-btn-edit').addEventListener('click', () => {
             const sel = _getSelectedUid();
             if (!sel) return;
             _editingUid = sel;
             const src = _sources.find(s => _sameUid(s.uid, sel));
-            const presel = src ? { id: src.id, productKey: src.productKey || null, cycleTime: src.cycleTime || null } : null;
-            DataSelector.open(_onDataSelected, presel);
+            const presel = src ? { id: src.id, productKey: src.productKey || null, cycleTime: src.cycleTime || null, queryParams: src.queryParams } : null;
+            DataSelector.open(_onDataSelected, presel, _cycleSelectionOptions);
+        });
+        overlay.querySelector('#lm-cycle-lock').addEventListener('change', event => {
+            if (event.target.checked && mixedModelCycles(_sources, getState().sources || [])) {
+                event.target.checked = false;
+                overlay.querySelector('#lm-footer-status').textContent = 'Align the existing model cycles before locking.';
+            } else overlay.querySelector('#lm-footer-status').textContent = '';
+            _lockModelCycles = event.target.checked;
         });
         overlay.querySelector('#lm-btn-remove').addEventListener('click', _removeSelected);
 
@@ -334,6 +363,7 @@ export const LayerManager = (() => {
             _allFrames     = [];   // force full re-probe for new source
             _probedFrames  = [];
             _selWindowStart = null; // reset selection window to newest end
+            _selectionAnchor = null;
             // If the newly selected dominant has a default frame count, adopt it.
             // Skip -9999 (unlimited) — the probe will sync the slider after loading.
             try {
@@ -372,6 +402,7 @@ export const LayerManager = (() => {
         // Skip dropdown
         overlay.querySelector('#lm-skip').addEventListener('change', (e) => {
             _frameSkip = +e.target.value;
+            _selectionAnchor = null;
             _recomputeSelection();
         });
 
@@ -380,8 +411,8 @@ export const LayerManager = (() => {
             _rangeStart     = null;
             _rangeEnd       = null;
             _selWindowStart = null;   // auto mode → selbox snaps to newest frames
-            _updateSliderMax();
-            _recomputeSelection();
+            _selectionAnchor = null;
+            _scheduleProbe();
         });
 
         // Range / Interval button
@@ -404,9 +435,9 @@ export const LayerManager = (() => {
             _rangeEnd         = null;
             _rangeIntervalMin = null;
             _selWindowStart   = null;
+            _selectionAnchor = null;
             overlay.querySelector('#lm-ri-modal').style.display = 'none';
-            _updateSliderMax();
-            _recomputeSelection();
+            _scheduleProbe();
         });
         overlay.querySelector('#lm-ri-apply-btn').addEventListener('click', _applyRangeInt);
 
@@ -416,10 +447,16 @@ export const LayerManager = (() => {
     // ------------------------------------------------------------------
     // DataSelector callback — add a new source or replace an existing one
     // ------------------------------------------------------------------
-    function _onDataSelected(id, productKey, cycleTime) {
+    function _onDataSelected(id, productKey, cycleTime, trackParams) {
+        const lockedCycle = _cycleSelectionOptions.lockedCycleForSource(id);
+        if (lockedCycle && lockedCycle.getTime() !== cycleTime?.getTime()) {
+            _overlay.querySelector('#lm-footer-status').textContent = 'The selected cycle does not match this model’s locked cycle.';
+            return;
+        }
         const entry = _makeEntry(id);
         if (!entry) return;
-        const queryParams = _defaultQueryParamsForProduct(productKey);
+        const queryParams = trackParams ? {..._defaultQueryParamsForProduct(productKey), ...trackParams}
+            : _defaultQueryParamsForProduct(productKey);
         const frameMode = _productFrameMode(productKey, entry);
 
         // Only store a cycle time for datasets that actually have forecast hours
@@ -433,6 +470,7 @@ export const LayerManager = (() => {
                 const old = _sources[idx];
                 _sources[idx] = {
                     uid: old.uid,
+                    visible: old.visible !== false,
                     id,
                     name: entry.name,
                     color: old.color,
@@ -468,6 +506,7 @@ export const LayerManager = (() => {
             const color = _nextColor();
             _sources.push({
                 uid,
+                visible: true,
                 id,
                 name: entry.name,
                 color,
@@ -501,8 +540,6 @@ export const LayerManager = (() => {
         // can measure the dialog's actual width.
         _overlay.style.display = 'flex';
         _renderAll();
-        // If adding/replacing a source changed the dominant or we auto-assigned one, probe for frames
-        if (_dominantId) _scheduleProbe();
     }
 
     // ------------------------------------------------------------------
@@ -560,6 +597,7 @@ export const LayerManager = (() => {
         _sources.forEach((src, idx) => {
             const li = document.createElement('li');
             li.className = 'lm-source-item' + (_selectedUid !== null && _sameUid(_selectedUid, src.uid) ? ' selected' : '');
+            li.classList.toggle('lm-source-hidden', src.visible === false);
             li.dataset.uid = src.uid;
 
             const isDominant = src.id === _dominantId;
@@ -574,9 +612,20 @@ export const LayerManager = (() => {
                 `<span class="lm-src-name" title="${_srcLabel(src)}">${_srcLabel(src)}</span>` +
                 cycleTag +
                 (isDominant ? `<span class="lm-src-dom" title="Dominant source">&#8679;</span>` : '') +
+                `<button class="lm-src-visibility" type="button" aria-pressed="${src.visible !== false}" title="${src.visible === false ? 'Show source' : 'Hide source (keep data loaded)'}">${src.visible === false ? 'Show' : 'Hide'}</button>` +
                 `<button class="lm-src-up"   title="Move up"   data-uid="${src.uid}">&#9650;</button>` +
                 `<button class="lm-src-down" title="Move down" data-uid="${src.uid}">&#9660;</button>`;
 
+            li.querySelector('.lm-src-visibility').addEventListener('click', event => {
+                event.stopPropagation();
+                src.visible = src.visible === false;
+                document.dispatchEvent(new CustomEvent('source-visibility-change', {
+                    detail: {slotId: String(src.uid), visible: src.visible},
+                }));
+                _renderSourceList();
+                [...ul.querySelectorAll('.lm-source-item')].find(item => item.dataset.uid === String(src.uid))
+                    ?.querySelector('.lm-src-visibility').focus();
+            });
             // Move up/down
             li.querySelector('.lm-src-up').addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -902,8 +951,7 @@ export const LayerManager = (() => {
             selLeft = Math.max(0, posX(selOldest));
             selW    = Math.max(4, posX(selNewest) - selLeft);
         } else {
-            const actualFreqMs2 = _actualFreqMs(_allFrames);
-            const windowMs2 = _numFrames * actualFreqMs2;
+            const windowMs2 = _selectionWindowMs();
             let winStart2;
             if (_selWindowStart) {
                 winStart2 = new Date(Math.max(_selWindowStart.getTime(), tlStart.getTime()));
@@ -967,6 +1015,10 @@ export const LayerManager = (() => {
                 } else if (dom.default_range_hr) {
                     opts.after = new Date(Date.now() - dom.default_range_hr * 3600000).toISOString();
                 }
+                if (dom.track_filters && dominantSrc?.cycleTime) {
+                    if (!_rangeStart) opts.after = new Date(dominantSrc.cycleTime.getTime() - dom.default_range_hr * 3600000).toISOString();
+                    opts.before = dominantSrc.cycleTime.toISOString();
+                }
                 if (_rangeEnd) opts.before = _rangeEnd.toISOString();
                 if (dominantSrc?.queryParams) opts.queryParams = dominantSrc.queryParams;
 
@@ -998,7 +1050,10 @@ export const LayerManager = (() => {
             try {
                 const cycleStr = _dateToCycleStr(cycle);
                 const fhrData = await CatalogClient.listFhrs(_dominantId, cycleStr, {
-                    queryParams: dominantSrc?.queryParams || undefined,
+                    queryParams: dom.forecast_inventory && PRODUCT_SUITES[dominantSrc?.productKey]?.transport !== 'stored_contours' ? {
+                        ...dominantSrc?.queryParams,
+                        variables: PRODUCT_SUITES[dominantSrc?.productKey]?.data_keys?.join(','),
+                    } : dominantSrc?.queryParams || undefined,
                 });
                 if (token !== _probeToken) return null; // stale
 
@@ -1044,7 +1099,8 @@ export const LayerManager = (() => {
                 if (dominantSrc?.queryParams) {
                     opts.queryParams = dominantSrc.queryParams;
                 }
-                const times = await CatalogClient.listTimesDetailed(_dominantId, opts);
+                opts.isCurrent = () => token === _probeToken;
+                const times = await CatalogClient.listTimesInRange(_dominantId, opts);
                 if (token !== _probeToken) return null; // stale
 
                 const frames = times
@@ -1067,28 +1123,52 @@ export const LayerManager = (() => {
         }
     }
 
-    // Debounce helper: schedule a probe run 400 ms after the last settings change.
+    function _frameInventoryKey() {
+        const source = _sources.find(item => item.id === _dominantId);
+        return JSON.stringify([_dominantId, source?.cycleTime?.getTime(), source?.frameMode,
+            source?.queryParams, source?.entry?.forecast_inventory ? PRODUCT_SUITES[source?.productKey]?.data_keys : null,
+            _rangeStart?.getTime(), _rangeEnd?.getTime(), _rangeIntervalMin]);
+    }
+
+    // Debounce range edits; adding an overlay does not change the frame inventory.
     function _scheduleProbe() {
+        const key = _frameInventoryKey();
+        if (_probing && _activeProbeKey === key) return;
+        if (!_probing && _lastProbeKey === key && Date.now() - _lastProbeAt < 15000) {
+            _probedFrames = _computeSelected(_allFrames);
+            _renderTimeline();
+            _renderFrameInfo();
+            return;
+        }
         if (_probeTimer) clearTimeout(_probeTimer);
-        _probeTimer = setTimeout(_runProbe, 400);
+        ++_probeToken; // Invalidate in-flight probes as soon as settings change.
+        _activeProbeKey = key;
+        _probing = true;
+        _overlay.querySelector('#lm-apply-btn').disabled = true;
+        _renderTimeline();
+        _probeTimer = setTimeout(_runProbe, 120);
     }
 
     // Find datasets with a data_store_catalog and probe them for available frames.
     async function _runProbe() {
+        if (_probeTimer) clearTimeout(_probeTimer);
         _probeTimer = null;
         const token = ++_probeToken;
+        const inventoryKey = _frameInventoryKey();
+        _activeProbeKey = inventoryKey;
         _probing = true;
         const domEntry = _getDomEntry();
         LM.debug(`Probe #${token} started → dominant="${_dominantId || 'none'}" sources=${_sources.length}`);
         _renderTimeline();
         _renderFrameInfo();
         const frames = await _probeFrames(token);
-        if (frames === null) {
+        if (frames === null || token !== _probeToken) {
             LM.debug(`Probe #${token} cancelled (superseded)`);
             return; // stale — a newer probe is running
         }
         _allFrames      = frames;
-        _selWindowStart = null;          // reset selection window to newest end
+        _lastProbeKey = inventoryKey;
+        _lastProbeAt = frames.length ? Date.now() : 0;
         _updateSliderMax();
         // For unlimited sources (default_selected === -9999), set the slider to
         // the full available count so the UI accurately reflects what will load.
@@ -1106,6 +1186,7 @@ export const LayerManager = (() => {
         })();
         _probedFrames   = _computeSelected(_allFrames);
         _probing = false;
+        _overlay.querySelector('#lm-apply-btn').disabled = false;
         if (_allFrames.length) {
             const oldest  = _allFrames[_allFrames.length - 1].valid;
             const newest  = _allFrames[0].valid;
@@ -1137,38 +1218,31 @@ export const LayerManager = (() => {
     // Auto mode (_selWindowStart===null): walk newest→oldest, no time-window needed
     //   — box position is derived from the actual selected frames afterward.
     // Drag mode (_selWindowStart set): pick frames within a time window positioned
-    //   by the user; window width = numFrames × actualFreq.
+    //   by the user; the window accounts for interval and frame skip.
     function _computeSelected(allFrames) {
         if (!Array.isArray(allFrames) || allFrames.length === 0) return [];
 
-        const tlEnd   = _rangeEnd   || allFrames[0].valid;
-        const tlStart = _rangeStart || allFrames[allFrames.length - 1].valid;
-
-        const visible = allFrames.filter(f =>
-            f.valid.getTime() >= tlStart.getTime() &&
-            f.valid.getTime() <= tlEnd.getTime()
-        );
-        if (!visible.length) return [];
-
-        const out = [];
-        const unlimited = (() => {
-            const dom = _getDomEntry();
-            return !!(dom && dom.default_frame_no === -9999);
-        })();
-        const maxFrames = unlimited ? Infinity : _numFrames;
-
-        // IMPORTANT:
-        // Always select from ACTUAL visible frames only.
-        // No synthetic stepping by temporal_frequency_min.
-        let idx = 0;
-        for (const f of visible) {
-            if (idx % _frameSkip === 0) {
-                out.push(f);
-                if (out.length >= maxFrames) break;
-            }
-            idx++;
+        const unlimited = _getDomEntry()?.default_frame_no === -9999;
+        const dominant = _sources.find(source => source.id === _dominantId);
+        const identity = JSON.stringify([_dominantId, dominant?.cycleTime?.getTime(), dominant?.frameMode]);
+        if (_selectionIdentity !== identity) {
+            _selectionIdentity = identity;
+            _selectionAnchor = null;
+            _selWindowStart = null;
         }
-        return out;
+        const available = new Set(allFrames.map(frame => frame.valid.getTime()));
+        if (_selectionAnchor && !available.has(_selectionAnchor.getTime())) {
+            _selectionAnchor = _probedFrames.find(frame => available.has(frame.valid.getTime()))?.valid ?? null;
+        }
+        const selected = selectTimelineFrames(allFrames, {
+            start: _rangeStart, end: _rangeEnd,
+            intervalMinutes: _rangeIntervalMin, frameSkip: _frameSkip,
+            numberOfFrames: unlimited ? Infinity : _numFrames,
+            windowStart: _selWindowStart, nativeIntervalMs: _actualFreqMs(allFrames),
+            anchorTime: _selectionAnchor,
+        });
+        if (!_selectionAnchor) _selectionAnchor = selected[0]?.valid ?? null;
+        return selected;
     }
 
     // Update frames slider/numInput max to the count of available frames in the
@@ -1193,6 +1267,10 @@ export const LayerManager = (() => {
         }
     }
 
+    function _selectionWindowMs() {
+        return _numFrames * Math.max(_actualFreqMs(_allFrames), (_rangeIntervalMin || 0) * 60000) * _frameSkip;
+    }
+
     // Recompute selection from cached frames and re-render (no server round-trip).
     function _recomputeSelection() {
         if (!_allFrames.length) {
@@ -1210,8 +1288,7 @@ export const LayerManager = (() => {
     // ------------------------------------------------------------------------
     const _onDragMove = (e) => {
         if (!_tlPxPerMs) return;
-        const actualFreqMs = _actualFreqMs(_allFrames);
-        const windowMs = _numFrames * actualFreqMs;  // skip never inflates box
+        const windowMs = _selectionWindowMs();
 
         const tlEnd   = _rangeEnd   || (_allFrames.length ? _allFrames[0].valid                   : new Date());
         const tlStart = _rangeStart || (_allFrames.length ? _allFrames[_allFrames.length-1].valid : new Date());
@@ -1219,6 +1296,7 @@ export const LayerManager = (() => {
         const dx  = e.clientX - _dragStartX;
         const dtMs = dx / _tlPxPerMs;
         let newStart = new Date(_dragStartWSms + dtMs);
+        _selectionAnchor = null;
         // Clamp so box stays within visible range
         newStart = new Date(Math.max(newStart.getTime(), tlStart.getTime()));
         newStart = new Date(Math.min(newStart.getTime(), Math.max(tlStart.getTime(), tlEnd.getTime() - windowMs)));
@@ -1302,24 +1380,24 @@ export const LayerManager = (() => {
     }
 
     function _applyRangeInt() {
-        const pad     = n => String(n).padStart(2, '0');
         const dateVal = _overlay.querySelector('#lm-ri-date').value;       // YYYY-MM-DD
         const timeVal = _overlay.querySelector('#lm-ri-time').value;       // HH:MM
-        const before  = Math.max(0, parseFloat(_overlay.querySelector('#lm-ri-before').value)   || 24);
+        const before  = Math.max(0, parseFloat(_overlay.querySelector('#lm-ri-before').value)   || 0);
         const after   = Math.max(0, parseFloat(_overlay.querySelector('#lm-ri-after').value)    || 0);
         const intVal  = _overlay.querySelector('#lm-ri-interval').value;
 
         const center      = new Date(`${dateVal}T${timeVal}:00Z`);
+        if (!Number.isFinite(center.getTime())) return;
         _rangeStart       = new Date(center.getTime() - before * 3600000);
         _rangeEnd         = new Date(center.getTime() + after  * 3600000);
         _rangeIntervalMin = intVal ? Math.max(1, +intVal) : null;
         _selWindowStart   = null;   // reset selection box to auto (newest end)
+        _selectionAnchor = null;
 
         LM.info(`Timeline Range Set to ${_rangeStart.toISOString()} → ${_rangeEnd.toISOString()}`);
         
         _overlay.querySelector('#lm-ri-modal').style.display = 'none';
-        _updateSliderMax();
-        _recomputeSelection();
+        _scheduleProbe();
     }
 
     // ------------------------------------------------------------------
@@ -1329,7 +1407,12 @@ export const LayerManager = (() => {
         if (_overlay) _overlay.style.display = 'none';
     }
 
-    function _handleApply() {
+    async function _handleApply() {
+        if (_probeTimer) {
+            clearTimeout(_probeTimer);
+            await _runProbe();
+        }
+        if (_probing) return;
         // Use probed valid times; falls back to empty array if probe hasn't completed yet.
         const frames = _probedFrames.map(f => f.valid);
         // Log a grouped summary before closing the dialog
@@ -1354,6 +1437,7 @@ export const LayerManager = (() => {
                 dominantId:  _dominantId,
                 numFrames:   _numFrames,
                 frameSkip:   _frameSkip,
+                frameSpacing: {intervalMinutes: _rangeIntervalMin, nativeIntervalMs: _actualFreqMs(_allFrames)},
                 frames,
             });
         }
@@ -1363,6 +1447,7 @@ export const LayerManager = (() => {
         const sources = _sources.map((source, index) => ({
             slotId: String(source.uid || `source-${index + 1}`),
             sourceId: source.id,
+            visible: source.visible !== false,
             productId: source.productKey || null,
             cyclePolicy: 'latest',
             savedCycleTime: source.cycleTime?.toISOString?.() || null,
@@ -1396,8 +1481,10 @@ export const LayerManager = (() => {
             if (slot.productId && !product) {
                 throw new Error(`Data product "${slot.productId}" is not available.`);
             }
-            const queryParams = slot.queryParams && typeof slot.queryParams === 'object'
+            let queryParams = slot.queryParams && typeof slot.queryParams === 'object'
                 ? {...slot.queryParams} : _defaultQueryParamsForProduct(slot.productId);
+            if (entry.forecast_inventory && product?.data_keys?.length && product.transport !== 'stored_contours') queryParams = {...queryParams, variables:product.data_keys.join(',')};
+            queryParams = {...product?.default_query_params, ...queryParams};
             const frameMode = slot.frameMode || _productFrameMode(slot.productId, entry);
             let cycleTime = null;
             if (entry.has_forecast_hour && frameMode === 'fhr') {
@@ -1413,7 +1500,8 @@ export const LayerManager = (() => {
             }
             restored.push({
                 uid: slot.slotId || `procedure-source-${index + 1}`,
-                id: slot.sourceId,
+                visible: slot.visible !== false,
+                id: entry.id,
                 name: entry.name,
                 color: PALETTE[index % PALETTE.length],
                 entry,
@@ -1441,6 +1529,10 @@ export const LayerManager = (() => {
         _rangeStart = null;
         _rangeEnd = null;
         _rangeIntervalMin = Number(configuration.timeline?.intervalMinutes) || null;
+        _selectionAnchor = null;
+        _selectionIdentity = null;
+        _selWindowStart = null;
+        _probedFrames = [];
         _selectedUid = null;
         _renderSourceList();
         _renderDominantDropdown();
@@ -1452,6 +1544,7 @@ export const LayerManager = (() => {
             dominantId: _dominantId,
             numFrames: _numFrames,
             frameSkip: _frameSkip,
+            frameSpacing: {intervalMinutes: _rangeIntervalMin, nativeIntervalMs: _actualFreqMs(_allFrames)},
             frames: _probedFrames.map(frame => frame.valid),
         };
         if (typeof onApply === 'function') await onApply(payload);
@@ -1474,8 +1567,21 @@ export const LayerManager = (() => {
          * Open the Layer Manager dialog.
          * @param {Function} onApply  called with { sources, dominantId, numFrames, frameSkip, frames }
          */
-        open(onApply) {
+        open(onApply, activeTimeline = null) {
             _onApply = onApply;
+            const dominant = _sources.find(source => source.id === _dominantId);
+            if (activeTimeline?.dominantId === _dominantId && activeTimeline.frameSkip === _frameSkip
+                && activeTimeline.cycleTime?.getTime() === dominant?.cycleTime?.getTime()
+                && activeTimeline.frames?.length) {
+                _selectionAnchor = new Date(Math.max(...activeTimeline.frames.map(frame => frame.getTime())));
+                const knownTimes = new Set(_allFrames.map(frame => frame.valid.getTime()));
+                if (activeTimeline.frames.some(frame => !knownTimes.has(frame.getTime()))) {
+                    _lastProbeAt = 0;
+                    CatalogClient.invalidateTimeInventory(_dominantId);
+                }
+            }
+            if (mixedModelCycles(_sources, getState().sources || [])) _lockModelCycles = false;
+            _overlay.querySelector('#lm-cycle-lock').checked = _lockModelCycles;
 
             // Sync UI controls to persisted state
             // NOTE: do NOT reset _numFrames here — it is a persistent module-level

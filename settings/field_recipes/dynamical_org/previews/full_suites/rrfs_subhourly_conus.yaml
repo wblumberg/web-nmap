@@ -1,0 +1,185 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: noaa-rrfs-forecast-sub-hourly-virtual
+source_id: DYNAMICAL_RRFS_SUBHOURLY
+label: RRFS · 15-minute
+mode: deterministic
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours:
+- 0.25
+- 0.5
+- 0.75
+- 1
+# Minimum source members required by this recipe.
+minimum_members: 1
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 1
+max_output_gib: 64
+resolve_inputs: true
+product_suite: regional-v1
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  temperature_2m:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: temperature_2m
+    input_units: degree_Celsius
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: degree_Celsius
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - identity
+    label: 2-m Temperature
+    style: temperature
+    scale: 1
+  dewpoint_2m:
+    source: dew_point_temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    statistics:
+    - identity
+    label: 2-m Dewpoint
+    style: dewpoint
+    scale: 1
+  composite_reflectivity:
+    source: composite_reflectivity
+    input_units: dBZ
+    units: dBZ
+    statistics:
+    - identity
+    label: Composite Reflectivity
+    style: reflectivity
+    scale: 1
+  derived_radar_reflectivity_1000m:
+    source: derived_radar_reflectivity_1000m
+    input_units: dBZ
+    units: dBZ
+    statistics:
+    - identity
+    label: Derived Reflectivity · 1000 m
+    style: reflectivity
+    scale: 1
+  pressure_msl:
+    source: pressure_reduced_to_mean_sea_level
+    input_units: Pa
+    units: hPa
+    statistics:
+    - identity
+    label: Mean Sea Level Pressure
+    style: pressure
+    scale: 0.01
+    contour_interval: 4
+  precipitation_rate:
+    source: precipitation_rate_surface
+    input_units: kg m-2 s-1
+    units: mm h-1
+    statistics:
+    - identity
+    label: Precipitation Rate · Instantaneous
+    style: precipitation_rate
+    scale: 3600
+    allow_missing_initialization: true
+  precipitation_run_total:
+    source: total_precipitation_run_total_surface
+    input_units: kg m-2
+    units: mm
+    statistics:
+    - identity
+    label: Total Precipitation · Since Initialization
+    style: precipitation
+    scale: 1
+    allow_missing_initialization: true
+  total_snowfall:
+    source: total_snowfall_run_total_surface
+    input_units: m
+    units: m
+    statistics:
+    - identity
+    label: Total Snowfall · Since Initialization
+    style: snow_depth
+    scale: 1
+    allow_missing_initialization: true
+  snowfall_water_equivalent_run_total:
+    source: total_snow_precipitation_run_total_surface
+    input_units: kg m-2
+    units: m
+    statistics:
+    - identity
+    label: Snowfall Water Equivalent · Since Initialization
+    style: snow_water
+    scale: 0.001
+    allow_missing_initialization: true
+  precipitation_type:
+    derive: ptype_flags
+    inputs:
+      rain:
+        source: categorical_rain_surface
+        input_units: '1'
+      snow:
+        source: categorical_snow_surface
+        input_units: '1'
+      freezing_rain:
+        source: categorical_freezing_rain_surface
+        input_units: '1'
+      sleet:
+        source: categorical_ice_pellets_surface
+        input_units: '1'
+    units: '1'
+    statistics:
+    - identity
+    label: Precipitation Type
+    style: ptype
+    allow_missing_initialization: true
+  relative_humidity_2m:
+    derive: relative_humidity
+    inputs:
+      temperature:
+        source: temperature_2m
+        input_units: degree_Celsius
+      dewpoint:
+        source: dew_point_temperature_2m
+        input_units: degree_Celsius
+    units: percent
+    statistics:
+    - identity
+    label: 2-m Relative Humidity
+    style: humidity
+unavailable_products:
+  snowfall_water_equivalent: Not published in the RRFS 15-minute catalog; use the hourly source.
+  snow_depth: Not published in the RRFS 15-minute catalog; use the hourly source.
+  snow_water_equivalent: Not published in the RRFS 15-minute catalog; use the hourly source.
+  pbl_height: Not published in the RRFS 15-minute catalog; use the hourly source.
+  aerosol_optical_thickness: Not published in the RRFS 15-minute catalog; use the hourly source.
+  column_integrated_mass_density: Not published in the RRFS 15-minute catalog; use the hourly source.
+  smoke_mass_density_8m: Not published in the RRFS 15-minute catalog; use the hourly source.
+  surface_cape: Not published in the RRFS 15-minute catalog; use the hourly source.
+  most_unstable_cape: Not published in the RRFS 15-minute catalog; use the hourly source.
+  mixed_layer_cape: Not published in the RRFS 15-minute catalog; use the hourly source.
+  cape_0_3km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  effective_layer_srh: Not published in the RRFS 15-minute catalog; use the hourly source.
+  srh_0_1km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  srh_0_3km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  hourly_maximum_reflectivity_1km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_downward_velocity: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_upward_velocity: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_updraft_helicity_0_2km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  minimum_updraft_helicity_0_2km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_updraft_helicity_0_3km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  minimum_updraft_helicity_0_3km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_updraft_helicity_2_5km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  minimum_updraft_helicity_2_5km: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_hail_diameter_surface: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_hail_diameter_atmosphere: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_hail_diameter_0p1sigma: Not published in the RRFS 15-minute catalog; use the hourly source.
+  maximum_wind_speed_10m: Not published in the RRFS 15-minute catalog; use the hourly source.
+  shear_0_1km_u: Not published in the RRFS 15-minute catalog; use the hourly source.
+  shear_0_1km_v: Not published in the RRFS 15-minute catalog; use the hourly source.
+  shear_0_6km_u: Not published in the RRFS 15-minute catalog; use the hourly source.
+  shear_0_6km_v: Not published in the RRFS 15-minute catalog; use the hourly source.

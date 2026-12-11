@@ -13,6 +13,7 @@ DEFAULT_TTL_SECONDS = float(os.getenv("WEBNMAP_CATALOG_CACHE_SECONDS", "30"))
 _cache: dict[tuple[Any, ...], tuple[float, tuple[Any, ...]]] = {}
 _inflight: dict[tuple[Any, ...], asyncio.Task] = {}
 _lock = asyncio.Lock()
+_generation = 0
 
 
 def _cache_key(
@@ -50,6 +51,10 @@ async def list_times_cached(
     The contained ``AvailableTime`` records are treated as immutable throughout
     the catalog code.
     """
+    if getattr(source, 'shared_inventory_snapshot', False):
+        from ..sources.types.inventory_snapshot import list_snapshot_times
+        return await list_snapshot_times(source, after, before, limit, params, refresh=refresh)
+
     key = _cache_key(source, after, before, limit, params)
     now = time.monotonic()
 
@@ -57,33 +62,23 @@ async def list_times_cached(
         cached = _cache.get(key)
         if not refresh and cached is not None and cached[0] > now:
             return list(cached[1])
-
         task = _inflight.get(key)
-        creator = task is None
         if task is None:
-            task = asyncio.create_task(
-                source.list_times(
-                    after=after, before=before, limit=limit, params=params
-                )
-            )
-            _inflight[key] = task
-
-    try:
-        result = await asyncio.shield(task)
-    except BaseException:
-        if creator:
-            async with _lock:
-                _inflight.pop(key, None)
-        raise
-
-    if creator:
-        async with _lock:
-            _cache[key] = (
-                time.monotonic() + max(0.0, DEFAULT_TTL_SECONDS),
-                tuple(result),
-            )
-            _inflight.pop(key, None)
-    return list(result)
+            generation = _generation
+            async def load():
+                try:
+                    result = await source.list_times(after=after, before=before, limit=limit, params=params)
+                    async with _lock:
+                        if generation == _generation:
+                            _cache[key] = (time.monotonic() + max(0.0, DEFAULT_TTL_SECONDS), tuple(result))
+                    return result
+                finally:
+                    async with _lock:
+                        if _inflight.get(key) is asyncio.current_task():
+                            _inflight.pop(key, None)
+            task = _inflight[key] = asyncio.create_task(load())
+            task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+    return list(await asyncio.shield(task))
 
 
 async def most_recent_cached(
@@ -96,6 +91,10 @@ async def most_recent_cached(
 
 async def clear_catalog_inventory_cache(source_id: str | None = None) -> None:
     """Clear all cached scans, or only scans belonging to one source."""
+    global _generation
+    _generation += 1
+    from ..sources.types.inventory_snapshot import invalidate_snapshots
+    invalidate_snapshots(source_id)
     async with _lock:
         if source_id is None:
             _cache.clear()

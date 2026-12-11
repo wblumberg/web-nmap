@@ -1,7 +1,7 @@
 /**
  * dataProducts/alerts.js — NWS Watch / Warning / Advisory Products
  *
- * Uses autumnplot-gl's GeometryComponent to render NWS VTEC alert polygons
+ * Uses the extensions GeometryComponent to render NWS VTEC alert polygons
  * as a native WebGL layer alongside other data products.
  *
  * ─── Data contract ───────────────────────────────────────────────────────────
@@ -240,6 +240,8 @@ function _slugColor(slug) {
     return _vtecColor(PHEN_SLUG_TO_CODE[slug]);
 }
 
+import { GeometryComponent } from 'autumnplot-gl-extensions';
+
 // ─── GeoJSON → GeometryFeature[] ─────────────────────────────────────────────
 //
 // Convert a GeoJSON FeatureCollection of alert polygons into the
@@ -289,7 +291,7 @@ function _makeLayers(layerId, data, slugs) {
             slug,
         )
     );
-    const geomComp = new apgl.GeometryComponent(features);
+    const geomComp = new GeometryComponent(features);
     return {
         layers:   [new apgl.PlotLayer(layerId, geomComp)],
         colorbar: [],

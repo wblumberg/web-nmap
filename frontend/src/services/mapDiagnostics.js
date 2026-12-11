@@ -1,7 +1,16 @@
-const MAX_EVENTS = 400;
+import {backingBuffer} from './arrayBufferBytes.js';
+import {summarizeZarrDelivery, zarrDeliveryRequests, withZarrRequestContext} from './zarrDeliveryDiagnostics.js';
+
+// A full 85-frame loop emits ~700 decode, contour, collection and frame events.
+// Retain the start of the load as well as its final renderer completions.
+const MAX_EVENTS = 2000;
+const MAX_LOAD_EVENTS = 5000;
 const MAX_SNAPSHOTS = 600;
 const BACKEND_INSTANCE_RETENTION_MS = 10 * 60 * 1000;
 const events = [];
+const loadEvents = [];
+let capturingLoad = false;
+let loadTraceTruncated = false;
 const snapshots = [];
 const backendSnapshots = [];
 const backendInstanceSnapshots = [];
@@ -22,15 +31,11 @@ export function estimateValueBytes(value, seen = new Set(), seenBuffers = new Se
     if (typeof value === 'boolean') return 4;
     if (typeof value !== 'object' || seen.has(value)) return 0;
     seen.add(value);
-    if (ArrayBuffer.isView(value)) {
-        if (seenBuffers.has(value.buffer)) return 0;
-        seenBuffers.add(value.buffer);
-        return value.buffer.byteLength;
-    }
-    if (value instanceof ArrayBuffer) {
-        if (seenBuffers.has(value)) return 0;
-        seenBuffers.add(value);
-        return value.byteLength;
+    const buffer = backingBuffer(value);
+    if (buffer) {
+        if (seenBuffers.has(buffer)) return 0;
+        seenBuffers.add(buffer);
+        return buffer.byteLength;
     }
     let bytes = 0;
     if (value instanceof Map) {
@@ -52,14 +57,27 @@ export function estimateValueBytes(value, seen = new Set(), seenBuffers = new Se
 }
 
 export function recordDiagnostic(type, details = {}) {
+    if (type === 'map-load-start') {
+        loadEvents.length = 0; capturingLoad = true; loadTraceTruncated = false;
+    }
     const event = {
         id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         timestamp: new Date().toISOString(),
         type,
+        phase: capturingLoad ? 'load' : 'interaction',
         ...details,
     };
+    if (event.frameKey == null && event.key != null) event.frameKey = event.key;
+    for (const list of ['workerRequests', 'mainThreadRequests']) {
+        if (event[list]) event[list] = event[list].map(request => withZarrRequestContext(request, event));
+    }
     events.push(event);
     if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
+    if (capturingLoad) {
+        loadEvents.push(event);
+        if (loadEvents.length > MAX_LOAD_EVENTS) {loadEvents.splice(1, 1); loadTraceTruncated = true;}
+    }
+    if (type === 'map-load-complete') capturingLoad = false;
     listeners.forEach(listener => listener(event));
     return event;
 }
@@ -67,6 +85,7 @@ export function recordDiagnostic(type, details = {}) {
 export function getDiagnosticEvents() { return events.slice(); }
 export function clearDiagnosticEvents() {
     events.length = 0;
+    loadEvents.length = 0; capturingLoad = false; loadTraceTruncated = false;
     listeners.forEach(listener => listener(null));
 }
 export function subscribeDiagnostics(listener) {
@@ -143,7 +162,8 @@ export function recordBackendDiagnosticSnapshot(report) {
     const weightedTtfb = requestCount ? activeInstances.reduce((total, [, item]) =>
         total + (Number(item.window?.ttfb_ms?.average) || 0) * (Number(item.window?.request_count) || 0), 0) / requestCount : null;
     const maximum = getter => {
-        const values = activeInstances.map(([, item]) => Number(getter(item))).filter(Number.isFinite);
+        const values = activeInstances.map(([, item]) => getter(item)).filter(value => value != null)
+            .map(Number).filter(Number.isFinite);
         return values.length ? Math.max(...values) : null;
     };
     const endpoints = new Map();
@@ -159,6 +179,36 @@ export function recordBackendDiagnosticSnapshot(report) {
         instance_count: activeInstances.length,
         instance_ids: activeInstances.map(([id]) => id),
         active_requests: sum(item => item.active_requests),
+        garbage_collection: {
+            enabled_processes: sum(item => item.garbage_collection?.enabled ? 1 : 0),
+            maximum_ms: maximum(item => item.garbage_collection?.maximum_ms),
+            total_pause_ms: sum(item => item.garbage_collection?.total_pause_ms),
+            recent: activeInstances.flatMap(([id, item]) => (item.garbage_collection?.recent || [])
+                .map(collection => ({...collection, backend_instance_id: id})))
+                .sort((a, b) => b.timestamp - a.timestamp).slice(0, 128),
+        },
+        event_loop: {
+            sample_count: sum(item => item.event_loop?.sample_count),
+            maximum_ms: maximum(item => item.event_loop?.maximum_ms),
+            p95_ms: maximum(item => item.event_loop?.p95_ms),
+            recent_stalls: activeInstances.flatMap(([id, item]) =>
+                (item.event_loop?.recent_stalls || []).map(stall => ({...stall, backend_instance_id: id}))),
+            stack_samples: activeInstances.flatMap(([id, item]) =>
+                (item.event_loop?.stack_samples || []).map(sample => ({...sample, backend_instance_id: id})))
+                .sort((a, b) => b.timestamp - a.timestamp).slice(0, 48),
+        },
+        inventory_snapshots: activeInstances.flatMap(([id, item]) =>
+            (item.inventory_snapshots || []).map(snapshot => ({...snapshot, backend_instance_id: id}))),
+        grid_metadata_cache: {
+            entries: sum(item => item.grid_metadata_cache?.entries),
+            hits: sum(item => item.grid_metadata_cache?.hits),
+            misses: sum(item => item.grid_metadata_cache?.misses),
+        },
+        inventory_scans: {
+            recent: activeInstances.flatMap(([id, item]) =>
+                (item.inventory_scans?.recent || []).map(scan => ({...scan, backend_instance_id: id})))
+                .sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 30),
+        },
         totals: {
             requests: sum(item => item.totals?.requests),
             errors: sum(item => item.totals?.errors),
@@ -232,8 +282,18 @@ function metricSummary(path) {
     };
 }
 
+export function getZarrDeliveryRequests() {
+    const combined = [...new Map([...loadEvents, ...events].map(event => [event.id, event])).values()]
+        .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    return zarrDeliveryRequests(combined);
+}
+
 /** Build a portable, versioned diagnostics report without mutating history. */
 export function buildDiagnosticExport() {
+    // Playback restoration emits new events. Preserve the most recent complete
+    // load trace alongside bounded recent history so it cannot be pushed out.
+    const events = [...new Map([...loadEvents, ...getDiagnosticEvents()].map(event => [event.id, event])).values()]
+        .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     const durations = events.map(event => Number(event.durationMs)).filter(Number.isFinite).sort((a, b) => a - b);
     const eventTypeCounts = events.reduce((counts, event) => {
         counts[event.type] = (counts[event.type] || 0) + 1;
@@ -246,12 +306,34 @@ export function buildDiagnosticExport() {
         schema: 'web-nmap-map-diagnostics',
         schemaVersion: 1,
         exportedAt: new Date().toISOString(),
-        retention: {targetSnapshotIntervalMs: 1000, samplingPolicy: 'browser-idle', maximumSnapshots: MAX_SNAPSHOTS, maximumEvents: MAX_EVENTS},
+        retention: {targetSnapshotIntervalMs: 1000, samplingPolicy: 'browser-idle', maximumSnapshots: MAX_SNAPSHOTS,
+            maximumEvents: MAX_EVENTS, maximumPinnedLoadEvents: MAX_LOAD_EVENTS},
+        latestLoad: {startedAt: loadEvents[0]?.timestamp ?? null,
+            completedAt: loadEvents.at(-1)?.type === 'map-load-complete' ? loadEvents.at(-1).timestamp : null,
+            eventCount: loadEvents.length, truncated: loadTraceTruncated},
         notes: {
+            catalogTiming: 'catalog-request records header wait, body delivery, JSON parsing and available Resource Timing phases separately from Zarr requests. source-setup-stage covers grid-info (including local cache hits), grid-construction and time-matching before chunk streaming. Durations overlap with enclosing source-setup-complete and load events. Backend request IDs correlate only responses actually transferred; cached headers can be replayed.',
+            backendScheduling: 'event_loop measures scheduling delay every 250ms per process. stack_samples retains up to 24 bounded Python stack captures per process while the heartbeat is overdue by 100ms (up to three samples per episode). A C extension holding the GIL can prevent sampling; sampling gaps and missing samples must not be interpreted as a healthy loop. No locals or source text are captured. inventory_snapshots reports shared full-source index reuse, validation age and refresh failures. inventory_scans reports actual scan duration and pool/source-lock waits. Dataset status reads shared indices and refreshes snapshots in the background. grid_metadata_cache counts off-loop descriptor reads and reuse. Watched raster indices apply ready-publication/removal events incrementally, with periodic full reconciliation. garbage_collection records process-lifetime collection counts and pause totals, retaining up to 64 collections of at least 10ms per process. started_at/timestamp bracket the collection; inventory identifies the allocating worker when known. Match those timestamps to loop stalls rather than comparing unrelated lifetime maxima.',
+            requestPhases: 'Resource Timing timestamps are milliseconds from that execution context’s timeOrigin; worker and window origins can differ. Request-to-first-byte includes network, CDN and origin time, not just backend computation. Zero connection time can indicate reuse. Protected cross-origin detail and local application cache reads have unknown phases, not zero-cost network activity.',
+            contourStages: 'contour-input-prepared records one shared range scan and optional smoothing per immutable field. contour-prepared carries frameKey, field, levelGroup and preparationId; skipped=true means no contour job was dispatched (jobId=null). Range checks apply to smoothed and unsmoothed fields and retain boundary levels. inputPreparationMs can include waiting for shared preparation and overlaps across level groups. queueMs waits for a pool slot; dispatchCopyMs measures synchronous postMessage serialization; dispatchToWorkerMs includes that copy plus delivery, worker startup and scheduling, so those two timings overlap. returnMs includes result transfer and main-thread scheduling. Epoch timestamps use performance.timeOrigin + performance.now(). unpackAndTransformMs runs on the main thread. contour-workers-warmed reports startup prewarming.',
+            smoothingStages: 'smoothing-complete records executionThread, duration and actual backend. Shared contour smoothing is recorded once on contour-input-prepared and smoothing-complete; those events describe the same work and must not be summed. Its smoothingId follows the output field into contour events; levelGroup=null means the smoothed field is shared before contour level grouping. grid-diagnostics-prepared distinguishes javascript-float64 input smoothing from WASM derivative computation. fieldKind=derived-layer identifies a layer-derived field when source-field provenance is unavailable.',
             fieldCache: 'Decoded protobuf/JSON gridded fields only; Zarr-transport products are counted under zarrCache.',
             memory: 'Released references may not immediately reduce browser memory because garbage collection and GPU cleanup are asynchronous.',
+            workerTiming: 'Request timings overlap across variables. postLastChunkBodyMs includes codec work and scheduling after the last body is read, not pure decompression time.',
+            layerTiming: 'Layer setup timings are elapsed wall times and may overlap; they do not measure GPU execution time.',
+            rendererReadiness: 'renderer-collection-ready records actual line/text collection completion, which may occur after map-load-complete. Use the last completion when measuring full loop readiness.',
+            frameLookahead: 'forecast-stream-start reports preparationConcurrency. With two-frame lookahead, frame-added durations and layerSetupMs overlap across frames and cannot be summed as wall time. publicationWaitMs includes the ordered publication wait and commit.',
+            componentPipeline: 'component-pipeline-start identifies the opt-in 500-mb path and its frame/fetch limits. component-field-ready, component-start and component-ready show independent progress across frames. component-frame-published includes time since admission. frame-added with componentPipeline=true measures final commit; earlier setup is in component-ready, not its layerSetupMs. zarr-frame-ready events describe single-field requests in this mode. Bundles are disabled.',
+            rendererOptimizations: 'renderer-optimization-config records sharing, geometry-worker and GPU-cache settings. Line worker events separate queue, compute, transfer and GPU setup elapsed time. Visibility events identify background loading.',
+            localFrameCache: 'cpuTypedArrayBytes includes decoded local-frame storage in addition to resident layers, deduplicated across both. GPU eviction retains this CPU data for restoration without downloading the frame again.',
+            frameBundles: 'A frame-bundle HTTP response is counted once in workerRequests, with isBundle=true. responseBytes includes the envelope; chunkPayloadBytes counts unchanged compressed chunks. Per-field bundleChunkCount is logical, not another HTTP request. frameBundle separates fetch, unpack and decoding elapsed time.',
+            consolidatedMetadata: 'Native Zarr stores first open .zmetadata once for all requested variables. metadataMode and metadataLoadMs identify consolidated loading or individual fallback. Virtual forecast-hour stores keep their existing synthesized metadata; frame bundles carry metadata inline. Index fetch time is included in worker/frame time and occurs before per-variable openMetadataMs.',
+            zarrDelivery: 'workerRequests and mainThreadRequests include cfCacheStatus, ageSeconds, cacheSource, resourceTiming and backendHeadersReplayed. Cloudflare status and Age can be replayed by browser or metadata caches. Only resource timing with transferred bytes confirms a new HTTP exchange; unavailable or cross-origin-restricted timings remain unknown. Cached backend request IDs and Server-Timing describe the response that populated the cache, not a fresh backend call. No tiered-cache participation or origin-wide hit rate is inferred. Response bytes include local reuse; measuredTransferBytes covers only available Resource Timing samples.',
+            directZarr: 'zarr-delivery-config and zarr-frame-ready record frontendOrigin, transportOrigin and frontendProxyBypassed. workerRequests.origin identifies the actual data endpoint, including unsupported-bundle fallback chunks. Catalog, diagnostics polling and worker/WASM assets still use the frontend origin. Direct connection errors do not fall back through its proxy.',
+            loadTrace: 'Events with phase=load belong to the pinned load trace; interaction events include later playback restoration. Renderer readiness is awaited before map-load-complete on the updated path. Later playback collection events do not extend initial load time.',
         },
         summary: {
+            zarrDelivery: summarizeZarrDelivery(zarrDeliveryRequests(events)),
             sampleCount: snapshots.length,
             eventCount: events.length,
             eventTypeCounts,
@@ -277,7 +359,7 @@ export function buildDiagnosticExport() {
         },
         currentSnapshot: getDiagnosticSnapshot(),
         snapshots: getDiagnosticSnapshots(),
-        events: getDiagnosticEvents(),
+        events,
         backend: {
             pollStatus: getBackendDiagnosticPollStatus(),
             snapshots: getBackendDiagnosticSnapshots(),

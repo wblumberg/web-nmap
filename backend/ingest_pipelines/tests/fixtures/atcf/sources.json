@@ -1,0 +1,182 @@
+[
+  {
+    "fixture": "aigefs-a000.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigefs.20261205/00/tctrack/a000.t00z.cyclone.trackatcfunix",
+    "family": "aigefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "f512cc604a200b21e75cf3abb5d4f34f0c8e01c5048972ab1ab8596f2aabb4af"
+  },
+  {
+    "fixture": "aigefs-a000p.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigefs.20261205/00/tctrack/a000p.t00z.cyclone.trackatcfunix",
+    "family": "aigefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "76220ef4e2bbd63ad5876fc9686213b7f7db7b98b57dabe08a2d6857c0c82ebe"
+  },
+  {
+    "fixture": "aigefs-a001p.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigefs.20261205/00/tctrack/a001p.t00z.cyclone.trackatcfunix",
+    "family": "aigefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "09769c0e878c11c1c93446c1dc1d765731acfd52e2476de93ed14ee06c6b7d52"
+  },
+  {
+    "fixture": "aigefs-aimn.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigefs.20261205/00/tctrack/aimn.t00z.cyclone.trackatcfunix",
+    "family": "aigefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "bf7d6da400da25cecf8577f7452053b75424fc72fa84178b30c4385d173b0d13"
+  },
+  {
+    "fixture": "aigfs-agfs.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigfs.20261205/00/tctrack/agfs.t00z.cyclone.trackatcfunix",
+    "family": "aigfs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "941ebc96de206cb3b6d5b892ebe0dce1b0a914af2c27587cfa9ceb30fd7bf4df"
+  },
+  {
+    "fixture": "aigfs-agfsp.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/aigfs.20261205/00/tctrack/agfsp.t00z.cyclone.trackatcfunix",
+    "family": "aigfs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "1c957ab98d67e990a5cf280d7c1639f8a18c1ef8b7fdb87ff33dc1cfd98c31ad"
+  },
+  {
+    "fixture": "cmce-cc00.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/cmce.20261204/12/tctrack/cc00.t12z.cyclone.trackatcfunix",
+    "family": "cmce",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "0e2386ee85bbb2740dbe7208d07bc8e6239cce5db68b43e2d9deb94c024eaf90"
+  },
+  {
+    "fixture": "cmce-cemn.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/cmce.20261204/12/tctrack/cemn.t12z.cyclone.trackatcfunix",
+    "family": "cmce",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "84e92936acd44b722ea107fec2771bb56c374e53346aaf70c9d707ec599f35b4"
+  },
+  {
+    "fixture": "cmce-cmc.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/cmce.20261204/12/tctrack/cmc.t12z.cyclone.trackatcfunix",
+    "family": "cmce",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "4b98362a8802703c88c256791690a91e0bca650c731b350c1c8e0efda0e420f7"
+  },
+  {
+    "fixture": "cmce-cp01.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/cmce.20261204/12/tctrack/cp01.t12z.cyclone.trackatcfunix",
+    "family": "cmce",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "5f4d5e02645c7d954337bdf469e12f8af9491672bb4dc988bbbca6975f3585f8"
+  },
+  {
+    "fixture": "fens-nc00.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/fens.20261204/12/tctrack/nc00.t12z.cyclone.trackatcfunix",
+    "family": "fens",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "99111631b82034dbf811b544874e09fa42b895e8bd7135e36d4d378e96dadc4d"
+  },
+  {
+    "fixture": "fens-nemn.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/fens.20261204/12/tctrack/nemn.t12z.cyclone.trackatcfunix",
+    "family": "fens",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "85a21aaf4df291eb3284a40cd83bc9bb192b6ff0184d936e8a95059fe8d90a0b"
+  },
+  {
+    "fixture": "fens-np01.t12z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/fens.20261204/12/tctrack/np01.t12z.cyclone.trackatcfunix",
+    "family": "fens",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120412",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "bfa577cc08597c6665704b31c3ceb35e25c26244476f5e5e328dfeaa7e7661eb"
+  },
+  {
+    "fixture": "gefs-ac00.t18z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gefs.20261204/18/tctrack/ac00.t18z.cyclone.trackatcfunix",
+    "family": "gefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120418",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "616b7c9a13114664bb517c7a0053a5df81997121ae16daa6e87d908fdbcbf56c"
+  },
+  {
+    "fixture": "gefs-aemn.t18z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gefs.20261204/18/tctrack/aemn.t18z.cyclone.trackatcfunix",
+    "family": "gefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120418",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "2267cba4df4baebb696f44a6576eeda59ba933f5cdad04b87744695021289a7b"
+  },
+  {
+    "fixture": "gefs-ap01.t18z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gefs.20261204/18/tctrack/ap01.t18z.cyclone.trackatcfunix",
+    "family": "gefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120418",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "7e209d60f0caa6e99b847a8bc18f1a09fb199adf2ca9264d18182eca23ab622d"
+  },
+  {
+    "fixture": "gfs-avnop.t00z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/gfs.20261205/00/tctrack/avnop.t00z.cyclone.trackatcfunix",
+    "family": "gfs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120500",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "6a8fde1926a96c569e39f24ad90b5fa970bb328033a670c6d7d4453bc1e83000"
+  },
+  {
+    "fixture": "hgefs-ahmn.t18z.cyclone.trackatcfunix.txt",
+    "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/ens_tracker/prod/hgefs.20261204/18/tctrack/ahmn.t18z.cyclone.trackatcfunix",
+    "family": "hgefs",
+    "source_id": "ENSEMBLE_TRACKER",
+    "cycle": "2026120418",
+    "selection": "First storm, F000/F006, up to seven original records",
+    "sha256": "c8a6b874a0e667f7bd546cc2e148ee6f4514e64a4d0771051d941f2eff359e86"
+  },
+  {
+    "fixture": "aal102026.txt",
+    "url": "https://ftp.nhc.noaa.gov/atcf/aid_public/aal102026.dat.gz",
+    "source_id": "ATCF_TRACKS",
+    "season": 2026,
+    "cycle": "2026102118",
+    "selection": "First initialization containing OFCL; selected aids F000/F012/F024",
+    "sha256": "4cee7467ce967bd6377bb64648977aeba1c55ce6cbd787c78ebf708d68cd4db9"
+  },
+  {
+    "fixture": "aep222026.txt",
+    "url": "https://ftp.nhc.noaa.gov/atcf/aid_public/aep222026.dat.gz",
+    "source_id": "ATCF_TRACKS",
+    "season": 2026,
+    "cycle": "2026102112",
+    "selection": "First initialization containing OFCL; selected aids F000/F012/F024",
+    "sha256": "d6b3f6ff0e511d97207854a94b7861d9e2b83223d07a47926cec385e087e0a3d"
+  }
+]

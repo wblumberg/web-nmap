@@ -1,3 +1,4 @@
+import {ISOBARIC_COLORS, isobaricBarbThinFactor, makeIsobaricTemperatureContour, makeIsobaricTemperatureLabels} from './isobaricStyles.js';
 import { smooth2D } from './utils.js';
 import COLORMAPS from '../../config/colormaps.js';
 
@@ -20,22 +21,22 @@ export default {
             const hghtSmth = new apgl.RawScalarField(grid, smooth2D(hght.renderCPU().data, grid.ni, grid.nj));
             const tmpcSmth = new apgl.RawScalarField(grid, smooth2D(tmpc.data, grid.ni, grid.nj));
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#afa600',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: lev => (lev % 60 === 0) ? 3 : 1.5,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpcSmth, {
-                interval: 2, color: '#a74949',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpcSmth, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            const barbs = new apgl.Barbs(wind,  { color: '#303030', thin_fac: 10 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#d9d96a', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-                text_color: '#b64141', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+                halo: true,
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
             const levels = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50] 
             //const colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027'];
@@ -83,22 +84,22 @@ export default {
             const tmpcSmth = new apgl.RawScalarField(grid, smooth2D(tmpc.data, grid.ni, grid.nj));
             //const fill  = new apgl.ContourFill(wspd,  { cmap: COLORMAPS['pw_speed500mb'], opacity: 0.8 });
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#afa600',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: lev => (lev % 60 === 0) ? 3 : 1.5,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpcSmth, {
-                interval: 2, color: '#a74949',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpcSmth, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            const barbs = new apgl.Barbs(wind,  { color: '#303030', thin_fac: 10 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#d9d96a', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-                text_color: '#b64141', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+                halo: true,
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
             const levels = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50] 
             //const colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027'];
@@ -145,22 +146,22 @@ export default {
             const tmpcSmth = new apgl.RawScalarField(grid, smooth2D(tmpc.data, grid.ni, grid.nj));
             //const fill  = new apgl.ContourFill(wspd,  { cmap: COLORMAPS['pw_speed500mb'], opacity: 0.8 });
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#afa600',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: lev => (lev % 60 === 0) ? 3 : 1.5,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpcSmth, {
-                interval: 2, color: '#a74949',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpcSmth, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            const barbs = new apgl.Barbs(wind,  { color: '#303030', thin_fac: 10 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#d9d96a', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-                text_color: '#b64141', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+                halo: true,
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
             const levels = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50] 
             //const colors = ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027'];

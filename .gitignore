@@ -1,5 +1,6 @@
 node_modules/
 dist/
+frontend/public/prototypes/glyphs/
 backend/data/**
 *.pyc
 api_keys.js
@@ -7,6 +8,21 @@ api_keys.js
 *.log
 *.pbf
 frontend/public/static/**
+.cache/basemaps/
+.cache/load_testing/
+# Browser recordings can contain Access cookies and other credentials.
+*.har
+settings/load_testing/*.local.yaml
+settings/load_testing/*.local.json
 .env
 .env.local
+settings/ingest_jobs/retention_policies.local.yaml
+settings/ingest_jobs/service_profiles.local.yaml
+settings/ingest_jobs/delivery_profiles.local.yaml
+settings/ingest_jobs/resource_limits.local.yaml
 web-nmap*.json
+# Legacy private overlays remain ignored during YAML migration.
+settings/ingest_jobs/retention_policies.local.json
+settings/ingest_jobs/service_profiles.local.json
+settings/ingest_jobs/delivery_profiles.local.json
+settings/ingest_jobs/resource_limits.local.json

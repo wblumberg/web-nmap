@@ -1,0 +1,228 @@
+{
+  "formatVersion": 1,
+  "definition": {
+    "id": "joint-conditional-events",
+    "definitionVersion": 2,
+    "title": "Joint and conditional hail/wind probability exercise",
+    "description": "Declare atomic weather outcomes explicitly. Draw exact probability zones, or mark None for the declared outsideProbability. Conditional forecasts require a possible conditioning event throughout their assigned region.",
+    "regions": [
+      {
+        "id": "conus",
+        "label": "CONUS",
+        "description": "NOAA NCEI contiguous United States boundary, including coastal islands.",
+        "boundary": "noaa-ncei-conus"
+      }
+    ],
+    "timeWindows": [
+      {
+        "id": "day1",
+        "label": "Day 1 \u00b7 24-hour outlook",
+        "startOffsetHours": 0,
+        "endOffsetHours": 24
+      }
+    ],
+    "products": [
+      {
+        "id": "hail",
+        "label": "P(Hail)",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "wind",
+        "label": "P(Wind)",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "hail-and-wind",
+        "label": "P(Hail and Wind)",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "hail-given-wind",
+        "label": "P(Hail given Wind)",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "productId": "hail",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "wind",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "hail-and-wind",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "hail-given-wind",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      }
+    ],
+    "verification": {
+      "mode": "collect_only"
+    },
+    "validation": {
+      "version": 1,
+      "eventSpaces": [
+        {
+          "id": "hail-wind",
+          "description": "Atomic states are mutually exclusive and collectively exhaustive; hail and wind events may co-occur. No independence assumption.",
+          "outcomes": [
+            "hail_only",
+            "wind_only",
+            "hail_and_wind",
+            "neither"
+          ],
+          "events": [
+            {
+              "id": "hail",
+              "outcomes": [
+                "hail_only",
+                "hail_and_wind"
+              ]
+            },
+            {
+              "id": "wind",
+              "outcomes": [
+                "wind_only",
+                "hail_and_wind"
+              ]
+            },
+            {
+              "id": "both",
+              "allOf": [
+                "hail",
+                "wind"
+              ]
+            },
+            {
+              "id": "either",
+              "anyOf": [
+                "hail",
+                "wind"
+              ]
+            },
+            {
+              "id": "no_hail",
+              "not": "hail"
+            }
+          ],
+          "forecasts": [
+            {
+              "productId": "hail",
+              "eventId": "hail"
+            },
+            {
+              "productId": "wind",
+              "eventId": "wind"
+            },
+            {
+              "productId": "hail-and-wind",
+              "eventId": "both"
+            },
+            {
+              "productId": "hail-given-wind",
+              "eventId": "hail",
+              "givenEventId": "wind"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

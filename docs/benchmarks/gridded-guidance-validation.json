@@ -1,0 +1,164 @@
+{
+  "validated_at": "2026-12-03T03:52:22.445447+00:00",
+  "published_samples": [
+    {
+      "source": "SNODAS",
+      "valid_time": "2026-12-02T06:00:00+00:00",
+      "cycle": "2026-12-02T06:00:00+00:00",
+      "grid_type": "plate_carree",
+      "field_count": 8,
+      "fields": [
+        {
+          "key": "snowpack_sublimation",
+          "units": "Meters",
+          "long_name": "Modeled snowpack sublimation, 24-hour total"
+        },
+        {
+          "key": "snowmelt",
+          "units": "Meters",
+          "long_name": "Modeled melt, bottom of snow layers, 24-hour total"
+        },
+        {
+          "key": "blowing_snow_sublimation",
+          "units": "Meters",
+          "long_name": "Modeled blowing snow sublimation, 24-hour total"
+        },
+        {
+          "key": "snowpack_temperature",
+          "units": "Kelvins",
+          "long_name": "Modeled average temperature, SWE-weighted average of snow layers, 24-hour average"
+        },
+        {
+          "key": "snow_depth",
+          "units": "Meters",
+          "long_name": "Modeled snow layer thickness, total of snow layers"
+        },
+        {
+          "key": "snow_water_equivalent",
+          "units": "Meters",
+          "long_name": "Modeled snow water equivalent, total of snow layers"
+        },
+        {
+          "key": "snow_precipitation",
+          "units": "Kilograms per square meter",
+          "long_name": "Scaled Snow accumulation, 24-hour total"
+        },
+        {
+          "key": "non_snow_precipitation",
+          "units": "Kilograms per square meter",
+          "long_name": "Scaled Non-snow accumulation, 24-hour total"
+        }
+      ]
+    },
+    {
+      "source": "NOHRSC_SNOWFALL_24H",
+      "valid_time": "2026-12-03T00:00:00+00:00",
+      "cycle": "2026-12-03T00:00:00+00:00",
+      "grid_type": "plate_carree",
+      "field_count": 1,
+      "fields": [
+        {
+          "key": "snowfall",
+          "units": "m",
+          "long_name": "snowfall accumulation"
+        }
+      ]
+    },
+    {
+      "source": "GTG_CONUS",
+      "valid_time": "2026-12-03T01:00:00+00:00",
+      "cycle": "2026-12-03T00:00:00+00:00",
+      "grid_type": "lambert",
+      "field_count": 1,
+      "fields": [
+        {
+          "key": "MXEDPRM_63d72b94194715de",
+          "units": "m2/3 s-1",
+          "long_name": "Maximum of Eddy Dissipation Parameter in Layer"
+        }
+      ]
+    },
+    {
+      "source": "IFI_CONUS",
+      "valid_time": "2026-12-03T01:00:00+00:00",
+      "cycle": "2026-12-03T00:00:00+00:00",
+      "grid_type": "lambert",
+      "field_count": 1,
+      "fields": [
+        {
+          "key": "ICPRB_190ef7a7e9690b46",
+          "units": "non-dim",
+          "long_name": "Icing probability"
+        }
+      ]
+    },
+    {
+      "source": "CIP_CONUS",
+      "valid_time": "2026-12-03T00:00:00+00:00",
+      "cycle": "2026-12-03T00:00:00+00:00",
+      "grid_type": "lambert",
+      "field_count": 1,
+      "fields": [
+        {
+          "key": "ICPRB_71a95d9932c0a390",
+          "units": "non-dim",
+          "long_name": "Icing probability"
+        }
+      ]
+    },
+    {
+      "source": "STAGE_IV_CONUS_01H",
+      "valid_time": "2026-12-02T00:00:00+00:00",
+      "cycle": "2026-12-01T23:00:00+00:00",
+      "grid_type": "polar_stereographic",
+      "field_count": 1,
+      "fields": [
+        {
+          "key": "tp_5a4fe0e1f2d12057",
+          "units": "kg m**-2",
+          "long_name": "Total Precipitation"
+        }
+      ]
+    }
+  ],
+  "complete_grib_files": [
+    {
+      "source": "GTG_CONUS",
+      "bytes": 155588173,
+      "frames": 1,
+      "fields": 205,
+      "units": [
+        "m**2/3 s**-1",
+        "m2/3 s-1"
+      ]
+    },
+    {
+      "source": "IFI_CONUS",
+      "bytes": 27837963,
+      "frames": 1,
+      "fields": 180,
+      "units": [
+        "See Table 4.228",
+        "non-dim",
+        "~"
+      ]
+    },
+    {
+      "source": "CIP_CONUS",
+      "bytes": 48638923,
+      "frames": 1,
+      "fields": 180,
+      "units": [
+        "See Table 4.228",
+        "non-dim",
+        "~"
+      ]
+    }
+  ],
+  "limits": [
+    "Sample dates and CONUS only; does not validate every historical table or Alaska grid.",
+    "Only first-message aviation samples were written to Zarr; complete aviation files were fully decoded without output writes.",
+    "No operational schedule, frontend plotting product, or automatic cleanup was installed."
+  ],
+  "storage_schema": 2
+}

@@ -5,12 +5,14 @@ inventory code can derive available raster times without reopening datasets.
 """
 
 import re
+from fnmatch import fnmatchcase
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .base import DataSource, AvailableTime
+from .inventory_snapshot import list_snapshot_times, invalidate_inventory, inventory_snapshot_status, notify_inventory_event
 
 
 from ...utils.human_regex import human_pattern_to_regex
@@ -171,9 +173,22 @@ class RasterSource(DataSource):
         """
         return valid_time.strftime("%Y%m%d_%H%M")
 
+    shared_inventory_snapshot = True
+
+    def invalidate_inventory(self):
+        invalidate_inventory(self)
+
+    def inventory_snapshot_status(self):
+        return inventory_snapshot_status(self)
+
     # ── list_times ────────────────────────────────────────────────────────────
 
     async def list_times(
+        self, after=None, before=None, limit=200, params=None,
+    ) -> list[AvailableTime]:
+        return await list_snapshot_times(self, after, before, limit, params)
+
+    def _list_times_sync(
         self,
         after  : datetime | None = None,
         before : datetime | None = None,
@@ -189,56 +204,47 @@ class RasterSource(DataSource):
 
         For analysis/observation sources the key is 'YYYYMMDD_HHMM'.
         """
-        results: list[AvailableTime] = []
-        self._cache.clear()
-
-        if not self._data_dir.exists():
-            print(f"Data directory: {self._data_dir} does not exist.")
+        cache = {}
+        results = []
+        # Sort filenames, not Path objects. DirEntry objects are released as
+        # enumeration advances; rejected entries never allocate a Path.
+        try:
+            with os.scandir(self._data_dir) as entries:
+                names = sorted((entry.name for entry in entries if fnmatchcase(entry.name, self._glob)), reverse=True)
+        except FileNotFoundError:
+            self._cache = {}
             return []
-        
-        for path in sorted(self._data_dir.glob(self._glob), reverse=True):
-            vt = self._extract_time(path.name)
-            if vt is None:
+        for name in names:
+            row = self._inventory_entry(name, after=after, before=before, _matched=True)
+            if row is None:
                 continue
-
-            # Apply time window filter
-            if after  is not None and vt < after:
-                continue
-            if before is not None and vt > before:
-                continue
-
-            cycle = self._extract_cycle(path.name)
-            fhr   = self._extract_fhr(path.name)
-
-            # Build the key
-            if cycle is not None and fhr is not None:
-                # Forecast source: key uniquely identifies cycle + fhr
-                key = f"{cycle}_f{fhr:03d}"
-            else:
-                # Analysis / observation source: key is the valid time
-                key = self._make_key(vt)
-            self._cache[key] = path
-
-            # Also cache a cycle alias for one-file-per-cycle forecast stores.
-            # This lets /forecast resolve by cycle even when no fhr appears
-            # in filenames and forecast lead selection happens inside a reader.
-            if cycle is not None and fhr is None:
-                self._cache[cycle] = path
-
-            at = AvailableTime(
-                valid_time  = vt,
-                key         = key,
-                path        = path,
-                cycle       = cycle,
-                fhr         = fhr,
-                size_bytes  = path.stat().st_size,
-            )
-            results.append(at)
-
-            if len(results) >= limit:
+            cache[row.key] = row.path
+            if row.cycle is not None and row.fhr is None:
+                cache[row.cycle] = row.path
+            results.append(row)
+            if limit is not None and len(results) >= limit:
                 break
-
+        self._cache = cache
         return results
+
+    def _inventory_entry(self, name, *, after=None, before=None, _matched=False):
+        if '/' in name or '\\' in name or (not _matched and not fnmatchcase(name, self._glob)):
+            return None
+        vt = self._extract_time(name)
+        if vt is None or (after is not None and vt < after) or (before is not None and vt > before):
+            return None
+        cycle, fhr = self._extract_cycle(name), self._extract_fhr(name)
+        key = f"{cycle}_f{fhr:03d}" if cycle is not None and fhr is not None else self._make_key(vt)
+        filename = os.path.join(self._data_dir, name)
+        try:
+            size = os.stat(filename).st_size
+        except FileNotFoundError:
+            return None
+        return AvailableTime(valid_time=vt, key=key, path=Path(filename), cycle=cycle, fhr=fhr, size_bytes=size)
+
+    def inventory_event(self, path, removed=False):
+        """Queue a ready publication/removal; called on the API loop."""
+        notify_inventory_event(self, path, removed)
 
     async def get_path(self, key: str) -> Path | None:
         """Return the filesystem path for a given key, populating cache if needed."""
@@ -252,5 +258,4 @@ class RasterSource(DataSource):
     async def most_recent(self, params: dict[str, Any] | None = None) -> AvailableTime | None:
         """Return the single most recent available time."""
         times = await self.list_times(limit=1, params=params)
-        print(times)
         return times[0] if times else None

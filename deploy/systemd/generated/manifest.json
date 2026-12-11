@@ -1,0 +1,46 @@
+{
+  "root": "/home/gblumberg/dev/web-nmap",
+  "user": "gblumberg",
+  "units": [
+    "webnmap-airnow.timer",
+    "webnmap-alerts.timer",
+    "webnmap-ascat.timer",
+    "webnmap-cyclones.timer",
+    "webnmap-gefs050.timer",
+    "webnmap-gfs.timer",
+    "webnmap-goes.timer",
+    "webnmap-hrrr.timer",
+    "webnmap-ifs_ens.timer",
+    "webnmap-ingest@.service",
+    "webnmap-lightning.timer",
+    "webnmap-lsr.timer",
+    "webnmap-recon.timer",
+    "webnmap-retention.service",
+    "webnmap-retention.timer",
+    "webnmap-rrfs.timer",
+    "webnmap-stream@.service",
+    "webnmap-surface.timer",
+    "webnmap-vad.timer"
+  ],
+  "scheduled_pipelines": [
+    "hrrr",
+    "rrfs",
+    "gefs050",
+    "ifs_ens",
+    "gfs",
+    "surface",
+    "lightning",
+    "vad",
+    "alerts",
+    "lsr",
+    "airnow",
+    "ascat",
+    "recon",
+    "cyclones",
+    "goes"
+  ],
+  "stream_pipelines": [
+    "aircraft",
+    "mrms"
+  ]
+}

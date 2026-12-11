@@ -1,0 +1,8 @@
+{
+  "package": "autumnplot-gl",
+  "version": "4.1.1",
+  "source": "lib/PlotLayer.worker.js",
+  "source_sha256": "d5e3e65659ad7114faeb424159b1d5b485799d48c7214dc7cf57f77733f68bc3",
+  "function": "makePolylines",
+  "changes": "Exported algorithm for a dedicated worker; added a lossless compact-coordinate input adapter before the unchanged geometry algorithm and upstream LngLat projection."
+}

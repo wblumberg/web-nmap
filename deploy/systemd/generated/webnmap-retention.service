@@ -1,0 +1,19 @@
+[Unit]
+Description=Apply explicitly enabled WebNMAP retention policies
+
+[Service]
+Type=oneshot
+TimeoutStartSec=2h
+User=gblumberg
+Group=gblumberg
+WorkingDirectory=/home/gblumberg/dev/web-nmap
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=webnmap-retention
+UMask=0027
+NoNewPrivileges=true
+KillMode=control-group
+TimeoutStopSec=90s
+Nice=5
+ExecStart="/opt/miniforge3/envs/webnmap/bin/python" -u -m backend.ingest_pipelines.service_runner --cleanup-all

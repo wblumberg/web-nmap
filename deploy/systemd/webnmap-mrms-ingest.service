@@ -1,0 +1,21 @@
+[Unit]
+Description=WebNMAP LDM MRMS GRIB2 to Zarr ingest
+After=network.target
+
+[Service]
+Type=simple
+User=gblumberg
+Group=gblumberg
+WorkingDirectory=/home/gblumberg/dev/web-nmap
+Environment=WEBNMAP_MRMS_INPUT_ROOT=/data/incoming/mrms/CONUS
+Environment=WEBNMAP_DATA_ROOT=/data/store
+EnvironmentFile=-/etc/webnmap/mrms.env
+ExecStartPre=/opt/miniforge3/envs/webnmap/bin/python -m backend.ingest_pipelines.imagery.mrms.run --output-root ${WEBNMAP_DATA_ROOT} --prepare-output
+ExecStart=/opt/miniforge3/envs/webnmap/bin/python -u -m backend.ingest_pipelines.imagery.mrms.run --input-root ${WEBNMAP_MRMS_INPUT_ROOT} --output-root ${WEBNMAP_DATA_ROOT} --watch
+Restart=on-failure
+RestartSec=10
+UMask=0022
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

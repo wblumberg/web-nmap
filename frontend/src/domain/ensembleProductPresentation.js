@@ -1,12 +1,18 @@
 const TAG_DEFINITIONS = Object.freeze({
     MN:   {label: 'MEAN', title: 'Ensemble mean', tone: 'statistic'},
     MNSD: {label: 'MEAN + SD', title: 'Ensemble mean and standard deviation', tone: 'spread'},
+    MI:   {label: 'MIN', title: 'Ensemble minimum', tone: 'statistic'},
+    SD:   {label: 'SPREAD', title: 'Ensemble standard deviation', tone: 'spread'},
+    MODE: {label: 'MODE', title: 'Most frequent ensemble category', tone: 'statistic'},
     MX:   {label: 'MAX', title: 'Ensemble maximum', tone: 'statistic'},
+    P10:  {label: 'P10', title: '10th percentile', tone: 'statistic'},
+    P90:  {label: 'P90', title: '90th percentile', tone: 'statistic'},
     P50:  {label: 'P50', title: '50th percentile (median)', tone: 'statistic'},
     PR:   {label: 'PROBABILITY', title: 'Ensemble probability', tone: 'probability'},
     NP:   {label: 'NEIGHBORHOOD PROB', title: 'Neighborhood probability', tone: 'probability'},
     PB:   {label: 'PAINTBALL', title: 'Ensemble member paintball', tone: 'member'},
     SP:   {label: 'SPAGHETTI', title: 'Ensemble member spaghetti', tone: 'member'},
+    TL:   {label: 'TIME-LAGGED', title: 'Time Lagged-Product', tone: 'experimental'},
     TEST: {label: 'EXPERIMENTAL', title: 'Experimental product', tone: 'experimental'},
 });
 

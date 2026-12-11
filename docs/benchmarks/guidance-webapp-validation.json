@@ -1,0 +1,39 @@
+{
+  "scope": "Local web app validation with existing ingested stores; not an operational completeness or performance benchmark.",
+  "browser": "Headless Firefox, 1400 x 1000, one selected frame per source; screenshots inspected after GPU rendering.",
+  "products": [
+    {
+      "source": "STAGE_IV_CONUS_01H",
+      "frame": "03 Dec 2026 03:00 UTC [1/1]",
+      "layers": 1,
+      "errors": []
+    },
+    {
+      "source": "NOHRSC_SNOWFALL_6H",
+      "frame": "03 Dec 2026 00:00 UTC [1/1]",
+      "layers": 1,
+      "errors": []
+    },
+    {
+      "source": "GTG_CONUS",
+      "frame": "03 Dec 2026 08:00 UTC [1/1]",
+      "layers": 1,
+      "errors": []
+    }
+  ],
+  "backend_tests": {
+    "passed": 14,
+    "command": "python -m pytest -q backend/api/tests/test_guidance_source.py backend/pipelines/tests/test_gridded_guidance.py"
+  },
+  "frontend_tests": {
+    "passed": 6,
+    "files": [
+      "polarStereographicGrid.test.js",
+      "griddedGuidanceProducts.test.js",
+      "productPreviewGenerator.test.js"
+    ]
+  },
+  "production_build": "passed; bundle size warnings only",
+  "projection_reference": "Independent pyproj forward/inverse fixtures: spherical north-polar Stage IV and ellipsoidal south-polar stereographic.",
+  "limits": "Only available ingested fields and times are offered. No ingest schedule or retention policy changed."
+}

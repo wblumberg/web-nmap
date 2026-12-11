@@ -1,0 +1,4263 @@
+{
+  "description": "Full-resolution local model/analysis samples; provisional display budgets are comparison criteria, not approved scientific tolerances.",
+  "levels": [
+    3,
+    6
+  ],
+  "samples": [
+    {
+      "model": "hrrr48",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F001",
+      "index": 1,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "dewpoint_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "composite_reflectivity": {
+          "units": "dBZ",
+          "family": "reflectivity",
+          "display_budget": 0.125,
+          "thresholds": [
+            5,
+            20,
+            35,
+            50
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "effective_layer_srh": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "snow_water_equivalent": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "aerosol_optical_thickness": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "smoke_mass_density_8m": {
+          "units": "\u00b5g m-3",
+          "family": "other",
+          "display_budget": 0.0,
+          "thresholds": []
+        },
+        "pbl_height": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "shear_0_6km_u": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "hrrr48",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F024",
+      "index": 24,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "dewpoint_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "composite_reflectivity": {
+          "units": "dBZ",
+          "family": "reflectivity",
+          "display_budget": 0.125,
+          "thresholds": [
+            5,
+            20,
+            35,
+            50
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "effective_layer_srh": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "snow_water_equivalent": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "aerosol_optical_thickness": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "smoke_mass_density_8m": {
+          "units": "\u00b5g m-3",
+          "family": "other",
+          "display_budget": 0.0,
+          "thresholds": []
+        },
+        "pbl_height": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "shear_0_6km_u": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "hrrr48",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr48/2026111412.zarr",
+      "sample": "F048",
+      "index": 48,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "dewpoint_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "composite_reflectivity": {
+          "units": "dBZ",
+          "family": "reflectivity",
+          "display_budget": 0.125,
+          "thresholds": [
+            5,
+            20,
+            35,
+            50
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "effective_layer_srh": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "snow_water_equivalent": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "aerosol_optical_thickness": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "smoke_mass_density_8m": {
+          "units": "\u00b5g m-3",
+          "family": "other",
+          "display_budget": 0.0,
+          "thresholds": []
+        },
+        "pbl_height": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "shear_0_6km_u": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "hrrr18",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr18/2026111412.zarr",
+      "sample": "F001",
+      "index": 1,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "hrrr18",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr18/2026111412.zarr",
+      "sample": "F009",
+      "index": 9,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "hrrr18",
+      "store": "/data/store/grid/dynamical/dynamical_hrrr18/2026111412.zarr",
+      "sample": "F018",
+      "index": 18,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_700hpa": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gefs",
+      "store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+      "sample": "F003",
+      "index": 1,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_spread": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gefs",
+      "store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+      "sample": "F072",
+      "index": 24,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_spread": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gefs",
+      "store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+      "sample": "F384",
+      "index": 104,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_spread": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "ifs",
+      "store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+      "sample": "F003",
+      "index": 1,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "most_unstable_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "ifs",
+      "store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+      "sample": "F072",
+      "index": 24,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "most_unstable_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "ifs",
+      "store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+      "sample": "F144",
+      "index": 48,
+      "fields": {
+        "geopotential_height_700hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_700hpa_spread": {
+          "units": "m",
+          "family": "height-spread",
+          "display_budget": 0.25,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "geopotential_height_500hpa_mean": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_mean": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_850hpa_spread": {
+          "units": "degree_Celsius",
+          "family": "temperature-spread",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl_mean": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_10m_mean": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "relative_humidity_2m_mean": {
+          "units": "percent",
+          "family": "humidity",
+          "display_budget": 0.0625,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_interval_mean": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_rate_mean": {
+          "units": "mm h-1",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_dominant": {
+          "units": "1",
+          "family": "category",
+          "display_budget": 0.0,
+          "thresholds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_type_prob_rain": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "wind_gust_prob_gt_30kt": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "precipitable_water_prob_gt_1in": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "snow_depth_mean": {
+          "units": "m",
+          "family": "snow",
+          "display_budget": 0.002,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "most_unstable_cape_prob_gt_1000jkg": {
+          "units": "percent",
+          "family": "probability",
+          "display_budget": 0.03125,
+          "thresholds": [
+            1,
+            5,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90,
+            95
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gfs",
+      "store": "/data/store/grid/dynamical/dynamical_gfs/2026111312.zarr",
+      "sample": "F001",
+      "index": 1,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gfs",
+      "store": "/data/store/grid/dynamical/dynamical_gfs/2026111312.zarr",
+      "sample": "F120",
+      "index": 120,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "gfs",
+      "store": "/data/store/grid/dynamical/dynamical_gfs/2026111312.zarr",
+      "sample": "F384",
+      "index": 208,
+      "fields": {
+        "geopotential_height_700hpa": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_700hpa": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_u_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "wind_v_700hpa": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "temperature_2m": {
+          "units": "degree_Celsius",
+          "family": "temperature",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "pressure_msl": {
+          "units": "hPa",
+          "family": "pressure",
+          "display_budget": 0.5,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "precipitation_run_total": {
+          "units": "mm",
+          "family": "precipitation",
+          "display_budget": 0.0625,
+          "thresholds": [
+            0.1,
+            1,
+            5,
+            10
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "surface_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "sfcoa",
+      "store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261115_2200_final_383e0193f99d46cd.zarr",
+      "sample": "20261115_2200_final_383e0193f99d46cd",
+      "index": 0,
+      "fields": {
+        "hght_700mb": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_700mb": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "uwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "dwpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "pres_msl": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "pres_sfc": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "relh_2m": {
+          "units": "%",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "sb_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "srh_0_1km": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "stp_eff": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "scp": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "lapse_rate_700_500hPa": {
+          "units": "K km-1",
+          "family": "lapse-rate",
+          "display_budget": 0.015625,
+          "thresholds": [
+            6,
+            7,
+            8
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_250mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_2m": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_700mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "pwat": {
+          "units": "kg m-2",
+          "family": "column-water",
+          "display_budget": 0.03125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "hght_pbl": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_lcl_pres": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "uwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "thetae_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "vpd": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "sfcoa",
+      "store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0100_final_e6e35c3948c969bf.zarr",
+      "sample": "20261116_0100_final_e6e35c3948c969bf",
+      "index": 0,
+      "fields": {
+        "hght_700mb": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_700mb": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "uwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "dwpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "pres_msl": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "pres_sfc": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "relh_2m": {
+          "units": "%",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "sb_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "srh_0_1km": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "stp_eff": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "scp": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "lapse_rate_700_500hPa": {
+          "units": "K km-1",
+          "family": "lapse-rate",
+          "display_budget": 0.015625,
+          "thresholds": [
+            6,
+            7,
+            8
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_250mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_2m": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_700mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "pwat": {
+          "units": "kg m-2",
+          "family": "column-water",
+          "display_budget": 0.03125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "hght_pbl": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_lcl_pres": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "uwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "thetae_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "vpd": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    },
+    {
+      "model": "sfcoa",
+      "store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_0300_firstguess_a34456506a672ff6.zarr",
+      "sample": "20261116_0300_firstguess_a34456506a672ff6",
+      "index": 0,
+      "fields": {
+        "hght_700mb": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_700mb": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "uwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_700mb": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "tmpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "dwpk_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "pres_msl": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "pres_sfc": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "relh_2m": {
+          "units": "%",
+          "family": "humidity",
+          "display_budget": 0.5,
+          "thresholds": [
+            70
+          ],
+          "packing": {
+            "dtype": "uint8",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "sb_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_cape": {
+          "units": "J kg-1",
+          "family": "instability",
+          "display_budget": 4.0,
+          "thresholds": [
+            0,
+            1000,
+            2000,
+            3000
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "srh_0_1km": {
+          "units": "m2 s-2",
+          "family": "helicity",
+          "display_budget": 1.0,
+          "thresholds": [
+            100,
+            200,
+            300
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "stp_eff": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "scp": {
+          "units": "1",
+          "family": "index",
+          "display_budget": 0.004,
+          "thresholds": [
+            1,
+            2,
+            3
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.001,
+            "add_offset": 0.0
+          }
+        },
+        "lapse_rate_700_500hPa": {
+          "units": "K km-1",
+          "family": "lapse-rate",
+          "display_budget": 0.015625,
+          "thresholds": [
+            6,
+            7,
+            8
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_250mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_2m": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "mixr_700mb": {
+          "units": "kg kg-1",
+          "family": "mixing-ratio",
+          "display_budget": 1e-08,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1e-06,
+            "add_offset": 0.0
+          }
+        },
+        "pwat": {
+          "units": "kg m-2",
+          "family": "column-water",
+          "display_budget": 0.03125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.01,
+            "add_offset": 0.0
+          }
+        },
+        "hght_pbl": {
+          "units": "m",
+          "family": "height",
+          "display_budget": 4.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 1.0,
+            "add_offset": 0.0
+          }
+        },
+        "ml_lcl_pres": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 100000.0
+          }
+        },
+        "uwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "vwin_10m": {
+          "units": "m s-1",
+          "family": "wind",
+          "display_budget": 0.125,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 0.0
+          }
+        },
+        "thetae_2m": {
+          "units": "K",
+          "family": "temperature",
+          "display_budget": 0.25,
+          "thresholds": [
+            273.15
+          ],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 0.1,
+            "add_offset": 273.15
+          }
+        },
+        "vpd": {
+          "units": "Pa",
+          "family": "pressure",
+          "display_budget": 50.0,
+          "thresholds": [],
+          "packing": {
+            "dtype": "int16",
+            "scale_factor": 10.0,
+            "add_offset": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

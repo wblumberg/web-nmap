@@ -3,6 +3,8 @@ import * as CatalogClient from '../../services/api/catalogClient.js';
 const REFRESH_MS = 60_000;
 let panel;
 let timer;
+let retryTimer;
+let inFlight = false;
 
 const escapeHtml = value => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -19,9 +21,10 @@ function render(snapshot) {
     const summary = snapshot.summary;
     const button = document.querySelector('#btn-dataset-status');
     const problems = summary.stale + summary.empty + summary.unavailable;
-    button.className = `toolbar-btn dataset-status-${problems ? 'warning' : 'healthy'}`;
-    button.title = `Datasets: ${summary.healthy} healthy, ${problems} need attention`;
-    button.innerHTML = `<span class="dataset-status-dot"></span><span class="dataset-status-count">${problems}</span>`;
+    const pending = !snapshot.checked_at;
+    button.className = `toolbar-btn${pending ? '' : ` dataset-status-${problems ? 'warning' : 'healthy'}`}`;
+    button.title = pending ? 'Checking dataset availability…' : `Datasets: ${summary.healthy} healthy, ${problems} need attention`;
+    button.innerHTML = `<span class="dataset-status-dot"></span><span class="dataset-status-count">${pending ? '…' : problems}</span>`;
 
     panel.querySelector('.ds-status-summary').innerHTML =
         `<span class="healthy">${summary.healthy} healthy</span>` +
@@ -29,7 +32,8 @@ function render(snapshot) {
         `<span class="empty">${summary.empty} empty</span>` +
         `<span class="unavailable">${summary.unavailable} unavailable</span>`;
     panel.querySelector('.ds-status-checked').textContent =
-        `Checked ${new Date(snapshot.checked_at).toLocaleString()}`;
+        pending ? 'Checking dataset availability…' :
+            `Checked ${new Date(snapshot.checked_at).toLocaleString()}${snapshot.refreshing ? ' · updating…' : ''}`;
     panel.querySelector('tbody').innerHTML = snapshot.sources.map(source => `
       <tr data-status="${escapeHtml(source.status)}">
         <td><span class="status-pill ${escapeHtml(source.status)}">${escapeHtml(source.status)}</span></td>
@@ -41,16 +45,24 @@ function render(snapshot) {
 }
 
 async function refresh(force = false) {
+    if (inFlight || !panel?.isConnected) return;
+    inFlight = true;
+    window.clearTimeout(retryTimer);
     const error = panel.querySelector('.ds-status-error');
     const refreshButton = panel.querySelector('#ds-status-refresh');
     refreshButton.disabled = true;
     error.textContent = '';
     try {
-        render(await CatalogClient.getDatasetStatus({ refresh: force }));
+        const snapshot = await CatalogClient.getDatasetStatus({ refresh: force });
+        if (!panel?.isConnected) return;
+        render(snapshot);
+        error.textContent = snapshot.refresh_error || '';
+        if (snapshot.refreshing) retryTimer = window.setTimeout(() => refresh(), 1000);
     } catch (err) {
         error.textContent = `Status check failed: ${err.message}`;
         document.querySelector('#btn-dataset-status').classList.add('dataset-status-warning');
     } finally {
+        inFlight = false;
         refreshButton.disabled = false;
     }
 }
@@ -86,6 +98,7 @@ export const DatasetStatus = {
     },
     destroy() {
         window.clearInterval(timer);
+        window.clearTimeout(retryTimer);
         panel?.remove();
     },
 };

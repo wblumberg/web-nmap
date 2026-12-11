@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule WebNMAP gefs050 ingest
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1h
+RandomizedDelaySec=10s
+AccuracySec=1s
+Unit=webnmap-ingest@gefs050.service
+
+[Install]
+WantedBy=timers.target

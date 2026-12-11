@@ -119,7 +119,7 @@ export function decodeGridResponse(buffer) {
         }
     }
 
-    return { fields, gridInfo, key: msg.key };
+    return { fields, gridInfo, key: msg.key, cycle: msg.cycle, fhr: msg.fhr, sourceId: msg.sourceId };
 }
 
 /**

@@ -1,0 +1,107 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+# Delivery waiting slots and timeouts are separate from normal ingest locks.
+limits:
+  surface:
+    concurrency: 1
+    # Execution timeout after delivery acquires a slot, in seconds.
+    timeout_seconds: 60
+    # Maximum wait for a delivery slot, in seconds.
+    queue_timeout_seconds: 60
+  lightning:
+    concurrency: 1
+    timeout_seconds: 60
+    queue_timeout_seconds: 60
+  lightning-spool:
+    concurrency: 1
+    timeout_seconds: 15
+    queue_timeout_seconds: 30
+  vad:
+    concurrency: 1
+    timeout_seconds: 60
+    queue_timeout_seconds: 60
+  goes:
+    concurrency: 1
+    timeout_seconds: 300
+    queue_timeout_seconds: 300
+  mrms:
+    concurrency: 2
+    timeout_seconds: 180
+    queue_timeout_seconds: 180
+# Profiles control execution; editing a profile does not install or start services.
+profiles:
+  surface-metar:
+    pipeline: surface
+    # Delivery contract: stdin bytes or a completed file, not an API source identifier.
+    input: stdin
+    # raw, ldm-metadata, and file inputs are distinct delivery protocols.
+    framing: raw
+    # Native CLI arguments in order; environment placeholders are expanded without a shell.
+    arguments:
+    - ingest
+    - --type
+    - metar
+    - '-'
+    optional_arguments:
+      WEBNMAP_SURFACE_STATIONS: --stations
+    # Environment keys required for writes; keep credential values outside this file.
+    write_requires:
+    - TIMESCALE_CONN
+  surface-marine:
+    pipeline: surface
+    input: stdin
+    framing: raw
+    arguments:
+    - ingest
+    - --type
+    - marine
+    - '-'
+    optional_arguments:
+      WEBNMAP_SURFACE_STATIONS: --stations
+    write_requires:
+    - TIMESCALE_CONN
+  lightning-spool:
+    pipeline: lightning-spool
+    input: stdin
+    framing: ldm-metadata
+    arguments:
+    - --spool
+    - ${WEBNMAP_LIGHTNING_SPOOL}
+    - --group-readable
+  lightning-file:
+    pipeline: lightning
+    input: file
+    framing: file
+    arguments:
+    - '{input}'
+    write_requires:
+    - TIMESCALE_CONN
+  vad:
+    pipeline: vad
+    input: file
+    framing: file
+    arguments:
+    - --files
+    - '{input}'
+    write_requires:
+    - TIMESCALE_CONN
+  goes:
+    pipeline: goes
+    input: file
+    framing: file
+    arguments:
+    - '{input}'
+    - --output-root
+    - ${WEBNMAP_DATA_ROOT}
+    - --min-age-seconds
+    - '0'
+  mrms:
+    pipeline: mrms
+    input: file
+    framing: file
+    arguments:
+    - '{input}'
+    - --output-root
+    - ${WEBNMAP_DATA_ROOT}

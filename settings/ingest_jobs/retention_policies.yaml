@@ -1,0 +1,443 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+pipelines:
+  hrrr:
+    processed:
+      # Controls this retention policy; this setting alone does not execute deletion.
+      enabled: false
+      # Age eligibility threshold, not a guarantee of deletion; use null to leave unset.
+      max_age: null
+      # Protect newest eligible-layout stores even if they exceed the age threshold.
+      keep_latest: 2
+      # Service kind, storage layout, or retention target type as defined by this schema.
+      kind: forecast
+      root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+      # Alternate processed-data root used only for preview cleanup.
+      preview_root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical-products-preview}
+      # Candidate patterns within the configured root; review scope before applying cleanup.
+      patterns:
+      - dynamical_hrrr18/*.zarr
+      - dynamical_hrrr48/*.zarr
+      - dynamical_hrrr60/*.zarr
+      - dynamical_hrrr/*.zarr
+      # Protect recently modified candidates; duration is separate from data valid-time age.
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      note: 'Remote provider archive: no local forecast input cleanup.'
+  rrfs:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: forecast
+      root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+      preview_root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical-products-preview}
+      patterns:
+      - dynamical_rrfs84/*.zarr
+      - dynamical_rrfs_subhourly/*.zarr
+      - dynamical_rrfs18/*.zarr
+      - dynamical_rrfs/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      note: 'Remote provider archive: no local forecast input cleanup.'
+  gefs050:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: forecast
+      root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+      preview_root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical-products-preview}
+      patterns:
+      - dynamical_gefs050/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      note: 'Remote provider archive: no local forecast input cleanup.'
+  ifs_ens:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: forecast
+      root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+      preview_root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical-products-preview}
+      patterns:
+      - dynamical_ifs_ens/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      note: 'Remote provider archive: no local forecast input cleanup.'
+  gfs:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: forecast
+      root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+      preview_root: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical-products-preview}
+      patterns:
+      - dynamical_gfs/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      note: 'Remote provider archive: no local forecast input cleanup.'
+  surface:
+    processed:
+      enabled: true
+      max_age: 3h
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  lightning:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  lightning-spool:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  vad:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  aircraft:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  alerts:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  lsr:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  airnow:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  ascat:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  recon:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  synoptic:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  cyclones:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  goes:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: goes
+      root: ${WEBNMAP_DATA_ROOT:-/data/store}
+      patterns:
+      - raster/satellite/GOES-*/CONUS/C*/CONUS_*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      writer_locks:
+      - .goes-ingest.lock
+      writer_root: ${WEBNMAP_DATA_ROOT:-/data/store}
+  mrms:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+      kind: mrms
+      root: ${WEBNMAP_DATA_ROOT:-/data/store}
+      patterns:
+      - raster/mrms/CONUS/*/data_*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+      writer_locks:
+      - raster/mrms/CONUS/*/.ingest.lock
+      writer_root: ${WEBNMAP_DATA_ROOT:-/data/store}
+  zarr-sync:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  grib:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      root: null
+      patterns: []
+      kind: files
+      min_idle: 15m
+  snodas:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: analysis
+      root: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+      patterns:
+      - snodas*/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: files
+      root: null
+      patterns: []
+      min_idle: 15m
+      note: Cached provider files are retained; configure cleanup explicitly after selecting recovery
+        needs.
+  snowfall:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: analysis
+      root: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+      patterns:
+      - nohrsc_snowfall_*/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: files
+      root: null
+      patterns: []
+      min_idle: 15m
+      note: Cached provider files are retained; configure cleanup explicitly after selecting recovery
+        needs.
+  stage-iv:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: analysis
+      root: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+      patterns:
+      - stage_iv_*/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: files
+      root: null
+      patterns: []
+      min_idle: 15m
+      note: Cached provider files are retained; configure cleanup explicitly after selecting recovery
+        needs.
+  gtg:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: analysis
+      root: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+      patterns:
+      - gtg_*/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: files
+      root: null
+      patterns: []
+      min_idle: 15m
+      note: Cached provider files are retained; configure cleanup explicitly after selecting recovery
+        needs.
+  icing:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: analysis
+      root: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+      patterns:
+      - cip_*/*.zarr
+      - ifi_*/*.zarr
+      min_idle: 15m
+    inputs:
+      enabled: false
+      max_age: null
+      keep_latest: 0
+      kind: files
+      root: null
+      patterns: []
+      min_idle: 15m
+      note: Cached provider files are retained; configure cleanup explicitly after selecting recovery
+        needs.

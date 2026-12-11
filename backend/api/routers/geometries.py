@@ -24,7 +24,7 @@ GET /api/v1/geometries/{source_id}/by_type
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query, Request
 from fastapi.responses import JSONResponse
 
 from ..sources.registry import get_source
@@ -42,6 +42,30 @@ from ..services.aircraft_sql import query_aircraft_tracks_geojson
 from ..services.aircraft_sql import MAJOR_CARRIER_CODES
 
 router = APIRouter(tags=["Geometry Data"])
+
+
+@router.get('/{source_id}/contours')
+async def get_model_contours(request: Request, source_id: str, cycle: str, fhr: float = Query(..., ge=0, le=768),
+                             contour_product: str = 'height_500hpa'):
+    from backend.contour_products import validate_product
+    from backend.data_access.postgres.model_contours import read_frame, parse_cycle
+    import math
+    try:
+        get_source(source_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc))
+    try:
+        validate_product(source_id, contour_product)
+        parse_cycle(cycle)
+        if not math.isfinite(fhr) or abs(fhr * 3600 - round(fhr * 3600)) > 1e-6:
+            raise ValueError('Forecast hour must resolve to a whole second')
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    result = await read_frame(source_id, contour_product, cycle, fhr, geometry_text=True)
+    if result is None:
+        raise HTTPException(404, 'Contours have not been ingested for this exact model run and forecast hour')
+    from ..services.contour_delivery import contour_response
+    return await contour_response(result, request.headers.get('accept-encoding', ''))
 
 
 @router.get("/alerts/types", summary="List available alert phenomenon types")
@@ -74,6 +98,11 @@ async def get_geometry_features(
     model        : Optional[str] = Query(None, description="Model filter for track sources (e.g. OFCL, HWRF)."),
     model_prefix : Optional[str] = Query(None, description="Model prefix filter for track sources (e.g. 'AP' matches AP00, AP01 …)."),
     exclude_best : bool           = Query(False, description="When true, exclude the BEST track from ATCF results."),
+    storm_uid    : Optional[str] = Query(None, description='Feed-specific storm identity.'),
+    family       : Optional[str] = Query(None, description='Track model family, e.g. gefs or aigefs.'),
+    role         : Optional[str] = Query(None, description='deterministic, control, perturbed, mean or analysis'),
+    members_only : bool = Query(False, description='Only ensemble control and perturbed members'),
+    forecast_only: bool = Query(False, description='Exclude analysis aids and negative forecast hours'),
     bbox         : Optional[str] = Query(None, description="lon_min,lat_min,lon_max,lat_max"),
     event_type   : Optional[str] = Query(None,
                                   description="Filter by event type, e.g. 'Tornado Warning' "
@@ -226,19 +255,31 @@ async def get_geometry_features(
     if isinstance(source, CycloneTrackDBSource):
         parsed_bbox = _parse_bbox(bbox)
 
-        cycle_dt = _parse_cycle_param(cycle)
-        if cycle_dt is None and key and "_f" in key:
-            cycle_dt = _parse_cycle_param(key.split("_f", 1)[0])
+        filters = dict(storm_uid=storm_uid, family=family, role=role,
+                       members_only=members_only, forecast_only=forecast_only)
+
+        try:
+            cycle_dt = _parse_cycle_param(cycle)
+            if cycle_dt is None and key and "_f" in key:
+                cycle_dt = _parse_cycle_param(key.split("_f", 1)[0])
+            elif cycle_dt is None and key and len(key) == 10 and key.isdigit():
+                cycle_dt = _parse_cycle_param(key)
+        except (ValueError, TypeError):
+            raise HTTPException(400, 'Invalid cyclone initialization cycle')
+        if cycle and cycle_dt is None:
+            raise HTTPException(400, 'Invalid cyclone initialization cycle')
 
         fhr_effective = fhr
         if fhr_effective is None and key and "_f" in key:
             try:
-                fhr_effective = int(key.split("_f", 1)[1][:3])
+                fhr_effective = int(key.split("_f", 1)[1])
             except ValueError:
-                fhr_effective = None
+                raise HTTPException(400, 'Invalid cyclone forecast-hour key')
 
         if cycle_dt is None:
-            latest = await source.most_recent()
+            latest = await source.most_recent(params={**filters, 'storm_id': storm_id, 'basin': basin,
+                                                     'model': model, 'model_prefix': model_prefix,
+                                                     'exclude_best': exclude_best})
             if latest is None:
                 raise HTTPException(404, f"No track data for '{source_id}'")
             cycle_dt = _parse_cycle_param(latest.key)
@@ -257,14 +298,13 @@ async def get_geometry_features(
                 model_prefix=model_prefix,
                 exclude_best=exclude_best,
                 bbox=parsed_bbox,
+                **filters,
             )
         except Exception as e:
             raise HTTPException(500, f"DB query error: {e}")
 
-        if simplify_deg is not None:
-            fc["features"] = [
-                _simplify_feature(f, simplify_deg) for f in fc["features"]
-            ]
+        # Track coordinates align with intensity arrays and forecast-point
+        # metadata. Polygon simplification must not break that correspondence.
         return JSONResponse(fc)
 
     # ── Filesystem-backed sources (existing logic) ────────────────────────

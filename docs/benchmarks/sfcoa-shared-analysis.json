@@ -1,0 +1,119 @@
+{
+  "description": "Share prepared hourly SFCOA analyses across time-matched satellite scan keys.",
+  "inputTrace": "web-nmap-diagnostics-2026-12-01T03-16-13-930Z.json",
+  "originalTrace": {
+    "totalLoadMs": 11767.3,
+    "imageryLoadMs": 4506.5,
+    "sfcoaLoadMs": 7258.5,
+    "uniqueSfcoaDownloads": 7,
+    "preparedSfcoaContours": 27,
+    "smoothingMs": 4216.1
+  },
+  "benchmarkScope": "Local Firefox headless WebGL2 contour preparation with the seven native 1799 x 1059 height fields from the trace. Inputs loaded before timing; excludes network, imagery and catalog setup. Baseline, shared, baseline order with warmed contour workers. Three runs do not characterize general browser or full-page performance.",
+  "product": "sfcoa_hrrr_500mb_hght_yellow",
+  "analyses": [
+    {
+      "key": "20261130_2000_final_faf975fb09d5951a",
+      "displayScans": 1
+    },
+    {
+      "key": "20261130_2100_final_95194af5de72d82d",
+      "displayScans": 4
+    },
+    {
+      "key": "20261130_2200_final_ea943dbf98c0aa28",
+      "displayScans": 4
+    },
+    {
+      "key": "20261130_2300_final_f86b70644b88de38",
+      "displayScans": 4
+    },
+    {
+      "key": "20261201_0000_final_b702b076a37ee26a",
+      "displayScans": 4
+    },
+    {
+      "key": "20261201_0100_final_616adb7af81295c4",
+      "displayScans": 4
+    },
+    {
+      "key": "20261201_0200_final_cf26de115b386054",
+      "displayScans": 6
+    }
+  ],
+  "browserReport": {
+    "dimensions": [
+      1799,
+      1059
+    ],
+    "displayFrames": 27,
+    "done": true,
+    "errors": [],
+    "identicalPixels": true,
+    "runs": [
+      {
+        "cpuBytes": 102956881,
+        "displayKeys": 27,
+        "gpuBytes": 57374931,
+        "hashes": [
+          2418812066,
+          870850254,
+          3921778461,
+          1599844490,
+          3587239170,
+          1090541480,
+          399047859
+        ],
+        "preparationMs": 12948,
+        "preparedContours": 27,
+        "shared": false,
+        "smoothedInputs": 27
+      },
+      {
+        "cpuBytes": 26751221,
+        "displayKeys": 27,
+        "gpuBytes": 14856799,
+        "hashes": [
+          2418812066,
+          870850254,
+          3921778461,
+          1599844490,
+          3587239170,
+          1090541480,
+          399047859
+        ],
+        "preparationMs": 3353,
+        "preparedContours": 7,
+        "shared": true,
+        "smoothedInputs": 7
+      },
+      {
+        "cpuBytes": 102956881,
+        "displayKeys": 27,
+        "gpuBytes": 57374931,
+        "hashes": [
+          2418812066,
+          870850254,
+          3921778461,
+          1599844490,
+          3587239170,
+          1090541480,
+          399047859
+        ],
+        "preparationMs": 15107,
+        "preparedContours": 27,
+        "shared": false,
+        "smoothedInputs": 27
+      }
+    ],
+    "uniqueAnalyses": 7
+  },
+  "validation": {
+    "identicalPixels": true,
+    "displayFramesPreserved": 27,
+    "gaussianWidthKm": 40,
+    "contourIntervalM": 60,
+    "automatedTestsPassed": 69,
+    "productionBuild": "passed; existing webpack asset-size warnings"
+  }
+}

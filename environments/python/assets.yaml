@@ -1,0 +1,13 @@
+name: webnmap-assets
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - numpy>=1.24
+  - pillow>=10
+  - rasterio>=1.3
+  - requests>=2.32
+  - svgpathtools
+  - pytest>=8
+  - ipython # Include ipython for interactive debugging and exploration.

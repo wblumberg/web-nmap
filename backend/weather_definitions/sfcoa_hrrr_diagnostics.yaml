@@ -1,0 +1,120 @@
+# Maintained SfcOA native-field definitions; browser rendering is maintained separately.
+# Wind components retain their documented native orientation and physical units.
+critical_angle:
+  label: Critical Angle
+  # Physical units of this field; preserve spelling and conversion conventions.
+  units: degree
+dcinh:
+  label: Downdraft Convective Inhibition
+  units: J kg-1
+dgz_lyr_bottom_hght_agl:
+  label: Dendritic Growth Zone Bottom Height (AGL)
+  units: m
+fosberg_index:
+  label: Fosberg Fire Weather Index
+  units: '1'
+hght_sfc:
+  label: Surface Height Above Mean Sea Level
+  units: m
+  standard_name: surface_altitude
+hgz_lyr_bottom_hght_agl:
+  label: Hail Growth Zone Layer Bottom Height (AGL)
+  units: m
+hgz_mu_cape:
+  label: Most Unstable Parcel Convective Available Potential Energy in the Hail Growth Zone
+  units: J kg-1
+hgz_mu_cape_below:
+  label: Most Unstable Parcel Convective Available Potential Energy Below the Hail Growth Zone
+  units: J kg-1
+mixr_2m:
+  label: 2m Water Vapor Mixing Ratio
+  units: kg kg-1
+  standard_name: humidity_mixing_ratio
+mixr_mean_100hPa:
+  label: Mean Water Vapor Mixing Ratio in the Lowest 100 hPa
+  units: kg kg-1
+  standard_name: humidity_mixing_ratio
+ml_el_pres:
+  label: Mixed Layer Parcel Equilibrium Level Pressure
+  units: Pa
+ml_lcl_pres:
+  label: Mixed layer Parcel Lifted Condensation Level Pressure
+  units: Pa
+  standard_name: air_pressure_at_lifted_condensation_level
+ml_lfc_pres:
+  label: Mixed Layer Parcel Level of Free Convection Pressure
+  units: Pa
+ml_mpl_hght_agl:
+  label: Mixed Layer Parcel Maximum Parcel Level Height (AGL)
+  units: m
+ml_mpl_pres:
+  label: Mixed Layer Parcel Maximum Parcel Level Pressure
+  units: Pa
+mu_el_pres:
+  label: Most Unstable Parcel Equilibrium Level Pressure
+  units: Pa
+mu_el_tmpk:
+  label: Most Unstable Parcel Equilibrium Level Temperature
+  units: K
+  standard_name: air_temperature_at_equilibrium_level
+mu_lcl_pres:
+  label: Most Unstable Parcel Lifted Condensation Level Pressure
+  units: Pa
+  standard_name: air_pressure_at_lifted_condensation_level
+mu_lfc_pres:
+  label: Most Unstable Parcel Level of Free Convection Pressure
+  units: Pa
+mu_lpl_hght_agl:
+  label: Most Unstable Parcel Lifted Parcel Level Height (AGL)
+  units: m
+mu_mpl_hght_agl:
+  label: Most Unstable Parcel Maximum Parcel Level Height (AGL)
+  units: m
+mu_mpl_pres:
+  label: Most Unstable Parcel Maximum Parcel Level Pressure
+  units: Pa
+pres_sfc:
+  label: Surface Pressure
+  units: Pa
+  standard_name: surface_air_pressure
+pyrocb_firepower_threshold:
+  label: Pyrocumulonimbus Firepower Threshold
+  units: GW
+  standard_name: power
+sb_el_hght_agl:
+  label: Surface Based Parcel Equilibrium Level Height (AGL)
+  units: m
+sb_el_pres:
+  label: Surface Based Parcel Equilibrium Level Pressure
+  units: Pa
+sb_lcl_pres:
+  label: Surface Based Parcel Lifted Condensation Level Pressure
+  units: Pa
+  standard_name: air_pressure_at_lifted_condensation_level
+sb_lfc_hght_agl:
+  label: Surface Based Parcel Level of Free Convection Height (AGL)
+  units: m
+sb_lfc_pres:
+  label: Surface Based Parcel Level of Free Convection Pressure
+  units: Pa
+sb_mpl_hght_agl:
+  label: Surface Based Parcel Maximum Parcel Level Height (AGL)
+  units: m
+sb_mpl_pres:
+  label: Surface Based Parcel Maximum Parcel Level Pressure
+  units: Pa
+snow_squall:
+  label: Snow Squall Parameter
+  units: '1'
+theta_2m:
+  label: 2m Potential Temperature
+  units: K
+  standard_name: air_potential_temperature
+thetae_2m:
+  label: 2m Equivalent Potential Temperature
+  units: K
+  standard_name: equivalent_potential_temperature
+vpd:
+  label: Water Vapor Pressure Deficit
+  units: Pa
+  standard_name: water_vapor_saturation_deficit_in_air

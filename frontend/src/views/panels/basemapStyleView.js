@@ -161,15 +161,15 @@ function ensureOptionalRasterLayers(map) {
     if (!map.getSource('local_terrain')) {
         map.addSource('local_terrain', {
             type: 'raster', tiles: ['/static/basemap/terrain/{z}/{x}/{y}.png'],
-            tileSize: 256, minzoom: 0, maxzoom: 8,
-            attribution: 'Terrain data: NOAA/NWS AWIPS via NSF Unidata',
+            tileSize: 256, minzoom: 0, maxzoom: 7,
+            attribution: 'Terrain: <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA NCEI, ETOPO 2022</a>',
         });
     }
     if (!map.getSource('local_population')) {
         map.addSource('local_population', {
             type: 'raster', tiles: ['/static/basemap/population/{z}/{x}/{y}.png'],
             tileSize: 256, minzoom: 0, maxzoom: 7,
-            attribution: 'Population data: WorldPop (CC BY 4.0)',
+            attribution: 'Population: <a href="https://human-settlement.emergency.copernicus.eu/ghs_wup_pop_r2025a.php">European Commission JRC, GHS-WUP-POP R2025A (2025 projection)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; reprojected and colored',
         });
     }
     const before = map.getLayer('coastline') ? 'coastline' : undefined;

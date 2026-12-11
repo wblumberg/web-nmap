@@ -93,23 +93,23 @@ NSSL_GEFS = FilesystemSource(
 )
 
 # HREF Ensemble
-HREF = FilesystemSource(
-    source_id_        = "HREF",
-    label_            = "HREF Ensemble",
-    data_dir          = DATA_ROOT / "grid/href",
-    filename_glob     = "*.href_ensemble.zarr",
-    time_regex        = "YYYYMMDDHH.href_ensemble.zarr",
-    cycle_regex       = "CYYYYCMMCDDCHH.href_ensemble.zarr",
-    source_type       = "MODEL_ENS",
-    data_category     = "gridded_forecast",
-    human_readable    = True,
-    default_selected = -9999,
-    timeline_hours = 48,
-    zarr_transport    = True,
-)
+#HREF = FilesystemSource(
+#    source_id_        = "HREF",
+#    label_            = "HREF Ensemble",
+#    data_dir          = DATA_ROOT / "grid/href",
+#    filename_glob     = "*.href_ensemble.zarr",
+#    time_regex        = "YYYYMMDDHH.href_ensemble.zarr",
+#    cycle_regex       = "CYYYYCMMCDDCHH.href_ensemble.zarr",
+#    source_type       = "MODEL_ENS",
+#    data_category     = "gridded_forecast",
+#    human_readable    = True,
+#    default_selected = -9999,
+#    timeline_hours = 48,
+#    zarr_transport    = True,
+#)
 # HREF loops commonly contain dozens of forecast hours. Decode compressed
 # chunks away from the UI thread so loading does not interrupt map interaction.
-HREF.zarr_decode_worker = True
+#HREF.zarr_decode_worker = True
 
 # REFS Ensemble
 REFS = FilesystemSource(
@@ -143,20 +143,20 @@ NCEP_RRFS = FilesystemSource(
     zarr_transport    = True,
 )
 
-NSSL_WRF = FilesystemSource(
-    source_id_        = "NSSL_WRF",
-    label_            = "NSSL 4km WRF",
-    data_dir          = DATA_ROOT / "grid/wrf4nssl",
-    filename_glob     = "*.wrf4nssl.zarr",
-    time_regex        = "YYYYMMDDHH.wrf4nssl.zarr",
-    cycle_regex       = "CYYYYCMMCDDCHH.wrf4nssl.zarr",
-    source_type       = "MODEL_DET",
-    data_category     = "gridded_forecast",
-    human_readable    = True,
-    default_selected = -9999,
-    timeline_hours = 48,
-    zarr_transport    = True,
-)
+#NSSL_WRF = FilesystemSource(
+#    source_id_        = "NSSL_WRF",
+#    label_            = "NSSL 4km WRF",
+#    data_dir          = DATA_ROOT / "grid/wrf4nssl",
+#    filename_glob     = "*.wrf4nssl.zarr",
+#    time_regex        = "YYYYMMDDHH.wrf4nssl.zarr",
+#    cycle_regex       = "CYYYYCMMCDDCHH.wrf4nssl.zarr",
+#    source_type       = "MODEL_DET",
+#    data_category     = "gridded_forecast",
+#    human_readable    = True,
+#    default_selected = -9999,
+#    timeline_hours = 48,
+#    zarr_transport    = True,
+#)
 
 NSSL_MPAS_RN = FilesystemSource(
     source_id_        = "NSSL_MPAS_RN",
@@ -188,50 +188,50 @@ HRRR = FilesystemSource(
     zarr_transport    = True,
 )
 
-NAM_NEST = FilesystemSource(
-    source_id_        = "NAM_NEST",
-    label_            = "NAM 3km NEST",
-    data_dir          = DATA_ROOT / "grid/namnest/",
-    filename_glob     = "*.namnest.zarr",
-    time_regex        = "YYYYMMDDHH.namnest.zarr",
-    cycle_regex       = "CYYYYCMMCDDCHH.namnest.zarr",
-    source_type       = "MODEL_DET",
-    data_category     = "gridded_forecast",
-    human_readable    = True,
-    default_selected = -9999,
-    timeline_hours = 48,
-    zarr_transport    = True,
-)
+#NAM_NEST = FilesystemSource(
+#    source_id_        = "NAM_NEST",
+#    label_            = "NAM 3km NEST",
+#    data_dir          = DATA_ROOT / "grid/namnest/",
+#    filename_glob     = "*.namnest.zarr",
+#    time_regex        = "YYYYMMDDHH.namnest.zarr",
+#    cycle_regex       = "CYYYYCMMCDDCHH.namnest.zarr",
+#    source_type       = "MODEL_DET",
+#    data_category     = "gridded_forecast",
+#    human_readable    = True,
+#    default_selected = -9999,
+#    timeline_hours = 48,
+#    zarr_transport    = True,
+#)
 
-HRW_FV3 = FilesystemSource(
-    source_id_        = "HRW_FV3",
-    label_            = "HiresW-FV3",
-    data_dir          = DATA_ROOT / "grid/hiresw_conusfv3/",
-    filename_glob     = "*.hiresw_conusfv3.zarr",
-    time_regex        = "YYYYMMDDHH.hiresw_conusfv3.zarr",
-    cycle_regex       = "CYYYYCMMCDDCHH.hiresw_conusfv3.zarr",
-    source_type       = "MODEL_DET",
-    data_category     = "gridded_forecast",
-    human_readable    = True,
-    default_selected = -9999,
-    timeline_hours = 48,
-    zarr_transport    = True,
-)
+#HRW_FV3 = FilesystemSource(
+#    source_id_        = "HRW_FV3",
+#    label_            = "HiresW-FV3",
+#    data_dir          = DATA_ROOT / "grid/hiresw_conusfv3/",
+#    filename_glob     = "*.hiresw_conusfv3.zarr",
+#    time_regex        = "YYYYMMDDHH.hiresw_conusfv3.zarr",
+#    cycle_regex       = "CYYYYCMMCDDCHH.hiresw_conusfv3.zarr",
+#    source_type       = "MODEL_DET",
+#    data_category     = "gridded_forecast",
+#    human_readable    = True,
+#    default_selected = -9999,
+#    timeline_hours = 48,
+#    zarr_transport    = True,
+#)
 
-HRW_ARW = FilesystemSource(
-    source_id_        = "HRW_ARW",
-    label_            = "HiresW-ARW",
-    data_dir          = DATA_ROOT / "grid/hiresw_conusarw/",
-    filename_glob     = "*.hiresw_conusarw.zarr",
-    time_regex        = "YYYYMMDDHH.hiresw_conusarw.zarr",
-    cycle_regex       = "CYYYYCMMCDDCHH.hiresw_conusarw.zarr",
-    source_type       = "MODEL_DET",
-    data_category     = "gridded_forecast",
-    human_readable    = True,
-    default_selected = -9999,
-    timeline_hours = 48,
-    zarr_transport    = True,
-)
+#HRW_ARW = FilesystemSource(
+#    source_id_        = "HRW_ARW",
+#    label_            = "HiresW-ARW",
+#    data_dir          = DATA_ROOT / "grid/hiresw_conusarw/",
+#    filename_glob     = "*.hiresw_conusarw.zarr",
+#    time_regex        = "YYYYMMDDHH.hiresw_conusarw.zarr",
+#    cycle_regex       = "CYYYYCMMCDDCHH.hiresw_conusarw.zarr",
+#    source_type       = "MODEL_DET",
+#    data_category     = "gridded_forecast",
+#    human_readable    = True,
+#    default_selected = -9999,
+#    timeline_hours = 48,
+#    zarr_transport    = True,
+#)
 
 # Additional data sources to add:
 # - GFS

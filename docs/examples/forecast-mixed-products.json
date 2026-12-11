@@ -1,0 +1,183 @@
+{
+  "formatVersion": 1,
+  "definition": {
+    "id": "multi-hazard-example",
+    "definitionVersion": 1,
+    "title": "Mixed forecast collection example",
+    "regions": [
+      {
+        "id": "eastern-seaboard-example",
+        "label": "Eastern seaboard and coastal waters example",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -80,
+                32
+              ],
+              [
+                -66,
+                32
+              ],
+              [
+                -66,
+                45
+              ],
+              [
+                -80,
+                45
+              ],
+              [
+                -80,
+                32
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "timeWindows": [
+      {
+        "id": "next6hours",
+        "startOffsetHours": 0,
+        "endOffsetHours": 6
+      },
+      {
+        "id": "arrival6h",
+        "startOffsetHours": 6,
+        "endOffsetHours": 6
+      }
+    ],
+    "products": [
+      {
+        "id": "marine-gale",
+        "label": "Gale probability",
+        "kind": "probability_area",
+        "event": {
+          "variable": "wind_speed",
+          "thresholds": {
+            "unit": "kt"
+          },
+          "comparison": "greater_than_or_equal"
+        },
+        "forecast": {
+          "probabilityLevels": [
+            0.1,
+            0.3,
+            0.6
+          ]
+        },
+        "verticalLayers": [
+          {
+            "id": "surface",
+            "label": "Surface"
+          }
+        ]
+      },
+      {
+        "id": "precip-type",
+        "label": "Precipitation type",
+        "kind": "category_area",
+        "forecast": {
+          "categories": [
+            {
+              "id": "rain",
+              "label": "Rain",
+              "value": "RAIN",
+              "color": "#80ab99"
+            },
+            {
+              "id": "snow",
+              "label": "Snow",
+              "value": "SNOW",
+              "color": "#92b6dc"
+            },
+            {
+              "id": "ice",
+              "label": "Freezing rain",
+              "value": "FZRA",
+              "color": "#c8a0b8"
+            }
+          ]
+        }
+      },
+      {
+        "id": "squall-arrival",
+        "label": "Squall line arrival",
+        "kind": "timed_line",
+        "presentation": {
+          "frontType": "isochrone"
+        }
+      },
+      {
+        "id": "fronts",
+        "label": "Frontal analysis",
+        "kind": "line_analysis",
+        "presentation": {
+          "frontType": "cold"
+        }
+      },
+      {
+        "id": "discussion",
+        "label": "Mesoscale discussion",
+        "kind": "discussion"
+      }
+    ],
+    "requirements": [
+      {
+        "productId": "marine-gale",
+        "regionIds": [
+          "eastern-seaboard-example"
+        ],
+        "timeWindowIds": [
+          "next6hours"
+        ],
+        "required": true,
+        "eventThresholdValues": [
+          34
+        ]
+      },
+      {
+        "productId": "precip-type",
+        "regionIds": [
+          "eastern-seaboard-example"
+        ],
+        "timeWindowIds": [
+          "next6hours"
+        ],
+        "required": true
+      },
+      {
+        "productId": "squall-arrival",
+        "regionIds": [
+          "eastern-seaboard-example"
+        ],
+        "timeWindowIds": [
+          "arrival6h"
+        ],
+        "required": true
+      },
+      {
+        "productId": "fronts",
+        "regionIds": [
+          "eastern-seaboard-example"
+        ],
+        "timeWindowIds": [
+          "next6hours"
+        ],
+        "required": true
+      },
+      {
+        "productId": "discussion",
+        "regionIds": [
+          "eastern-seaboard-example"
+        ],
+        "timeWindowIds": [
+          "next6hours"
+        ],
+        "required": true
+      }
+    ]
+  }
+}

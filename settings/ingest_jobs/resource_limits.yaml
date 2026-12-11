@@ -1,0 +1,40 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+# Maximum cooperating heavy jobs; actual capacity is also limited by CPU and RAM.
+max_jobs: 2
+# Upper target per job, further constrained by available shared capacity.
+workers_per_job: 8
+# CPU capacity reserved for the API and other host work.
+reserved_cpus: 4
+# Host RAM reserve in GiB; not a per-worker allocation.
+reserved_memory_gib: 8
+# Estimated RAM per worker used to calculate the shared budget.
+memory_per_worker_gib: 2
+# Native library threads per worker; coordinate with process/worker counts.
+native_threads: 1
+pipelines:
+  hrrr: {}
+  rrfs: {}
+  gfs: {}
+  gefs050: {}
+  ifs_ens: {}
+  spc-refs:
+    workers: 4
+  sfcoa-hrrr:
+    workers: 1
+  grib:
+    workers: 1
+  zarr-sync:
+    workers: 4
+  snodas:
+    workers: 1
+  snowfall:
+    workers: 1
+  stage-iv:
+    workers: 1
+  gtg:
+    workers: 1
+  icing:
+    workers: 1

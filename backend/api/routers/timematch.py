@@ -55,6 +55,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..sources.registry import get_source, SOURCES
+from ..sources.types.inventory_io import run_inventory_io
 
 router = APIRouter(tags=["Time Matching"])
 _time_inventory_cache: dict[str, tuple[float, list]] = {}
@@ -190,7 +191,7 @@ async def match_single_time(req: MatchRequest):
             status_code=422,
             detail=(
                 f"Cannot parse dominant_key '{req.dominant_key}'. "
-                f"Expected format: YYYYMMDD_HHMM or YYYYMMDDHHMM"
+                f"Expected format: YYYYMMDD_HHMM, YYYYMMDD_HHMMSS, or their compact equivalents"
             )
         )
 
@@ -286,25 +287,30 @@ async def build_match_map(req: BuildMapRequest):
 
     # ── Step 3: build the match map ───────────────────────────────────────
     match_map: dict[str, dict[str, str | None]] = {}
+    matched_times: dict[str, dict[str, str | None]] = {}
 
     for dom_key, dom_dt in dominant_times:
         match_map[dom_key] = {}
+        matched_times[dom_key] = {}
 
         for source_id, sec_times in secondary_time_lists.items():
             if not sec_times:
                 match_map[dom_key][source_id] = None
+                matched_times[dom_key][source_id] = None
                 continue
 
             # Find the secondary time closest to this dominant time
             window_secs = req.window_hours * 3600
             best = _nearest_in_list(dom_dt, sec_times, window_secs)
             match_map[dom_key][source_id] = best.key if best else None
+            matched_times[dom_key][source_id] = best.valid_time.isoformat() if best else None
 
     return {
         "dominant_source_id"  : req.dominant_source_id,
         "secondary_source_ids": req.secondary_source_ids,
         "dominant_key_count"  : len(dominant_times),
         "map"                 : match_map,
+        "matched_times"       : matched_times,
     }
 
 
@@ -539,7 +545,7 @@ async def _list_times_with_fhrs(source) -> list:
             if list_fhrs_fn is None:
                 expanded.append(t)
                 continue
-            fhrs = await list_fhrs_fn(t.path)
+            fhrs = await run_inventory_io(source, source.forecast_hours, cycle_str) if hasattr(source, 'forecast_hours') else await list_fhrs_fn(t.path)
         except Exception as e:
             print(f"[timematch] could not expand fhrs for {t.path}: {e}")
             expanded.append(t)
@@ -547,15 +553,15 @@ async def _list_times_with_fhrs(source) -> list:
 
         for fhr in fhrs:
             try:
-                fhr_int = int(fhr)
+                fhr_value = float(fhr)
             except (TypeError, ValueError):
                 continue
             expanded.append(AvailableTime(
-                valid_time = cycle_dt + timedelta(hours=fhr_int),
-                key        = f"{cycle_str}_f{fhr_int:03d}",
+                valid_time = cycle_dt + timedelta(hours=fhr_value),
+                key        = f"{cycle_str}_f{format(fhr_value, 'g').zfill(3)}",
                 path       = t.path,
                 cycle      = cycle_str,
-                fhr        = fhr_int,
+                fhr        = fhr_value,
                 size_bytes = t.size_bytes,
             ))
 
@@ -593,15 +599,14 @@ def _nearest_in_list(target_dt: datetime, times: list, window_secs: float):
 
 
 def _parse_key(key: str) -> datetime | None:
-    """
-    Parse a MultiPlotLayer key string to a UTC datetime.
-    Handles both 'YYYYMMDD_HHMM' and 'YYYYMMDDHHMM' formats.
-    Returns None if neither format matches.
-    """
-    k = key.replace("_", "")
-    for fmt in ("%Y%m%d%H%M", "%Y%m%d%H"):
-        try:
-            return datetime.strptime(k, fmt).replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-    return None
+    """Parse hour-, minute-, or second-resolution frame keys without truncation."""
+    import re
+    key = re.sub(r'_(?:firstguess|final)_[0-9a-f]{16}$', '', key)
+    k = key.removesuffix('_mrms2').replace('_', '')
+    fmt = {10: '%Y%m%d%H', 12: '%Y%m%d%H%M', 14: '%Y%m%d%H%M%S'}.get(len(k))
+    if fmt is None or not k.isdigit():
+        return None
+    try:
+        return datetime.strptime(k, fmt).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None

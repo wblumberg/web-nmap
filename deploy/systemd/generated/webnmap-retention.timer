@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule WebNMAP retention checks
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=1h
+RandomizedDelaySec=30s
+Unit=webnmap-retention.service
+
+[Install]
+WantedBy=timers.target

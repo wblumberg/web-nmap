@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-04",
+  "scenario": "Localhost RRFS 15-minute data; composite reflectivity plus MSLP; six retained frames then a new segment; two forward passes at 100 ms dwell.",
+  "limitations": [
+    "Isolated Firefox product/controller pipeline with real WebGL uploads, not the complete selector and MapLibre app.",
+    "Representative first/last-frame drawing only, at 256x256. Drawing all frames at 1000x650 also showed separate drawing stalls in the headless browser; those runs are not an FPS comparison.",
+    "Wall-clock loop timing includes dwell and drawing and did not improve consistently. The demonstrated improvement is less redundant frame restoration.",
+    "GPU estimates exclude shader/driver overhead and are per segment. Decoded input cache remains bounded at 96 MiB per segment."
+  ],
+  "comparisons": {
+    "eight_frame_cap_24": {
+      "cycle": "2026120417",
+      "frames": 24,
+      "passes": 2,
+      "renderer": "Intel(R) HD Graphics, or similar",
+      "errors": [],
+      "playbackMs": 5547,
+      "maxPreparationMs": 23,
+      "totalAwaitedPreparationMs": 37,
+      "restores": 78,
+      "evictions": 98,
+      "restorationWorkMs": 2166,
+      "memory": [
+        {
+          "residentFrames": 6,
+          "gpuBytes": 23012752,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 8,
+          "gpuBytes": 30633920,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 68585076,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 6,
+          "gpuBytes": 24831190,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 8,
+          "gpuBytes": 31791728,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 68585076,
+          "localCpuBytesLimit": 100663296
+        }
+      ]
+    },
+    "byte_budget_only_24": {
+      "cycle": "2026120417",
+      "frames": 24,
+      "passes": 2,
+      "renderer": "Intel(R) HD Graphics, or similar",
+      "errors": [],
+      "playbackMs": 6060,
+      "maxPreparationMs": 2,
+      "totalAwaitedPreparationMs": 26,
+      "restores": 0,
+      "evictions": 0,
+      "restorationWorkMs": 0,
+      "memory": [
+        {
+          "residentFrames": 6,
+          "gpuBytes": 23012752,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 18,
+          "gpuBytes": 68739760,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 68585076,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 6,
+          "gpuBytes": 24831190,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 18,
+          "gpuBytes": 72979930,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 68585076,
+          "localCpuBytesLimit": 100663296
+        }
+      ]
+    },
+    "byte_budget_lru_72": {
+      "cycle": "2026120417",
+      "frames": 72,
+      "passes": 2,
+      "renderer": "Intel(R) HD Graphics, or similar",
+      "errors": [],
+      "playbackMs": 16063,
+      "maxPreparationMs": 174,
+      "totalAwaitedPreparationMs": 513,
+      "restores": 268,
+      "evictions": 296,
+      "restorationWorkMs": 26105,
+      "memory": [
+        {
+          "residentFrames": 6,
+          "gpuBytes": 23012752,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 52,
+          "gpuBytes": 198299616,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 99067332,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 6,
+          "gpuBytes": 24831190,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 52,
+          "gpuBytes": 199390788,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 99067332,
+          "localCpuBytesLimit": 100663296
+        }
+      ]
+    },
+    "byte_budget_directional_72": {
+      "cycle": "2026120417",
+      "frames": 72,
+      "passes": 2,
+      "renderer": "Intel(R) HD Graphics, or similar",
+      "errors": [],
+      "playbackMs": 17140,
+      "maxPreparationMs": 332,
+      "totalAwaitedPreparationMs": 1568,
+      "restores": 77,
+      "evictions": 105,
+      "restorationWorkMs": 7566,
+      "memory": [
+        {
+          "residentFrames": 6,
+          "gpuBytes": 23012752,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 52,
+          "gpuBytes": 198299616,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 99067332,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 6,
+          "gpuBytes": 24831190,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 22861692,
+          "localCpuBytesLimit": 100663296
+        },
+        {
+          "residentFrames": 52,
+          "gpuBytes": 200580804,
+          "gpuBytesLimit": 201326592,
+          "localCpuBytes": 99067332,
+          "localCpuBytesLimit": 100663296
+        }
+      ]
+    }
+  },
+  "validation": {
+    "focusedTests": 42,
+    "testFiles": 7,
+    "productionBuild": "passed; asset/entrypoint size warnings"
+  }
+}

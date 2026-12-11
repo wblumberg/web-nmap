@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .base import DataSource, AvailableTime
+from .inventory_snapshot import list_snapshot_times, invalidate_inventory, inventory_snapshot_status
 
 
 from ...utils.human_regex import human_pattern_to_regex
@@ -61,7 +62,6 @@ class FilesystemSource(DataSource):
         self._data_dir     = Path(data_dir)
         self._glob         = filename_glob
 
-        print(f"Initializing FilesystemSource with source_id: {source_id_}, data_dir: {data_dir}, filename_glob: {filename_glob}, time_regex: {time_regex}, cycle_regex: {cycle_regex}, fhr_regex: {fhr_regex}, human_readable: {human_readable}")
         # ── Save the raw regex strings as public attributes ───────────────────
         if human_readable:
             self.time_regex = human_pattern_to_regex(time_regex)
@@ -72,7 +72,6 @@ class FilesystemSource(DataSource):
             self.cycle_regex = cycle_regex
             self.fhr_regex = fhr_regex
 
-        print(f"Initialized FilesystemSource {self._source_id} with time_regex: {self.time_regex}, cycle_regex: {self.cycle_regex}, fhr_regex: {self.fhr_regex}")
         # ── Compiled regex objects (used internally for matching) ─────────────
         self._time_re    = re.compile(self.time_regex)
         self._cycle_re   = re.compile(self.cycle_regex)  if self.cycle_regex  else None
@@ -175,9 +174,22 @@ class FilesystemSource(DataSource):
         """
         return valid_time.strftime("%Y%m%d_%H%M")
 
+    shared_inventory_snapshot = True
+
+    def invalidate_inventory(self):
+        invalidate_inventory(self)
+
+    def inventory_snapshot_status(self):
+        return inventory_snapshot_status(self)
+
     # ── list_times ────────────────────────────────────────────────────────────
 
     async def list_times(
+        self, after=None, before=None, limit=200, params=None,
+    ) -> list[AvailableTime]:
+        return await list_snapshot_times(self, after, before, limit, params)
+
+    def _list_times_sync(
         self,
         after  : datetime | None = None,
         before : datetime | None = None,
@@ -194,9 +206,10 @@ class FilesystemSource(DataSource):
         For analysis/observation sources the key is 'YYYYMMDD_HHMM'.
         """
         results: list[AvailableTime] = []
-        self._cache.clear()
+        cache = {}
 
         if not self._data_dir.exists():
+            self._cache = {}
             print(f"Data directory: {self._data_dir} does not exist.")
             return []
         
@@ -221,13 +234,17 @@ class FilesystemSource(DataSource):
             else:
                 # Analysis / observation source: key is the valid time
                 key = self._make_key(vt)
-            self._cache[key] = path
+            try:
+                size_bytes = path.stat().st_size
+            except FileNotFoundError:
+                continue  # Retention can remove a store during enumeration.
+            cache[key] = path
 
             # Also cache a cycle alias for one-file-per-cycle forecast stores.
             # This lets /forecast resolve by cycle even when no fhr appears
             # in filenames and forecast lead selection happens inside a reader.
             if cycle is not None and fhr is None:
-                self._cache[cycle] = path
+                cache[cycle] = path
 
             at = AvailableTime(
                 valid_time  = vt,
@@ -235,13 +252,14 @@ class FilesystemSource(DataSource):
                 path        = path,
                 cycle       = cycle,
                 fhr         = fhr,
-                size_bytes  = path.stat().st_size,
+                size_bytes  = size_bytes,
             )
             results.append(at)
 
-            if len(results) >= limit:
+            if limit is not None and len(results) >= limit:
                 break
 
+        self._cache = cache
         return results
 
     async def get_path(self, key: str) -> Path | None:
@@ -256,5 +274,4 @@ class FilesystemSource(DataSource):
     async def most_recent(self, params: dict[str, Any] | None = None) -> AvailableTime | None:
         """Return the single most recent available time."""
         times = await self.list_times(limit=1, params=params)
-        print(times)
         return times[0] if times else None

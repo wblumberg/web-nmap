@@ -22,7 +22,7 @@ export default {
             });
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#eaff00', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -50,7 +50,7 @@ export default {
             });
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#b700ff', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -78,7 +78,7 @@ export default {
             );
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#f2ff00', halo: true, font_size: 16, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -106,7 +106,7 @@ export default {
             );
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#d27edd', halo: true, font_size: 16, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -135,7 +135,7 @@ export default {
             );
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#f2ff00', halo: true, font_size: 16, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -163,7 +163,7 @@ export default {
             );
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#d27edd', halo: true, font_size: 16, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -191,7 +191,7 @@ export default {
             });
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#eaff00', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [
@@ -219,7 +219,7 @@ export default {
             });
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#b700ff', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             return {
                 layers: [

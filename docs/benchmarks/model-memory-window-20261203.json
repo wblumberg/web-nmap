@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "browser": "Firefox headless, WebGL2",
+  "synthetic": true,
+  "grid": [
+    32,
+    32
+  ],
+  "timelineFrames": 85,
+  "scope": "Small synthetic model-frame lifecycle test; not a Safari or full-resolution forecast memory measurement.",
+  "localCpuBudgetBytes": 12288,
+  "gpuBudgetBytes": 24576,
+  "residentFrameLimit": 2,
+  "peakLocalCpuBytes": 12288,
+  "peakResidentGpuBytes": 21372,
+  "peakResidentFrames": 2,
+  "selectedRestoredKeys": [
+    "42",
+    "0",
+    "84"
+  ],
+  "remoteReloadKeys": [
+    "42"
+  ],
+  "errors": [],
+  "afterRemoval": {
+    "localCpuBytes": 0,
+    "rendererCpuBytes": 0,
+    "rendererGpuBytes": 0,
+    "liveAllocations": {
+      "Buffer": 2,
+      "Program": 0,
+      "Shader": 0,
+      "Texture": 0
+    }
+  }
+}

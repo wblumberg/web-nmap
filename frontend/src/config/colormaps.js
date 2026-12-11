@@ -41,6 +41,24 @@ import ptype_rain_reflectivity from "./ptype_rain_reflectivity.json";
 import ptype_frzr_reflectivity from "./ptype_frzr_reflectivity.json";
 import ptype_icep_reflectivity from "./ptype_icep_reflectivity.json";
 
+// WebNMAP custom colormaps
+import webnmap_probability_data from "./webnmap_probability.json";
+import webnmap_wind300mb_data from "./webnmap_wind300mb.json";
+import webnmap_cape_data from "./webnmap_cape.json";
+import webnmap_aot_data from "./webnmap_aot.json";
+import webnmap_column_smoke_data from "./webnmap_column_smoke.json";
+import webnmap_smoke_concentration_data from "./webnmap_smoke_concentration.json";
+import webnmap_srh_data from "./webnmap_srh.json";
+
+
+// WebNMAP tables author a color at every boundary; the final color is overflow.
+// autumnplot-gl requires exactly one color for each interval between boundaries.
+function webnmapColorMap(table, options = {}) {
+    return new apgl.ColorMap(table.levels, table.colors.slice(0, table.levels.length - 1), {
+        underflow_color: table.underflow_color, overflow_color: table.overflow_color, ...options,
+    });
+}
+
 const COLORMAPS = {
 
     // --- Built-in autumnplot-gl colormaps ---
@@ -65,8 +83,13 @@ const COLORMAPS = {
 
     // --- Custom colormaps ---
     'href_dwpt':  new apgl.ColorMap(href_dwpt_data.levels,  href_dwpt_data.colors),
-    //'href_maxuh': new apgl.ColorMap(href_maxuh_data.levels, href_maxuh_data.colors),
-    //'href_minuh': new apgl.ColorMap(href_minuh_data.levels, href_minuh_data.colors),
+    'href_maxuh': new apgl.ColorMap(href_maxuh_data.levels, href_maxuh_data.colors,
+        {underflow_color: '#00000000', overflow_color: href_maxuh_data.colors.at(-1)}),
+    // Negative-UH thresholds are authored from weak to strong: reverse boundaries
+    // and interval colors together, with the strongest color below the final stop.
+    'href_minuh': new apgl.ColorMap(href_minuh_data.levels.slice().reverse(),
+        href_minuh_data.colors.slice(0, href_minuh_data.levels.length - 1).reverse(),
+        {underflow_color: href_minuh_data.colors.at(-1), overflow_color: '#00000000'}),
     'href_qpf':   new apgl.ColorMap(href_qpf_data.levels,   href_qpf_data.colors, {overflow_color: href_qpf_data.overflow_color}),
     'href_rh':    new apgl.ColorMap(href_rh_data.levels,    href_rh_data.colors),
     'pw_qpf':     new apgl.ColorMap(pw_qpf_data.levels,     pw_qpf_data.colors),
@@ -108,6 +131,18 @@ const COLORMAPS = {
     'ptype_rain_reflectivity': new apgl.ColorMap(ptype_rain_reflectivity.levels, ptype_rain_reflectivity.colors, {overflow_color: ptype_rain_reflectivity.overflow_color}),
     'ptype_frzr_reflectivity': new apgl.ColorMap(ptype_frzr_reflectivity.levels, ptype_frzr_reflectivity.colors, {overflow_color: ptype_frzr_reflectivity.overflow_color}),
     'ptype_icep_reflectivity': new apgl.ColorMap(ptype_icep_reflectivity.levels, ptype_icep_reflectivity.colors, {overflow_color: ptype_icep_reflectivity.overflow_color}),
+
+    'webnmap_moisture_low': new apgl.ColorMap([70,80,90,100], ['#3a696980','#477f7f99','#57958da6'],
+        {underflow_color: '#00000000', overflow_color: '#57958da6'}),
+    'webnmap_moisture_mid': new apgl.ColorMap([70,80,90,100], ['#3d647780','#4a7d9299','#5695a1a6'],
+        {underflow_color: '#00000000', overflow_color: '#5695a1a6'}),
+    'webnmap_probability': webnmapColorMap(webnmap_probability_data, {underflow_color: '#00000000'}),
+    'webnmap_wind300mb': webnmapColorMap(webnmap_wind300mb_data),
+    'webnmap_cape': webnmapColorMap(webnmap_cape_data),
+    'webnmap_aot': webnmapColorMap(webnmap_aot_data),
+    'webnmap_column_smoke': webnmapColorMap(webnmap_column_smoke_data),
+    'webnmap_smoke_concentration': webnmapColorMap(webnmap_smoke_concentration_data),
+    'webnmap_srh': webnmapColorMap(webnmap_srh_data),
 };
 
 export default COLORMAPS;

@@ -1,0 +1,21 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+cleanup_interval: 1h
+# Profiles control execution; editing a profile does not install or start services.
+profiles:
+  hrrr:
+    # Scheduled service interval; it does not change the upstream data cadence.
+    interval: 15min
+    cleanup_after: false
+  rrfs:
+    interval: 15min
+    cleanup_after: false
+  grib:
+    # Native CLI arguments in order; environment placeholders are expanded without a shell.
+    arguments: []
+    interval: null
+  zarr-sync:
+    arguments: []
+    interval: null

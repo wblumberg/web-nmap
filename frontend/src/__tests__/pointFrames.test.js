@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     buildPointFrames,
     normalizePointPolicy,
+    pointRangeEndIso,
     pointRangeForFrames,
     pointWindow,
 } from '../domain/pointFrames.js';
@@ -58,6 +59,16 @@ describe('point range policy', () => {
             startMs: Date.parse('2026-08-01T11:00:00Z'),
             endMs: Date.parse('2026-08-01T12:10:00Z'),
         });
+
+    });
+
+    it('extends only minute-resolution source requests to the last microsecond', () => {
+        const end = Date.parse('2026-11-11T20:06:00Z');
+        expect(pointRangeEndIso(end, {point_range_minute_resolution: true}))
+            .toBe('2026-11-11T20:06:59.999999Z');
+        expect(pointRangeEndIso(Date.parse('2026-11-11T23:59:30Z'),
+            {point_range_minute_resolution: true})).toBe('2026-11-11T23:59:59.999999Z');
+        expect(pointRangeEndIso(end, {})).toBe('2026-11-11T20:06:00.000Z');
     });
 });
 

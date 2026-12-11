@@ -1,14 +1,28 @@
 # Web-NMAP Backend README
 
+**Start with [Backend architecture and navigation](ARCHITECTURE.md).** It maps
+the current directories, explains the different catalogs and compatibility
+paths, traces surface/model data flow, and identifies where to make changes.
+The older reference below includes historical directory trees and transport
+notes; use the architecture guide for current ownership and paths.
+
 To start the API backend, use the following command and run it from the root of the web-nmap repository directory:
 
 For local development:
 
-`uvicorn backend.api.main:app --host 0.0.0.0 --port 8000 --reload`
+`bash tools/launchers/run_api.sh --host 0.0.0.0 --reload --reload-dir backend`
+
+The launcher bounds graceful shutdown to 10 seconds. Without a timeout,
+long-lived event streams or stalled downloads can leave the reloader waiting
+for its previous worker indefinitely; the port remains open but new requests
+stop receiving responses. A reload can cancel unfinished responses after the
+timeout, and clients can reconnect to the new worker.
 
 Binding to `0.0.0.0` is required when the Dockerized Prometheus service
 scrapes the host API through `host.docker.internal`. For a production-style
 multi-worker launch, omit `--reload` and use `--workers 2`.
+
+MRMS LDM ingest, Zarr publication, grouped display products, and service setup are documented in [the MRMS ingest guide](ingest_pipelines/imagery/mrms/README.md).
 
 # Backend Infrastructure
 
@@ -40,7 +54,7 @@ The following roles for this backend are:
     - Raster Imagery (e.g., MRMS, GOES-E)
     - Point Data (e.g., surface observations, lightning strikes, upper air observations, local storm reports).
     - Geometric Data (e.g., watch outlines, storm-based warnings, outlooks)
-        - Forecast tracks of cyclones (e.g., ECMWF ensemble cyclone tracks, ATCF grids, etc.)
+        - Forecast tracks of cyclones (e.g., ECMWF ensemble cyclone tracks, ATCF decks, NCEP cyclone tracker, etc.)
         - Individual contours for spaghetti-type plots from ensemble numerical weather prediction.
 
 To optimize the sending of data, we will rely primarily on binary formats, like the ProtocolBuffer format.  The scripts in this repository are there to act as the intermediary between the frontend and the different datasets that exist on disk.
@@ -52,132 +66,24 @@ The Product Generation and Procedure Manager features are frontend-managed:
 - Procedure definitions are persisted in browser localStorage and do not currently require backend storage.
 - The backend still provides the catalog/timeline/grid metadata required for a loaded procedure to resolve sources and frames.
 
-## How the directories are structured:
+## Directory ownership
 
-The directories here are structure as such:
-- `api/` contains the FastAPI framework and their respective Python files.
-- `assets/` contains some mapping assets to help support the backend (e.g., county outlines)
-- `data/` currently has some temporary datasets (will be deleted at some point)
-- `processing/` has some processing scripts to help create datasets that will be available via the backend (these will be moved).
+| Directory | Responsibility |
+| --- | --- |
+| `api/` | HTTP requests, discovery, readers, diagnostics and events |
+| `ingest_pipelines/` | Acquire, decode, derive and publish weather data |
+| `weather_definitions/` | Shared field meanings, units and provider identities |
+| `data_access/postgres/` | Database access and ordered schema migrations |
+| `../settings/` | Ingest jobs, field recipes, encodings and runtime selection |
+| `../environments/python/` | Dependency requirements and Conda definitions |
+| `../reference_data/` | Static scientific and geographic inputs |
+| `../tools/` | Launchers, maintenance and generation |
+| `../deploy/` | Service units, LDM rules and environment templates |
 
-Here's some information on the structure of the Web-NMAP backend:
-
-```
-|-- db/                                     <-- Tools for managing the TimescaleDB
-|   |-- engine.py                           <-- Functions to connect to the TimescaleDB via Python
-|   |-- inspect_db.py                       <-- CLI to inspect the database (for debugging insertions)
-|   |-- migrations/                         <-- Scripts to make incremental changes to the database schemas.
-|   |   |-- 001_create_points.sql
-|   |   |-- 002_create_alerts.sql
-|   |   |-- 003_retention_policies.sql
-|   |   |-- 004_add_station_id.sql
-|   |   |-- 005_backfill_station_id.sql
-|   |   |-- 006_create_profiles.sql
-|   |   |-- 007_create_atcf_tracks.sql
-|   |   |-- 008_create_aircraft_positions.sql                  <-- Creates the FAA aircraft-position hypertable.
-|   |   |-- 009_index_aircraft_carrier.sql                     <-- Adds an index for filtering aircraft by carrier.
-|   |   `-- 010_aircraft_retention_24h.sql                     <-- Applies the aircraft-position retention policy.
-|   |-- README.md
-|   `-- Untitled.ipynb
-|
-|-- ingest/                                 <-- Scripts to help ingest Wx data to the TimescaleDB
-|   |-- README_faa_asdi.md                  <-- Setup and operation notes for the FAA ASDI ingest.
-|   |-- a-deck.example                      <-- Example A-Deck from ATCF to guide its ingest into the TimescaleDB
-|   |-- airnow_ingest.py                    <-- Ingest Hourly AirNow Observations
-|   |-- alerts/
-|   |   |-- access_sqp
-|   |   |-- cap_parser.py                   <-- Parsing the NWS CAP Feed VTEC strings, etc.
-|   |   |-- contact_api.ipynb               <-- Testing contacting the API for alert geometries
-|   |   |-- counties.py                     <-- County shapefile helper (to help union counties listed in alert)
-|   |   |-- ingest.py                       <-- Helpers to insert alert into TimescaleDB/PostGRES
-|   |   |-- run_ingest.py                   <-- Ingest current NWS Alerts (Advisory, Watch, Warnings) into TimescaleDB
-|   |   `-- weather_alerts.json             <-- Example alerts JSON response from NWS CAP Service
-|   |-- ascat_ingest.py                     <-- Downloads and ingests ASCAT-B/C ocean wind-vector cells.
-|   |-- atcf_db_ingest.py                   <-- Ingest the ATCF A-Deck Tracks for different cyclones
-|   |-- faa_asdi_ingest.py                  <-- Streams FAA SWIM/ASDI aircraft positions into TimescaleDB.
-|   |-- gempak_sfc_ingest.py                <-- Ingest the GEMPAK Surface files that have been decoded (SAO/SHIP/METAR)
-|   |-- ingest_1min.sh*                     <-- Run ingest on data that has 1-min update intervals
-|   |-- ingest_20min.sh*                    <-- Run ingest on data that has approximately 20-min update intervals
-|   |-- ingest_5min.sh*                     <-- Run ingest on data that has approximately 5-min update intervals
-|   |-- ingest_atcf.py                      <-- |DEPRECIATED| script to download the a-decks from the ATCF.
-|   |-- lightning_ingest.py                 <-- Ingest the lightning strikes from NLDN into TimescaleDB
-|   |-- lsr_ingest.py                       <-- Ingest the local storm reports into TimescaleDB
-|   |-- rechunk_forecast_zarr.py            <-- |DEPRECIATED| (old script to rechunk forecast grid zarrs.)
-|   |-- recon_ingest.py                     <-- Ingest the NHC Aircraft Reconnaisssance High Frequency Observations into TimescaleDB
-|   |-- synoptic_ingest.py                  <-- Ingest observations from the SynopticAPI into the TimescaleDB
-|   |-- vad_ingest.py                       <-- Parses NEXRAD VAD Vertical Wind Profiles.
-|   `-- vad_profiles_db_ingest.py           <-- Inserts parsed VAD profiles into TimescaleDB.
-|
-|-- __init__.py
-|-- main.py                                 <-- Setup FastAPI service.
-|-- metrics.py                              <-- Collect metrics on API performance for Promethieus (DEPRECIATED)
-|-- NEW_SOURCE_TEMPLATE.py                  <-- A template for a new data source.
-|
-|-- readers/                                <-- Helpers to read the files on the disk containing data.
-|   |-- __init__.py
-|   |-- acad_ltng_reader.py                 <-- Helper to read the ACAD lightning formatted text files
-|   |-- base.py
-|   |-- gempak_reader.py                    <-- Helper to read GEMPAK files (surface, etc.)
-|   |-- geojson_reader.py                   <-- Helper to read GEOJSON files (not used very much)
-|   |-- goes_reader.py                      <-- Helper to read GOES data?
-|   |-- mrms_reader.py                      <-- Helper to read MRMS GRIB2 files.
-|   `-- zarr_reader.py                      <-- Helper to read ZARR datasets
-|
-|-- README.md
-|-- requirements.txt
-|-- routers/                                <-- Software components for routing API requests (like a mail sorting room)
-|   |-- __init__.py
-|   |-- catalog.py                          <-- Endpoints to obtain information about the Data Catalog
-|   |-- events.py                           <-- Endpoints to emit server-side events (e.g., new data available)
-|   |-- geometries.py                       <-- Endpoints to serve geometric data from TimescaleDB (e.g, watches, warnings, ATCF tracks)
-|   |-- gridded.py                          <-- Endpoints to serve gridded data (via ProtocolBuffer)
-|   |-- lightning.py                        <-- Endpoints to serve lightning points (not used; DEPRECIATED)
-|   |-- points_db.py                        <-- Endpoints to serve point data from TimescaleDB (e.g., recon, surface obs, lightning strikes)
-|   |-- profiles_db.py                      <-- Endpoints to serve profile data from TimescaleDB (e.g., VAD winds, radiosondes, dropsondes, etc.)
-|   |-- timematch.py                        <-- Endpoints to perform time matching of data sources when building maps.
-|   `-- zarr_proxy.py                       <-- Endpoints to forward Zarr chunks to the frontend.
-|
-|-- services/
-|   |-- __init__.py
-|   |-- aircraft_sql.py                     <-- Queries rolling FAA ASDI aircraft tracks.
-|   |-- alerts_sql.py                       <-- Queries TimescaleDB for Alerts (Advisories/Watch/Warnings and filters them)
-|   |-- atcf_sql.py                         <-- Queries TimescaleDB ATCF for a LineString per storm/model/cycle or PointFeatures at a fhr
-|   |-- catalog_inventory.py                <-- Caches and coalesces source inventory scans.
-|   |-- dataset_status.py                   <-- Performs cached health and freshness checks for registered datasets.
-|   |-- grid_cache.py                       <-- Caches grid requests to avoid rereading Zarr data or reserializing ProtoBufs
-|   |-- points_sql.py                       <-- Queries TimescaleDB for Point data.  Spatial filtering done by PostGIS.
-|   |-- profiles_sql.py                     <-- Queries TimescaleDB for Profile data.
-|
-|-- sources/                                <-- Describes the DataSources available to be served by the API.
-|   |-- __init__.py
-|   |-- aviation.py                         <-- Instantiates FAA aircraft-track data sources.
-|   |-- cyclones.py                         <-- Instantiates the ATCF Database source.
-|   |-- gridded_analyses.py                 <-- Instantiates Gridded Analysis sources (e.g., the mesoanalysis)
-|   |-- imagery.py                          <-- Instantiates Imagery data sources (e.g., GOES imagery, MRMS)
-|   |-- nwp_forecasts.py                    <-- Instantiates NWP gridded forecast data sources (e.g., HREF, ECMWF HIRES, GFS)
-|   |-- observations.py                     <-- Instantiates observed point data sources (e.g., SAO, LIGHTNING, RECON)
-|   |-- registry.py                         <-- Holds the registry that lists all the available data sources for the frontend.
-|   `-- types/
-|       |-- __init__.py
-|       |-- base.py                         <-- Abstract base class for Data Sources.  2Q: what valid times & where is file.
-|       |-- db_source.py                    <-- Classes for TimescaleDB Data Sources (e.g., Point, Generic, Profile, Alert, etc.)
-|       |-- filesystem.py                   <-- Classes for FileSystem-based Data Sources
-|       `-- raster_source.py                <-- Classes for Raster-like Data Sources (e.g., GOES-E/CONUS)
-|
-|-- tests/                                  <-- Unit tests for ingestion, catalog caching, and dataset status.
-|   |-- test_ascat_ingest.py
-|   |-- test_catalog_inventory.py
-|   |-- test_dataset_status.py
-|   `-- test_faa_asdi_ingest.py
-|
-|-- utils/                                  <-- Utilities for the API
-|   |-- human_regex.py                      <-- Helpers for converting human-readable to regex mapping for date/times
-|   |-- met_features.py                     <-- Encoder for compressing met features (e.g., lat/lon/polygon) DEPRECIATED
-|   |-- time_helper.py                      <-- Helpers for datetime objects (converting time key string to datetime object)
-|   `-- zarr_conventions.py                 <-- Conventions for Zarr files (format version, compression strategy, field precision)
-|
-`-- watcher.py                              <-- Uses the watchdog library to monitor for new data that becomes available.
-```
+Use `./webnmap ingest list` from the repository root to discover ingest jobs.
+Feed guides live beside their implementations under `ingest_pipelines/`.
+See [the architecture guide](ARCHITECTURE.md) for configuration ownership and
+migration details.
 
 ## Future Backend TODOs:
 

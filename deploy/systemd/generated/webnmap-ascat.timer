@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule WebNMAP ascat ingest
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=15min
+RandomizedDelaySec=10s
+AccuracySec=1s
+Unit=webnmap-ingest@ascat.service
+
+[Install]
+WantedBy=timers.target

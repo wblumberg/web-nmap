@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/tsupinie/autumnplot-gl",
+  "source_commit": "caec7b55a6153babe2d9bf72f571fc99e9a6cb78",
+  "source_version": "4.1.0",
+  "compiler": "Emscripten 4.0.9",
+  "changes": "Only contour result packing: three owned typed arrays rather than one JS array per vertex. Recovered from the previously validated local prototype.",
+  "sha256": {
+    "main.cpp": "7a3d335a8ef884837961a17807ee64b8ec9bcd029e01569fe9e072f5553bb89e",
+    "marchingsquares.cpp": "4a66633895e016673f978001296099ddc63eb8846d4620e8865db11694f3a265",
+    "marchingsquares.hpp": "60242455367794035e937078218feb6ed2c1d904d21dc3f8021bd9881279f6dc",
+    "float16_t.hpp": "967c292fb8b5bbf736d55be8ce3494d43405a4f69ca74f11a021c3057189318c",
+    "map.hpp": "266133bcbf760bba80b54250636a02590902314d1f132ab20961bfae7c8dd89d",
+    "LICENSE": "fcb9ae42ca7f4f42d085a970f8b3af0095a656886dbd4fc8b4d4133f61e52563",
+    "packed-contours.cjs": "8266d79bdde19efb12185f746769cf32010ccff979abd9b0e06c0f94cf93b0d2",
+    "packed-contours.wasm": "eda1c52594c54c9f08f67ab700108ed30c3cdec44dfd08898511cb0644a52262"
+  }
+}

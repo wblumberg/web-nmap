@@ -1,3 +1,4 @@
+import {ISOBARIC_COLORS, isobaricBarbThinFactor, makeIsobaricTemperatureContour, makeIsobaricTemperatureLabels} from './isobaricStyles.js';
 // Products group: BASIC
 // Analogous to the "basic" group entries in NMAP2's mod_res.tbl
 // Covers: temperature, dewpoint, heights, winds
@@ -36,7 +37,7 @@ function makeOptionalMslpLayers(data, grid, product) {
     });
     const labels = new apgl.ContourLabels(contour, {
         text_color: '#ffffff', halo: true, font_size: 16, halo_color: '#000000',
-        font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+        font_url_template: '/static/font/{fontstack}/{range}.pbf',
     });
     return [
         new apgl.PlotLayer('mslp_cntr', contour),
@@ -168,7 +169,7 @@ export default {
             const barbs = new apgl.Barbs(wind,  { color: '#000000', thin_fac: 16 });
             const lbls  = new apgl.ContourLabels(cntr, {
                 text_color: '#ffffff', halo: true,
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
             const svg   = apgl.makeColorBar(COLORMAPS['pw_speed500mb'], {
                 label: '500mb Wind Speed (kts)',
@@ -209,23 +210,23 @@ export default {
 
             //const fill  = new apgl.ContourFill(wspd,  { cmap: COLORMAPS['pw_speed500mb'], opacity: 0.8 });
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#fdd34a',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: 3,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpc, {
-                interval: 2, color: '#da4343',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpc, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            //const barbs = new apgl.Barbs(wind,  { color: '#303030', thin_fac: 12 });
-            const barbs = new apgl.Barbs(wind,  { color: '#7f99b1', thin_fac: 16 });
+            //const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: 12 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
 
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#ecec5e', halo: true, halo_color: '#000000',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
                 font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-               text_color: '#f94040', halo: true, halo_color: '#000000',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+               halo: true, halo_color: '#000000',
                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
 
@@ -261,22 +262,22 @@ export default {
 
             //const fill  = new apgl.ContourFill(wspd,  { cmap: COLORMAPS['pw_speed500mb'], opacity: 0.8 });
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#fdd34a',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: 3,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpc, {
-                interval: 2, color: '#da4343',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpc, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            const barbs = new apgl.Barbs(wind,  { color: '#7f99b1', thin_fac: 16 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#ecec5e', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-                text_color: '#f94040', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+                halo: true, halo_color: '#000000',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
 
             return {
@@ -311,24 +312,24 @@ export default {
 
             //const fill  = new apgl.ContourFill(wspd,  { cmap: COLORMAPS['pw_speed500mb'], opacity: 0.8 });
             const hght_cntr  = new apgl.Contour(hghtSmth, {
-                interval: 60, color: '#fdd34a',
+                interval: 60, color: ISOBARIC_COLORS.height,
                 line_width: 3,
             });
-            const tmpc_cntr  = new apgl.Contour(tmpc, {
-                interval: 2, color: '#da4343',
+            const tmpc_cntr  = makeIsobaricTemperatureContour(tmpc, {
+                interval: 2,
                 line_width: 2, line_style: '--',
             });
 
-            const barbs = new apgl.Barbs(wind,  { color: '#7f99b1', thin_fac: 16 });
+            const barbs = new apgl.Barbs(wind,  { color: ISOBARIC_COLORS.wind, thin_fac: isobaricBarbThinFactor(grid) });
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
-                text_color: '#ecec5e', halo: true, halo_color: '#000000',
-                //font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                text_color: ISOBARIC_COLORS.height, halo: true, halo_color: '#000000',
+                //font_url_template: '/static/font/{fontstack}/{range}.pbf',
                 font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
-            const tmpc_lbls  = new apgl.ContourLabels(tmpc_cntr, {
-                text_color: '#f94040', halo: true, halo_color: '#000000',
+            const tmpc_lbls  = makeIsobaricTemperatureLabels(tmpc_cntr, {
+                halo: true, halo_color: '#000000',
                 font_url_template: '/static/font/{fontstack}/{range}.pbf',
-                //font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                //font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });          
 
             return {
@@ -383,7 +384,7 @@ export default {
 
             const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
                 text_color: '#ffffff', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const spread_cbar = apgl.makeColorBar(cb, {label: "500 mb Height Spread [gpm]", fontface: 'Trebuchet MS',
@@ -423,7 +424,7 @@ export default {
 
             const pmsl_lbls  = new apgl.ContourLabels(pmsl_cntr, {
                 text_color: '#ffffff', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const dpt_cbar = apgl.makeColorBar(COLORMAPS['pw_td2m'], {label: "Mean 2-m Dewpoint [°F]", fontface: 'Trebuchet MS',
@@ -462,7 +463,7 @@ export default {
 
             const pmsl_lbls  = new apgl.ContourLabels(pmsl_cntr, {
                 text_color: '#ffffff', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const tmp_cbar = apgl.makeColorBar(COLORMAPS['pw_t2m'], {label: "Mean 2-m Temperature [°F]", fontface: 'Trebuchet MS',
@@ -501,7 +502,7 @@ export default {
 
             const pmsl_lbls  = new apgl.ContourLabels(pmsl_cntr, {
                 text_color: '#ffffff', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const tmp_cbar = apgl.makeColorBar(COLORMAPS['pw_t2m'], {label: "Mean 2-m Temperature [°F]", fontface: 'Trebuchet MS',
@@ -543,7 +544,7 @@ export default {
 
             const pmsl_lbls  = new apgl.ContourLabels(pmsl_cntr, {
                 text_color: '#ffffff', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const dpt_cbar = apgl.makeColorBar(COLORMAPS['pw_td2m'], {label: "Mean 2-m Dewpoint [°F]", fontface: 'Trebuchet MS',

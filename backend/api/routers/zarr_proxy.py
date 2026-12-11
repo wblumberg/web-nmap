@@ -50,6 +50,7 @@ from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 
 from ..sources.registry import get_source
 
@@ -249,6 +250,38 @@ def _cache_control(filename: str) -> str:
     return "public, max-age=300" if filename in _META_FILENAMES else "public, max-age=3600"
 
 
+def _consolidated_response(store_root: Path) -> Response:
+    """Serve a native v2 index or the existing v3 compatibility view as one index.
+
+    Run disk reads and index translation outside the API event loop. Virtual
+    forecast-hour stores intentionally do not use this native-store endpoint.
+    """
+    index = (store_root / '.zmetadata').resolve()
+    if not index.is_relative_to(store_root):
+        raise HTTPException(400, 'Path escapes store root')
+    if index.is_file():
+        content = index.read_bytes()
+    else:
+        root = _read_v3_root(store_root)
+        consolidated = (root or {}).get('consolidated_metadata') or {}
+        native = consolidated.get('metadata')
+        if not isinstance(native, dict):
+            raise HTTPException(404, 'Consolidated metadata is not available', headers={'Cache-Control': 'no-store'})
+        metadata = {'.zgroup': {'zarr_format': 2}, '.zattrs': root.get('attributes', {})}
+        for name, item in native.items():
+            if item.get('node_type') == 'array':
+                metadata[f'{name}/.zarray'] = _v3_array_meta_to_v2(item)
+                metadata[f'{name}/.zattrs'] = item.get('attributes', {})
+            elif item.get('node_type') == 'group':
+                metadata[f'{name}/.zgroup'] = {'zarr_format': 2}
+                metadata[f'{name}/.zattrs'] = item.get('attributes', {})
+        content = json.dumps({'zarr_consolidated_format': 1, 'metadata': metadata}).encode()
+    return Response(content, media_type='application/json', headers={
+        'Cache-Control': _cache_control('.zmetadata'), 'Access-Control-Allow-Origin': '*',
+        'X-Content-Type-Options': 'nosniff',
+    })
+
+
 @router.get("/{source_id}/{key}/{chunk_path:path}")
 async def zarr_chunk(source_id: str, key: str, chunk_path: str) -> Response:
     """
@@ -279,6 +312,9 @@ async def zarr_chunk(source_id: str, key: str, chunk_path: str) -> Response:
         raise HTTPException(404, f"No store found for source='{source_id}' key='{key}'")
 
     store_root = Path(store_path).resolve()
+
+    if chunk_path == '.zmetadata':
+        return await run_in_threadpool(_consolidated_response, store_root)
 
     # ── Detect zarr v3 store ───────────────────────────────────────────────────
     v3_meta = _read_v3_root(store_root)
@@ -406,6 +442,14 @@ async def zarr_chunk(source_id: str, key: str, chunk_path: str) -> Response:
 #          the correct slice, recompress, and return (adds latency but is still
 #          correct; rechunk with chunk_t=1 to avoid this).
 
+def _open_forecast_store(store_path_str):
+    """Open a forecast store with either the Zarr 2 or Zarr 3 Python API."""
+    import zarr
+    version = 3 if (Path(store_path_str) / 'zarr.json').exists() else 2
+    keyword = 'zarr_format' if int(zarr.__version__.split('.')[0]) >= 3 else 'zarr_version'
+    return zarr.open_group(store_path_str, mode='r', **{keyword: version})
+
+
 @lru_cache(maxsize=256)
 def _load_time_coord(store_path_str: str) -> tuple[list[float], str]:
     """Return (fhr_values, units_str) for the time coordinate of a zarr store.
@@ -413,10 +457,7 @@ def _load_time_coord(store_path_str: str) -> tuple[list[float], str]:
     Cached per store path so we only open the metadata once per cycle.
     fhr_values are always expressed as decimal hours since the init time.
     """
-    import zarr as _zarr
-
-    _zfmt = 3 if Path(store_path_str + '/zarr.json').exists() else 2
-    store = _zarr.open_group(store_path_str, mode='r', zarr_format=_zfmt)
+    store = _open_forecast_store(store_path_str)
     if 'time' not in store:
         return ([], "")
 
@@ -462,13 +503,32 @@ def _load_time_coord(store_path_str: str) -> tuple[list[float], str]:
     return ([float(v) for v in time_arr], units)
 
 
-def _fhr_to_tindex(store_path_str: str, fhr: int) -> int:
+def _fhr_to_tindex(store_path_str: str, fhr: float) -> int:
     """Return the 0-based time index for `fhr` hours after init."""
     fhrs, _ = _load_time_coord(store_path_str)
     if not fhrs:
         return fhr  # no time coord — assume direct index
     arr = np.array(fhrs)
     return int(np.argmin(np.abs(arr - fhr)))
+
+
+def _delivery_filters(meta):
+    """Quantize rounds during encoding; equal-dtype decoding is an identity.
+
+    Zarrita doesn't implement numcodecs.quantize. Omit only this proven no-op
+    in virtual metadata, leaving the on-disk metadata and compressed bytes intact.
+    Dtype-changing filters must remain in the chain.
+    """
+    filters = meta.get('filters')
+    if not filters:
+        return filters
+    def identity(codec):
+        try:
+            return (codec.get('id') == 'quantize' and
+                np.dtype(codec['dtype']) == np.dtype(codec['astype']) == np.dtype(meta['dtype']))
+        except (KeyError, TypeError, ValueError):
+            return False
+    return [codec for codec in filters if not identity(codec)] or None
 
 
 def _synthesise_2d_zarray(store_path_str: str, var_name: str) -> dict | None:
@@ -502,7 +562,7 @@ def _synthesise_2d_zarray(store_path_str: str, var_name: str) -> dict | None:
         return {
             "zarr_format": 2, "shape": shape, "chunks": chunks,
             "dtype": meta.get("dtype", "<f4"), "compressor": meta.get("compressor"),
-            "fill_value": fill, "filters": meta.get("filters"), "order": meta.get("order", "C"),
+            "fill_value": fill, "filters": _delivery_filters(meta), "order": meta.get("order", "C"),
         }
 
     # ── zarr v3 path: look in consolidated metadata then per-array zarr.json ──
@@ -555,11 +615,9 @@ def _serve_slow_path(store_path_str: str, var_name: str,
     Used when chunk_t > 1.  Significantly slower than the fast path; callers
     should rechunk to chunk_t=1 to avoid this branch.
     """
-    import zarr as _zarr
     import numcodecs
 
-    _zfmt = 3 if Path(store_path_str + '/zarr.json').exists() else 2
-    store = _zarr.open_group(store_path_str, mode='r', zarr_format=_zfmt)
+    store = _open_forecast_store(store_path_str)
     arr = store[var_name]
     attrs = dict(arr.attrs)
     dims  = list(attrs.get('_ARRAY_DIMENSIONS', []))
@@ -620,7 +678,7 @@ def _serve_slow_path(store_path_str: str, var_name: str,
 async def zarr_forecast_chunk(
     source_id : str,
     cycle     : str,
-    fhr       : int,
+    fhr       : float,
     chunk_path: str,
 ) -> Response:
     """
@@ -650,10 +708,15 @@ async def zarr_forecast_chunk(
         )
 
     # Resolve store path — try fhr-keyed path first, then cycle-only.
-    fhr_key = f"{cycle}_f{fhr:03d}"
-    store_path = await source.get_path(fhr_key)
-    if store_path is None:
-        store_path = await source.get_path(cycle)
+    fhr_key = f"{cycle}_f{format(fhr, 'g').zfill(3)}"
+    if hasattr(source, 'resolve_forecast'):
+        # Each array may live in a different cadence feed for this exact cycle.
+        variable = chunk_path.split('/')[0] if '/' in chunk_path else None
+        store_path = await source.resolve_forecast(cycle, fhr, variable)
+    else:
+        store_path = await source.get_path(fhr_key)
+        if store_path is None:
+            store_path = await source.get_path(cycle)
     if store_path is None:
         raise HTTPException(404, f"No store for source='{source_id}' cycle='{cycle}'")
 

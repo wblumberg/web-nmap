@@ -1,0 +1,218 @@
+{
+  "formatVersion": 1,
+  "definition": {
+    "id": "exhaustive-precipitation-probabilities",
+    "definitionVersion": 2,
+    "title": "Exclusive and exhaustive precipitation-state probabilities",
+    "description": "Forecast rain-only, snow-only, mixed precipitation, and no precipitation. Outcomes define the full sample space.",
+    "regions": [
+      {
+        "id": "conus",
+        "label": "CONUS",
+        "description": "NOAA NCEI contiguous United States boundary, including coastal islands.",
+        "boundary": "noaa-ncei-conus"
+      }
+    ],
+    "timeWindows": [
+      {
+        "id": "day1",
+        "label": "Day 1 \u00b7 24-hour outlook",
+        "startOffsetHours": 0,
+        "endOffsetHours": 24
+      }
+    ],
+    "products": [
+      {
+        "id": "rain-only",
+        "label": "rain-only",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "snow-only",
+        "label": "snow-only",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "mixed",
+        "label": "mixed",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      },
+      {
+        "id": "none",
+        "label": "none",
+        "kind": "probability_area",
+        "forecast": {
+          "representation": "probability_zones",
+          "outsideProbability": 0,
+          "probabilityLevels": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "productId": "rain-only",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "snow-only",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "mixed",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      },
+      {
+        "productId": "none",
+        "regionIds": [
+          "conus"
+        ],
+        "timeWindowIds": [
+          "day1"
+        ],
+        "required": true
+      }
+    ],
+    "verification": {
+      "mode": "collect_only"
+    },
+    "validation": {
+      "version": 1,
+      "eventSpaces": [
+        {
+          "id": "precip-state",
+          "outcomes": [
+            "rain-only",
+            "snow-only",
+            "mixed",
+            "none"
+          ],
+          "events": [
+            {
+              "id": "rain-only",
+              "outcomes": [
+                "rain-only"
+              ]
+            },
+            {
+              "id": "snow-only",
+              "outcomes": [
+                "snow-only"
+              ]
+            },
+            {
+              "id": "mixed",
+              "outcomes": [
+                "mixed"
+              ]
+            },
+            {
+              "id": "none",
+              "outcomes": [
+                "none"
+              ]
+            }
+          ],
+          "forecasts": [
+            {
+              "productId": "rain-only",
+              "eventId": "rain-only"
+            },
+            {
+              "productId": "snow-only",
+              "eventId": "snow-only"
+            },
+            {
+              "productId": "mixed",
+              "eventId": "mixed"
+            },
+            {
+              "productId": "none",
+              "eventId": "none"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

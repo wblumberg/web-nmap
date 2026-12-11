@@ -1,0 +1,172 @@
+{
+  "formatVersion": 1,
+  "description": "Runnable collection example. Upload this JSON through Forecast assignments. Example regions and values are illustrative.",
+  "definition": {
+    "id": "winter-exceedance",
+    "definitionVersion": 1,
+    "title": "Winter accumulation exceedance exercise",
+    "regions": [
+      {
+        "id": "central-plains-example",
+        "label": "Central Plains example region",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -105,
+                35
+              ],
+              [
+                -95,
+                35
+              ],
+              [
+                -95,
+                40
+              ],
+              [
+                -105,
+                40
+              ],
+              [
+                -105,
+                35
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "upper-midwest-example",
+        "label": "Upper Midwest example region",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -100,
+                40
+              ],
+              [
+                -88,
+                40
+              ],
+              [
+                -88,
+                49
+              ],
+              [
+                -100,
+                49
+              ],
+              [
+                -100,
+                40
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "timeWindows": [
+      {
+        "id": "day1",
+        "startOffsetHours": 0,
+        "endOffsetHours": 24
+      },
+      {
+        "id": "day2",
+        "startOffsetHours": 24,
+        "endOffsetHours": 48
+      }
+    ],
+    "products": [
+      {
+        "id": "snow-exceedance",
+        "label": "Probability of snowfall accumulation exceeding a threshold",
+        "kind": "probability_area",
+        "geometryTypes": [
+          "Polygon",
+          "MultiPolygon"
+        ],
+        "event": {
+          "variable": "new_snow_depth_accumulation",
+          "components": [
+            "snow"
+          ],
+          "comparison": "greater_than_or_equal",
+          "thresholds": {
+            "values": [
+              3,
+              6,
+              12
+            ],
+            "unit": "in"
+          },
+          "accumulationPeriodHours": 24,
+          "spatialSupport": {
+            "kind": "point"
+          }
+        },
+        "forecast": {
+          "representation": "cumulative_probability_isopleths",
+          "probabilityLevels": [
+            0.1,
+            0.3,
+            0.6,
+            0.9
+          ],
+          "probabilityUnit": "fraction",
+          "outsideContours": {
+            "meaning": "probability_below_minimum_isopleth",
+            "lowerBoundInclusive": 0,
+            "upperBoundExclusive": 0.1
+          }
+        },
+        "presentation": {
+          "probabilityLabelUnit": "percent",
+          "geometryEditor": "polygon"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "productId": "snow-exceedance",
+        "regionIds": [
+          "central-plains-example",
+          "upper-midwest-example"
+        ],
+        "timeWindowIds": [
+          "day1",
+          "day2"
+        ],
+        "eventThresholdValues": [
+          3,
+          6,
+          12
+        ],
+        "required": true,
+        "allowedResponses": [
+          "contours",
+          "no_area_at_or_above_minimum_probability"
+        ]
+      }
+    ],
+    "submission": {
+      "revisionPolicy": "new_immutable_submission"
+    },
+    "verification": {
+      "mode": "collect_only",
+      "profileId": null,
+      "unobservedLocations": "missing",
+      "probabilityInterpretation": "bounds_only",
+      "scoringPrerequisites": [
+        "versioned_observation_definition_and_coverage_mask",
+        "declared_contour_to_probability_scoring_policy",
+        "versioned_evaluation_grid_and_area_weights",
+        "versioned_metrics"
+      ]
+    }
+  }
+}

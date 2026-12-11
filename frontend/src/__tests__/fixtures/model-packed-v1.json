@@ -1,0 +1,209 @@
+{
+  "profile": "packed-v1",
+  "producer": "backend.ingest_pipelines.forecasts.dynamical.dynamical_forecasts.publish",
+  "fields": [
+    {
+      "name": "geopotential_height_500hpa",
+      "metadata": {
+        "chunks": [
+          2,
+          2
+        ],
+        "compressor": {
+          "blocksize": 0,
+          "clevel": 6,
+          "cname": "zstd",
+          "id": "blosc",
+          "shuffle": 1
+        },
+        "dtype": "<f2",
+        "fill_value": "NaN",
+        "filters": null,
+        "order": "C",
+        "shape": [
+          2,
+          2
+        ],
+        "zarr_format": 2
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "lat",
+          "lon"
+        ],
+        "units": "m"
+      },
+      "chunkBase64": "AgGTAggAAAAIAAAAGAAAAEZtX20Afnht",
+      "expectedPhysical": [
+        5400.0,
+        5500.0,
+        null,
+        5600.0
+      ]
+    },
+    {
+      "name": "temperature_500hpa",
+      "metadata": {
+        "chunks": [
+          2,
+          2
+        ],
+        "compressor": {
+          "blocksize": 0,
+          "clevel": 6,
+          "cname": "zstd",
+          "id": "blosc",
+          "shuffle": 1
+        },
+        "dtype": "<i2",
+        "fill_value": -32768,
+        "filters": null,
+        "order": "C",
+        "shape": [
+          2,
+          2
+        ],
+        "zarr_format": 2
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "lat",
+          "lon"
+        ],
+        "add_offset": 0.0,
+        "scale_factor": 0.1,
+        "units": "degree_Celsius"
+      },
+      "chunkBase64": "AgGTAggAAAAIAAAAGAAAAHD+aP8AgGYA",
+      "expectedPhysical": [
+        -40.0,
+        -15.200000000000001,
+        null,
+        10.200000000000001
+      ]
+    },
+    {
+      "name": "wind_u_500hpa",
+      "metadata": {
+        "chunks": [
+          2,
+          2
+        ],
+        "compressor": {
+          "blocksize": 0,
+          "clevel": 6,
+          "cname": "zstd",
+          "id": "blosc",
+          "shuffle": 1
+        },
+        "dtype": "<i2",
+        "fill_value": -32768,
+        "filters": null,
+        "order": "C",
+        "shape": [
+          2,
+          2
+        ],
+        "zarr_format": 2
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "lat",
+          "lon"
+        ],
+        "add_offset": 0.0,
+        "scale_factor": 0.1,
+        "units": "m s-1"
+      },
+      "chunkBase64": "AgGTAggAAAAIAAAAGAAAANn9AAAAgHwA",
+      "expectedPhysical": [
+        -55.1,
+        0.0,
+        null,
+        12.4
+      ]
+    },
+    {
+      "name": "wind_v_500hpa",
+      "metadata": {
+        "chunks": [
+          2,
+          2
+        ],
+        "compressor": {
+          "blocksize": 0,
+          "clevel": 6,
+          "cname": "zstd",
+          "id": "blosc",
+          "shuffle": 1
+        },
+        "dtype": "<i2",
+        "fill_value": -32768,
+        "filters": null,
+        "order": "C",
+        "shape": [
+          2,
+          2
+        ],
+        "zarr_format": 2
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "lat",
+          "lon"
+        ],
+        "add_offset": 0.0,
+        "scale_factor": 0.1,
+        "units": "m s-1"
+      },
+      "chunkBase64": "AgGTAggAAAAIAAAAGAAAAIf/AAEAgAMA",
+      "expectedPhysical": [
+        -12.100000000000001,
+        25.6,
+        null,
+        0.30000000000000004
+      ]
+    },
+    {
+      "name": "relative_humidity_500hpa",
+      "metadata": {
+        "chunks": [
+          2,
+          2
+        ],
+        "compressor": {
+          "blocksize": 0,
+          "clevel": 6,
+          "cname": "zstd",
+          "id": "blosc",
+          "shuffle": 1
+        },
+        "dtype": "|u1",
+        "fill_value": 255,
+        "filters": null,
+        "order": "C",
+        "shape": [
+          2,
+          2
+        ],
+        "zarr_format": 2
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "lat",
+          "lon"
+        ],
+        "add_offset": 0.0,
+        "scale_factor": 1.0,
+        "units": "percent"
+      },
+      "chunkBase64": "AgGTAQQAAAAEAAAAFAAAAABG/2k=",
+      "expectedPhysical": [
+        0.0,
+        70.0,
+        null,
+        105.0
+      ]
+    }
+  ]
+}

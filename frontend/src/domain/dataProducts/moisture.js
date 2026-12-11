@@ -45,7 +45,7 @@ export default {
             });
             const cntr_lbls  = new apgl.ContourLabels(dwpfCntr, {
                 cmap: COLORMAPS['pw_td2m'], halo: true, halo_color: '#000000', fontface: 'Trebuchet MS',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf', label_formatter: val => Math.round(val).toString(),
+                font_url_template: '/static/font/{fontstack}/{range}.pbf', label_formatter: val => Math.round(val).toString(),
                 font_size: 14
             });
             const svg   = apgl.makeColorBar(COLORMAPS['pw_td2m'], {

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Repository command interface. Run ./webnmap or add this directory to PATH.
+set -euo pipefail
+webnmap_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+webnmap_python="${WEBNMAP_BACKEND_PYTHON:-}"
+if [[ -z "$webnmap_python" ]]; then
+    if [[ -n "${CONDA_PREFIX:-}" && -x "$CONDA_PREFIX/bin/python" ]]; then webnmap_python="$CONDA_PREFIX/bin/python"
+    elif [[ -x /opt/miniforge3/envs/webnmap/bin/python ]]; then webnmap_python=/opt/miniforge3/envs/webnmap/bin/python
+    else
+        echo 'Create environments/python/backend.yaml with conda env create, activate it, or set WEBNMAP_BACKEND_PYTHON.' >&2
+        exit 78
+    fi
+fi
+cd "$webnmap_root"
+exec "$webnmap_python" -m backend.ingest_pipelines "$@"

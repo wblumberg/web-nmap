@@ -1,0 +1,479 @@
+{
+  "description": "Fixed-height VAD interpolation audit using a read-only snapshot of stored profiles and local NIDS products.",
+  "observationDateUtc": "2026-12-01",
+  "southeastBounds": {
+    "lonMin": -95,
+    "lonMax": -75,
+    "latMin": 24,
+    "latMax": 38
+  },
+  "summary": {
+    "profilesAudited": 196,
+    "southeastProfiles": 49,
+    "levels": [
+      {
+        "levelKmAgl": 3,
+        "previouslyPlotted": 49,
+        "nowSupported": 7,
+        "outsideHeightRange": 34,
+        "largeGap": 8
+      },
+      {
+        "levelKmAgl": 6,
+        "previouslyPlotted": 49,
+        "nowSupported": 6,
+        "outsideHeightRange": 39,
+        "largeGap": 4
+      }
+    ]
+  },
+  "rawProductVerification": {
+    "stations": [
+      "AMX",
+      "BMX",
+      "CLX",
+      "FFC",
+      "JAX",
+      "JGX",
+      "MLB",
+      "RAX"
+    ],
+    "fields": [
+      "altitude",
+      "u_wind",
+      "v_wind",
+      "wind_direction",
+      "wind_speed"
+    ],
+    "exactMatch": true
+  },
+  "heightConvention": "Requested product heights are AGL; normalized profile heights are MSL in km.",
+  "interpolationPolicy": {
+    "outsideObservedRange": "missing",
+    "maximumBracketSeparationKm": 1,
+    "method": "linear U/V",
+    "missingHeightHandling": "Preserve array indices and skip the entire invalid height/U/V tuple.",
+    "unknownHeightUnits": "missing",
+    "missingStationElevation": "missing"
+  },
+  "policyNote": "The 1 km bracket-separation limit is a conservative application display policy; it is not a NOAA retrieval quality-control threshold. Source winds have not been independently validated against radiosondes.",
+  "sourceSpecification": "https://www.roc.noaa.gov/public-documents/icds/2620003AC.pdf#page=41",
+  "examples": [
+    {
+      "station": "AMX",
+      "validTime": "2026-12-01 03:29:45+00:00",
+      "lat": 25.611,
+      "lon": -80.413,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 9.1101672,
+      "beforeUV": [
+        8.200559751933662,
+        1.4896800919796531
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        16.201489284835922,
+        259.7041541123464
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "unobserved gap exceeding 1 km"
+    },
+    {
+      "station": "AMX",
+      "validTime": "2026-12-01 03:29:45+00:00",
+      "lat": 25.611,
+      "lon": -80.413,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 9.1101672,
+      "beforeUV": [
+        13.379603937007875,
+        8.673662992125983
+      ],
+      "afterUV": [
+        13.379603937007875,
+        8.673662992125983
+      ],
+      "beforeWindKtDeg": [
+        30.994795826045184,
+        237.04566640923832
+      ],
+      "afterWindKtDeg": [
+        30.994795826045184,
+        237.04566640923832
+      ],
+      "reason": null
+    },
+    {
+      "station": "BMX",
+      "validTime": "2026-12-01 03:19:34+00:00",
+      "lat": 33.172000000000004,
+      "lon": -86.77,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 2.5118568,
+      "beforeUV": [
+        0.9,
+        -13.4
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        26.106200582487816,
+        356.15754687208516
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "BMX",
+      "validTime": "2026-12-01 03:19:34+00:00",
+      "lat": 33.172000000000004,
+      "lon": -86.77,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 2.5118568,
+      "beforeUV": [
+        0.9,
+        -13.4
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        26.106200582487816,
+        356.15754687208516
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "CLX",
+      "validTime": "2026-12-01 03:26:20+00:00",
+      "lat": 32.655,
+      "lon": -81.042,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 2.0641056,
+      "beforeUV": [
+        -6.3,
+        -8.7
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        20.87982167266717,
+        35.909723079177695
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "CLX",
+      "validTime": "2026-12-01 03:26:20+00:00",
+      "lat": 32.655,
+      "lon": -81.042,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 2.0641056,
+      "beforeUV": [
+        -6.3,
+        -8.7
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        20.87982167266717,
+        35.909723079177695
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "FFC",
+      "validTime": "2026-12-01 03:22:47+00:00",
+      "lat": 33.363,
+      "lon": -84.566,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 2.4469344,
+      "beforeUV": [
+        2.2,
+        -13.7
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        26.971849226423757,
+        350.8771037946215
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "FFC",
+      "validTime": "2026-12-01 03:22:47+00:00",
+      "lat": 33.363,
+      "lon": -84.566,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 2.4469344,
+      "beforeUV": [
+        2.2,
+        -13.7
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        26.971849226423757,
+        350.8771037946215
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "JAX",
+      "validTime": "2026-12-01 03:25:09+00:00",
+      "lat": 30.485,
+      "lon": -81.702,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 3.3043368,
+      "beforeUV": [
+        8.799544094488189,
+        9.600607874015747
+      ],
+      "afterUV": [
+        8.799544094488189,
+        9.600607874015747
+      ],
+      "beforeWindKtDeg": [
+        25.315068814225338,
+        222.50716139488296
+      ],
+      "afterWindKtDeg": [
+        25.315068814225338,
+        222.50716139488296
+      ],
+      "reason": null
+    },
+    {
+      "station": "JAX",
+      "validTime": "2026-12-01 03:25:09+00:00",
+      "lat": 30.485,
+      "lon": -81.702,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 3.3043368,
+      "beforeUV": [
+        8.5,
+        10
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        25.511801854720172,
+        220.36453657309738
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "JGX",
+      "validTime": "2026-12-01 03:23:40+00:00",
+      "lat": 32.675,
+      "lon": -83.351,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 1.9452336,
+      "beforeUV": [
+        -1.3,
+        -8
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        15.754736676682914,
+        9.22988624372772
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "JGX",
+      "validTime": "2026-12-01 03:23:40+00:00",
+      "lat": 32.675,
+      "lon": -83.351,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 1.9452336,
+      "beforeUV": [
+        -1.3,
+        -8
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        15.754736676682914,
+        9.22988624372772
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "MLB",
+      "validTime": "2026-12-01 03:27:37+00:00",
+      "lat": 28.113,
+      "lon": -80.654,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 9.0985848,
+      "beforeUV": [
+        8.484923884514435,
+        8.596230971128609
+      ],
+      "afterUV": [
+        8.484923884514435,
+        8.596230971128609
+      ],
+      "beforeWindKtDeg": [
+        23.47864182435703,
+        224.6266449147751
+      ],
+      "afterWindKtDeg": [
+        23.47864182435703,
+        224.6266449147751
+      ],
+      "reason": null
+    },
+    {
+      "station": "MLB",
+      "validTime": "2026-12-01 03:27:37+00:00",
+      "lat": 28.113,
+      "lon": -80.654,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 9.0985848,
+      "beforeUV": [
+        20.336581102362203,
+        7.33403937007874
+      ],
+      "afterUV": [
+        20.336581102362203,
+        7.33403937007874
+      ],
+      "beforeWindKtDeg": [
+        42.023232388180304,
+        250.16903016864848
+      ],
+      "afterWindKtDeg": [
+        42.023232388180304,
+        250.16903016864848
+      ],
+      "reason": null
+    },
+    {
+      "station": "RAX",
+      "validTime": "2026-12-01 03:27:35+00:00",
+      "lat": 35.665,
+      "lon": -78.49,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 3,
+      "topUsableKmAgl": 2.2978872,
+      "beforeUV": [
+        -2.5,
+        -17.9
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        35.132535740389635,
+        7.950773426393027
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    },
+    {
+      "station": "RAX",
+      "validTime": "2026-12-01 03:27:35+00:00",
+      "lat": 35.665,
+      "lon": -78.49,
+      "profileFormat": "nexrad-vad-v2",
+      "levelKmAgl": 6,
+      "topUsableKmAgl": 2.2978872,
+      "beforeUV": [
+        -2.5,
+        -17.9
+      ],
+      "afterUV": [
+        null,
+        null
+      ],
+      "beforeWindKtDeg": [
+        35.132535740389635,
+        7.950773426393027
+      ],
+      "afterWindKtDeg": [
+        null,
+        null
+      ],
+      "reason": "outside observed height range"
+    }
+  ]
+}

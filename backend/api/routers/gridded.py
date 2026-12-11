@@ -74,13 +74,13 @@ def _pack_data(data_array: np.ndarray, data_type: str = "float32") -> bytes:
     """Cast a numpy array to the requested data type and return raw little-endian bytes."""
     if data_type == "int16":
         # Caller is responsible for pre-quantizing; just ensure int16 dtype and serialise.
-        return data_array.astype(np.int16).tobytes()
+        return data_array.astype('<i2').tobytes()
     elif data_type == "float16":
         # Preserve NaN — missing-data pixels must NOT be replaced with 0.0.
         # The browser-side float16ToFloat32 correctly maps float16 NaN → float32 NaN.
-        return data_array.astype(np.float16).tobytes()
+        return data_array.astype('<f2').tobytes()
     else:
-        return np.nan_to_num(data_array.astype(np.float32), nan=0.0).tobytes()
+        return data_array.astype('<f4').tobytes()
 
 
 # ─── Content negotiation ──────────────────────────────────────────────────────
@@ -102,15 +102,16 @@ def _wants_nocache(request: Request) -> bool:
 # ─── ETag / caching helpers ───────────────────────────────────────────────────
 
 def _compute_etag(source_id: str, key: str, variables: str,
-                  level: str | None, precision: str) -> str:
+                  level: str | None, precision: str, representation: str = "protobuf") -> str:
     """Compute a deterministic ETag for a gridded response."""
-    raw = f"{source_id}:{key}:{variables}:{level or ''}:{precision}"
+    raw = f"{source_id}:{key}:{variables}:{level or ''}:{precision}:{representation}"
     digest = hashlib.sha256(raw.encode()).hexdigest()[:16]
     return f'"grid-{digest}"'
 
 
 def _add_cache_headers(response: Response, etag: str, nocache: bool) -> Response:
     """Attach Cache-Control and ETag headers to a response."""
+    response.headers.append("Vary", "Accept")
     response.headers["ETag"] = etag
     if nocache:
         response.headers["Cache-Control"] = "no-store"
@@ -126,6 +127,7 @@ def _check_etag(request: Request, etag: str) -> Response | None:
     if if_none_match == etag:
         resp = Response(status_code=304)
         resp.headers["ETag"] = etag
+        resp.headers["Vary"] = "Accept"
         return resp
     return None
 
@@ -251,7 +253,8 @@ async def get_analysis_field(
 
     # ── ETag / 304 check ──
     nocache = _wants_nocache(request)
-    etag = _compute_etag(source_id, key, variables, level, prec)
+    etag = _compute_etag(source_id, key, variables, level, prec,
+                         "protobuf" if _wants_protobuf(request) else "json")
     not_modified = _check_etag(request, etag)
     if not_modified and not nocache:
         return not_modified
@@ -357,7 +360,8 @@ async def get_forecast_field(
 
     # ── ETag / 304 check ──
     nocache = _wants_nocache(request)
-    etag = _compute_etag(source_id, key, variables, level, prec)
+    etag = _compute_etag(source_id, key, variables, level, prec,
+                         "protobuf" if _wants_protobuf(request) else "json")
     not_modified = _check_etag(request, etag)
     if not_modified and not nocache:
         return not_modified

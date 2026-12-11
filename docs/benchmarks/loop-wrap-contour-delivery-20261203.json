@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-03",
+  "source": "DYNAMICAL_IFS_ENS",
+  "cycle": "2026120312",
+  "frames": 85,
+  "scope": "Controlled local API A/B uses the same database, 85 forecast hours and three in-flight requests. The original path uses parsed geometry and synchronous quality-9 Brotli; the revised path keeps PostGIS JSON text and encodes/compresses off-loop at quality 4. Real Firefox/MapLibre test includes all fetches, preparation and explicit map renders after each frame; excludes remote production network latency. 117-frame button test uses the actual playback helper with simulated cold frame preparation, not 117 full radar grids. Not a Safari benchmark.",
+  "api_comparison": {
+    "baseline": {
+      "frames": 85,
+      "seconds": 39.36323449993506,
+      "decoded_bytes": 89640807,
+      "median_request_ms": 1263.6782019399107
+    },
+    "revised": {
+      "frames": 85,
+      "seconds": 2.863898986019194,
+      "decoded_bytes": 89640807,
+      "median_request_ms": 98.5425862018019
+    }
+  },
+  "running_original_api_measurement": 62.808474961901084,
+  "browser": {
+    "load_ms": 20533,
+    "gpu_bytes": 84695207,
+    "cache": {
+      "activeRestores": 0,
+      "cpuBytes": 66923632,
+      "cpuBytesLimit": 67108864,
+      "frameCount": 79,
+      "frameLimit": null,
+      "gpuBytesLimit": 201326592,
+      "localEvictedFrames": 6,
+      "pendingRestores": 0,
+      "queuedRestores": 0,
+      "residentFrames": 85
+    },
+    "frame_steps": {
+      "forward": {
+        "frames": 85,
+        "median_ms": 16,
+        "p95_ms": 26
+      },
+      "reverse": {
+        "frames": 85,
+        "median_ms": 16,
+        "p95_ms": 28
+      }
+    },
+    "load_fetches": 85,
+    "total_fetches": 85,
+    "projections": [
+      {
+        "colors": [
+          6226,
+          4941,
+          3726
+        ],
+        "type": "globe"
+      },
+      {
+        "colors": [
+          6344,
+          5347,
+          4038
+        ],
+        "type": "mercator"
+      }
+    ],
+    "forced_eviction": {
+      "additionalFetches": 0,
+      "cache": {
+        "activeRestores": 0,
+        "cpuBytes": 66923632,
+        "cpuBytesLimit": 67108864,
+        "frameCount": 79,
+        "frameLimit": 2,
+        "gpuBytesLimit": 8388608,
+        "localEvictedFrames": 6,
+        "pendingRestores": 0,
+        "queuedRestores": 0,
+        "residentFrames": 2
+      }
+    },
+    "cleanup": [
+      {
+        "activeKey": "F10",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti/height-spaghetti",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      },
+      {
+        "activeKey": "F10",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti/height-spaghetti-labels",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      }
+    ],
+    "errors": []
+  },
+  "playback_buttons": {
+    "buttonRestartPassed": true,
+    "displayedFrames": 358,
+    "done": true,
+    "errors": [],
+    "forwardWraps": 2,
+    "frames": 117,
+    "reverseWraps": 2,
+    "wrapPending": true
+  },
+  "validation": {
+    "frontend_tests_passed": 47,
+    "backend_tests_passed": 10,
+    "includes_timescaledb_round_trip": true,
+    "production_build": "passed with existing asset-size warnings"
+  }
+}

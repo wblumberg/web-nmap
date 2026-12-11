@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-03",
+  "scope": "Local Firefox verification. Real MRMS compressed store and new decode worker per read; ECMWF 42-frame DB-derived loop on real MapLibre with a deliberately small GPU cache and 150 rapid seeks/direction changes. Not a Safari or production network performance measurement.",
+  "mrms": {
+    "source": "MRMS_CONUS_MergedBaseReflectivityQC",
+    "firstBytes": 49000000,
+    "secondBytes": 49000000,
+    "firstChunkRequests": [
+      {
+        "ageSeconds": null,
+        "backendHeadersReplayed": null,
+        "backendRequestId": null,
+        "bodyCompletedAtMs": 133,
+        "bodyMs": 10,
+        "bodyThroughputMbps": 1133.0984,
+        "browserCacheHit": false,
+        "cacheSource": "network",
+        "cfCacheStatus": null,
+        "contentEncoding": "identity",
+        "durationMs": 56,
+        "headersMs": 56,
+        "indexedDbHit": false,
+        "isChunk": true,
+        "metadataCacheHit": false,
+        "origin": "http://127.0.0.1:34995",
+        "path": "/fixture.zarr/MergedBaseReflectivityQC/0.0",
+        "resourceTiming": {
+          "connectEnd": 119,
+          "connectStart": 118,
+          "decodedBodySize": 1416373,
+          "deliveryType": null,
+          "domainLookupEnd": 118,
+          "domainLookupStart": 117,
+          "duration": 13,
+          "encodedBodySize": 1416373,
+          "fetchStart": 111,
+          "nextHopProtocol": "http/1.0",
+          "phases": {
+            "beforeRequestMs": 10,
+            "connectionMs": 1,
+            "dnsMs": 1,
+            "downloadMs": 3,
+            "requestToFirstByteMs": 0,
+            "tlsMs": null
+          },
+          "requestStart": 121,
+          "responseEnd": 124,
+          "responseStart": 121,
+          "secureConnectionStart": 0,
+          "startTime": 111,
+          "timeOrigin": 1796348674427,
+          "timingVisibility": "detailed",
+          "transferSize": 1416673
+        },
+        "responseBytes": 1416373,
+        "serverTiming": null,
+        "status": 200,
+        "totalMs": 66
+      }
+    ],
+    "secondChunkRequests": [
+      {
+        "ageSeconds": null,
+        "backendHeadersReplayed": true,
+        "backendRequestId": null,
+        "bodyCompletedAtMs": 232,
+        "bodyMs": 3,
+        "bodyThroughputMbps": 3776.9946666666665,
+        "browserCacheHit": null,
+        "cacheSource": "indexeddb",
+        "cfCacheStatus": null,
+        "contentEncoding": "identity",
+        "durationMs": 22,
+        "headersMs": 22,
+        "indexedDbHit": true,
+        "isChunk": true,
+        "metadataCacheHit": false,
+        "origin": "http://127.0.0.1:34995",
+        "path": "/fixture.zarr/MergedBaseReflectivityQC/0.0",
+        "resourceTiming": null,
+        "responseBytes": 1416373,
+        "serverTiming": null,
+        "status": 200,
+        "totalMs": 25
+      }
+    ],
+    "errors": []
+  },
+  "contours": {
+    "source": "DYNAMICAL_IFS_ENS",
+    "cycle": "2026120312",
+    "frames": 42,
+    "loadMs": 5461,
+    "stress": {
+      "additionalFetches": 0,
+      "cache": {
+        "activeRestores": 0,
+        "cpuBytes": 37595312,
+        "cpuBytesLimit": 67108864,
+        "frameCount": 42,
+        "frameLimit": null,
+        "gpuBytesLimit": 8388608,
+        "localEvictedFrames": 0,
+        "pendingRestores": 0,
+        "queuedRestores": 0,
+        "residentFrames": 1
+      },
+      "failures": [],
+      "finalKey": "F13",
+      "maximumActive": 2,
+      "maximumQueued": 1,
+      "seeks": 150
+    },
+    "evictionRestore": {
+      "additionalFetches": 0,
+      "cache": {
+        "activeRestores": 0,
+        "cpuBytes": 37595312,
+        "cpuBytesLimit": 67108864,
+        "frameCount": 42,
+        "frameLimit": 2,
+        "gpuBytesLimit": 8388608,
+        "localEvictedFrames": 0,
+        "pendingRestores": 0,
+        "queuedRestores": 0,
+        "residentFrames": 1
+      }
+    },
+    "projections": [
+      {
+        "colors": [
+          6379,
+          5041,
+          3757
+        ],
+        "type": "globe"
+      },
+      {
+        "colors": [
+          6605,
+          5476,
+          4081
+        ],
+        "type": "mercator"
+      }
+    ],
+    "cleanup": [
+      {
+        "activeKey": "F13",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti/height-spaghetti",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      },
+      {
+        "activeKey": "F13",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti/height-spaghetti-labels",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      }
+    ],
+    "errors": []
+  },
+  "validation": {
+    "frontend_tests_passed": 63,
+    "mrms_ingest_source_proxy_tests_passed": 1,
+    "production_build": "passed with existing asset-size warnings",
+    "radar_cache": "real MRMS chunk read from IndexedDB across worker replacement; decoded bytes identical",
+    "contour_stress": "150 seeks, maximum 2 active restores, no errors or additional fetches; final requested frame displayed"
+  }
+}

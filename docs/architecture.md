@@ -1,3 +1,10 @@
+# Earlier frontend architecture sketch
+
+For the current backend and supporting repository layout, use
+[Backend architecture and navigation](../backend/ARCHITECTURE.md).
+The sketch below is an earlier frontend design, not a current file inventory.
+
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  LAYER 1: CONFIGURATION  (replaces NMAP2 text tables)           │
 │                                                                 │
@@ -35,3 +42,4 @@
 │    main.js             (map init + UI event wiring only)        │
 │    index.html                                                   │
 └─────────────────────────────────────────────────────────────────┘
+```

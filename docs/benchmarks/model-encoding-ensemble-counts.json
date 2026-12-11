@@ -1,0 +1,154 @@
+[
+  {
+    "model": "gefs",
+    "field": "precipitation_type_prob_rain",
+    "source_store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+    "denominator": 31,
+    "frames": 105,
+    "valid": true,
+    "max_reconstruction_error": 3.6916425045774304e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 1419486,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 433404,
+      "event_count_packed-bit-zstd3": 433404,
+      "event_count_packed-byte-zstd6": 428277,
+      "event_count_packed-bit-zstd6": 428277
+    },
+    "finite_probability_cells": 1041144
+  },
+  {
+    "model": "gefs",
+    "field": "wind_gust_prob_gt_30kt",
+    "source_store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+    "denominator": 31,
+    "frames": 105,
+    "valid": true,
+    "max_reconstruction_error": 3.6916425045774304e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 577667,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 171100,
+      "event_count_packed-bit-zstd3": 171100,
+      "event_count_packed-byte-zstd6": 168948,
+      "event_count_packed-bit-zstd6": 168948
+    },
+    "finite_probability_cells": 1051155
+  },
+  {
+    "model": "gefs",
+    "field": "precipitable_water_prob_gt_1in",
+    "source_store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+    "denominator": 31,
+    "frames": 105,
+    "valid": true,
+    "max_reconstruction_error": 3.6916425045774304e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 673312,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 208031,
+      "event_count_packed-bit-zstd3": 208031,
+      "event_count_packed-byte-zstd6": 205845,
+      "event_count_packed-bit-zstd6": 205845
+    },
+    "finite_probability_cells": 1051155
+  },
+  {
+    "model": "gefs",
+    "field": "surface_cape_prob_gt_1000jkg",
+    "source_store": "/data/store/grid/dynamical/dynamical_gefs050/2026111312.zarr",
+    "denominator": 31,
+    "frames": 105,
+    "valid": true,
+    "max_reconstruction_error": 3.6916425045774304e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 297634,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 91930,
+      "event_count_packed-bit-zstd3": 91930,
+      "event_count_packed-byte-zstd6": 92464,
+      "event_count_packed-bit-zstd6": 92464
+    },
+    "finite_probability_cells": 1051155
+  },
+  {
+    "model": "ifs",
+    "field": "precipitation_type_prob_rain",
+    "source_store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+    "denominator": 51,
+    "frames": 49,
+    "valid": true,
+    "max_reconstruction_error": 3.5903033079875968e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 2948449,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 962505,
+      "event_count_packed-bit-zstd3": 962505,
+      "event_count_packed-byte-zstd6": 948021,
+      "event_count_packed-bit-zstd6": 948021
+    },
+    "finite_probability_cells": 1941429
+  },
+  {
+    "model": "ifs",
+    "field": "wind_gust_prob_gt_30kt",
+    "source_store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+    "denominator": 51,
+    "frames": 49,
+    "valid": true,
+    "max_reconstruction_error": 3.5903033079875968e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 1103260,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 338983,
+      "event_count_packed-bit-zstd3": 338983,
+      "event_count_packed-byte-zstd6": 322840,
+      "event_count_packed-bit-zstd6": 322840
+    },
+    "finite_probability_cells": 1901808
+  },
+  {
+    "model": "ifs",
+    "field": "precipitable_water_prob_gt_1in",
+    "source_store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+    "denominator": 51,
+    "frames": 49,
+    "valid": true,
+    "max_reconstruction_error": 3.5903033079875968e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 825874,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 272407,
+      "event_count_packed-bit-zstd3": 272407,
+      "event_count_packed-byte-zstd6": 263023,
+      "event_count_packed-bit-zstd6": 263023
+    },
+    "finite_probability_cells": 1941429
+  },
+  {
+    "model": "ifs",
+    "field": "most_unstable_cape_prob_gt_1000jkg",
+    "source_store": "/data/store/grid/dynamical/dynamical_ifs_ens/2026111306.zarr",
+    "denominator": 51,
+    "frames": 49,
+    "valid": true,
+    "max_reconstruction_error": 3.5903033079875968e-06,
+    "changed_display_cells": 0,
+    "variable_denominator_cells": 0,
+    "source_bytes": 436359,
+    "candidate_bytes": {
+      "event_count_packed-byte-zstd3": 145451,
+      "event_count_packed-bit-zstd3": 145451,
+      "event_count_packed-byte-zstd6": 140349,
+      "event_count_packed-bit-zstd6": 140349
+    },
+    "finite_probability_cells": 1941429
+  }
+]

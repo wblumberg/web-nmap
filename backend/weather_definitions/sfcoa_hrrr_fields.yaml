@@ -1,0 +1,253 @@
+# Maintained SfcOA native-field definitions; browser rendering is maintained separately.
+# Wind components retain their documented native orientation and physical units.
+sb_cape:
+  label: Surface Based Parcel Convective Available Potential Energy
+  # Physical units of this field; preserve spelling and conversion conventions.
+  units: J kg-1
+  style: cape
+  group: instability
+ml_cape:
+  label: Mixed Layer Parcel Convective Available Potential Energy
+  units: J kg-1
+  style: cape
+  group: instability
+mu_cape:
+  label: Most Unstable Parcel Convective Available Potential Energy
+  units: J kg-1
+  style: cape
+  group: instability
+ml_cape_0_3km:
+  label: 0 - 3 km AGL Mixed Layer Convective Available Potential Energy
+  units: J kg-1
+  style: cape
+  group: instability
+dcape:
+  label: Downdraft Convective Available Potential Energy
+  units: J kg-1
+  style: cape
+  group: instability
+sb_cinh:
+  label: Surface Based Parcel Convective Inhibition
+  units: J kg-1
+  style: cin
+  group: instability
+ml_cinh:
+  label: Mixed Layer Parcel Convective Inhibition
+  units: J kg-1
+  style: cin
+  group: instability
+mu_cinh:
+  label: Most Unstable Parcel Convective Inhibition
+  units: J kg-1
+  style: cin
+  group: instability
+sb_li:
+  label: Surface Based Parcel Lifted Index
+  units: K
+  style: lifted_index
+  group: instability
+ml_li:
+  label: Mixed Layer Parcel Lifted Index
+  units: K
+  style: lifted_index
+  group: instability
+mu_li:
+  label: Most Unstable Parcel Lifted Index
+  units: K
+  style: lifted_index
+  group: instability
+srh_0_500m:
+  label: Storm Relative Helicity (0 - 500m AGL)
+  units: m2 s-2
+  style: srh
+  group: shear
+srh_0_1km:
+  label: Storm Relative Helicity (0 - 1km AGL)
+  units: m2 s-2
+  style: srh
+  group: shear
+srh_0_3km:
+  label: Storm Relative Helicity (0 - 3km AGL)
+  units: m2 s-2
+  style: srh
+  group: shear
+srh_eff:
+  label: Effective Storm Relative Helicity
+  units: m2 s-2
+  style: srh
+  group: shear
+stp_fix:
+  label: Significant Tornado Parameter (Fixed Layer)
+  units: '1'
+  style: index
+  group: composite
+stp_eff:
+  label: Significant Tornado Parameter (Effective Layer)
+  units: '1'
+  style: index
+  group: composite
+scp:
+  label: (Right-moving) Supercell Composite Parameter
+  units: '1'
+  style: index
+  group: composite
+scp_left:
+  label: (Left-moving) Supercell Composite Parameter
+  units: '1'
+  style: index
+  group: composite
+shp:
+  label: Significant Hail Parameter
+  units: '1'
+  style: index
+  group: composite
+lhp:
+  label: Large Hail Parameter
+  units: '1'
+  style: index
+  group: composite
+dcp:
+  label: Derecho Composite Parameter
+  units: '1'
+  style: index
+  group: composite
+ehi_0_1km:
+  label: Energy Helicity Index (0 - 1 km)
+  units: '1'
+  style: index
+  group: composite
+ehi_0_3km:
+  label: Energy Helicity Index (0 - 3 km)
+  units: '1'
+  style: index
+  group: composite
+tmpk_2m:
+  label: 2m Air Temperature
+  units: K
+  style: temperature
+  group: basic
+dwpk_2m:
+  label: 2m Dewpoint Temperature
+  units: K
+  style: temperature
+  group: moisture
+tmwk_2m:
+  label: 2m Wetbulb Temperature
+  units: K
+  style: temperature
+  group: basic
+convective_tmpk:
+  label: Convective Temperature
+  units: K
+  style: temperature
+  group: basic
+relh_2m:
+  label: 2m Relative Humidity
+  units: '%'
+  style: humidity
+  group: moisture
+pwat:
+  label: Precipitable Water
+  units: kg m-2
+  style: pwat
+  group: moisture
+pres_msl:
+  label: Mean Sea Level Pressure
+  units: Pa
+  style: pressure
+  group: basic
+lapse_rate_0_1km:
+  label: Air Temperature Lapse Rate (0 - 1 km AGL)
+  units: K km-1
+  style: lapse_rate
+  group: lift
+lapse_rate_0_3km:
+  label: Air Temperature Lapse Rate (0 - 3 km AGL)
+  units: K km-1
+  style: lapse_rate
+  group: lift
+lapse_rate_3_6km:
+  label: Air Temperature Lapse Rate (3 - 6 km AGL)
+  units: K km-1
+  style: lapse_rate
+  group: lift
+lapse_rate_700_500hPa:
+  label: Air Temperature Lapse Rate (700 - 500 hPa)
+  units: K km-1
+  style: lapse_rate
+  group: lift
+lapse_rate_2_6km_max:
+  label: Maximum 2km Lapse Rate in the 2 - 6 km Layer (AGL)
+  units: K km-1
+  style: lapse_rate
+  group: lift
+sb_lcl_hght_agl:
+  label: Surface Based Parcel Lifted Condensation Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+ml_lcl_hght_agl:
+  label: Mixed Layer Parcel Lifted Condensation Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+mu_lcl_hght_agl:
+  label: Most Unstable Parcel Lifted Condensation Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+ml_lfc_hght_agl:
+  label: Mixed Layer Parcel Level of Free Convection Height (AGL)
+  units: m
+  style: height
+  group: basic
+mu_lfc_hght_agl:
+  label: Most Unstable Parcel Level of Free Convection Height (AGL)
+  units: m
+  style: height
+  group: basic
+ml_el_hght_agl:
+  label: Mixed Layer Parcel Equilibrium Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+mu_el_hght_agl:
+  label: Most Unstable Parcel Equilibrium Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+eil_bottom_hght_agl:
+  label: Effective Inflow Layer Bottom Height (AGL)
+  units: m
+  style: height
+  group: shear
+eil_top_hght_agl:
+  label: Effective Inflow Layer Top Height (AGL)
+  units: m
+  style: height
+  group: shear
+eil_depth:
+  label: Effective Inflow Layer Depth
+  units: m
+  style: height
+  group: shear
+fzl_hght_agl:
+  label: Freezing Level Height (AGL)
+  units: m
+  style: height
+  group: basic
+dgz_depth:
+  label: Dendritic Growth Zone Depth
+  units: m
+  style: height
+  group: basic
+hgz_depth:
+  label: Hail Growth Zone Layer Depth
+  units: m
+  style: height
+  group: basic
+hght_pbl:
+  label: Planetary Boundary Layer Height
+  units: m
+  style: height
+  group: basic

@@ -1,0 +1,119 @@
+# Maintained SfcOA native-field definitions; browser rendering is maintained separately.
+# Wind components retain their documented native orientation and physical units.
+effective_shear_u:
+  label: Effective Bulk Wind Difference U-Component
+  # Physical units of this field; preserve spelling and conversion conventions.
+  units: m s-1
+effective_shear_v:
+  label: Effective Bulk Wind Difference V-Component
+  units: m s-1
+mcs_downshear_u:
+  label: Corfidi MCS Downshear Motion U-Component
+  units: m s-1
+  standard_name: eastward_wind
+mcs_downshear_v:
+  label: Corfidi MCS Downshear Motion V-Component
+  units: m s-1
+  standard_name: northward_wind
+mcs_upshear_u:
+  label: Corfidi MCS Upshear Motion U-Component
+  units: m s-1
+  standard_name: eastward_wind
+mcs_upshear_v:
+  label: Corfidi MCS Upshear Motion V-Component
+  units: m s-1
+  standard_name: northward_wind
+mean_wind_0_6km_u:
+  label: 0 - 6 km (AGL) Mean Wind U-Component
+  units: m s-1
+  standard_name: eastward_wind
+mean_wind_0_6km_v:
+  label: 0 - 6 km (AGL) Mean Wind V-Component
+  units: m s-1
+  standard_name: northward_wind
+mean_wind_mu_lcl_el_u:
+  label: Most Unstable Parcel Cloud Layer (LCL-EL) Mean Wind U-Component
+  units: m s-1
+  standard_name: eastward_wind
+mean_wind_mu_lcl_el_v:
+  label: Most Unstable Parcel Cloud Layer (LCL-EL) Mean Wind V-Component
+  units: m s-1
+  standard_name: northward_wind
+shear_0_1km_u:
+  label: Bulk Wind Shear (0 - 1 km) U-Component
+  units: m s-1
+shear_0_1km_v:
+  label: Bulk Wind Shear (0 - 1 km) V-Component
+  units: m s-1
+shear_0_3km_u:
+  label: Bulk Wind Shear (0 - 3 km) U-Component
+  units: m s-1
+shear_0_3km_v:
+  label: Bulk Wind Shear (0 - 3 km) V-Component
+  units: m s-1
+shear_0_6km_u:
+  label: Bulk Wind Shear (0 - 6 km) U-Component
+  units: m s-1
+shear_0_6km_v:
+  label: Bulk Wind Shear (0 - 6 km) V-Component
+  units: m s-1
+shear_0_8km_u:
+  label: Bulk Wind Shear (0 - 8 km) U-Component
+  units: m s-1
+shear_0_8km_v:
+  label: Bulk Wind Shear (0 - 8 km) V-Component
+  units: m s-1
+srw_0_2km_u:
+  label: 0 - 2 km (AGL) Pressure-Weighted Storm-Relative Mean Wind U-Component
+  units: m s-1
+srw_0_2km_v:
+  label: 0 - 2 km (AGL) Pressure-Weighted Storm-Relative Mean Wind V-Component
+  units: m s-1
+srw_4_6km_u:
+  label: 4 - 6 km (AGL) Pressure-Weighted Storm-Relative Mean Wind U-Component
+  units: m s-1
+srw_4_6km_v:
+  label: 4 - 6 km (AGL) Pressure-Weighted Storm-Relative Mean Wind V-Component
+  units: m s-1
+srw_9_11km_u:
+  label: 9 - 11 km (AGL) Pressure-Weighted Storm-Relative Mean Wind U-Component
+  units: m s-1
+srw_9_11km_v:
+  label: 9 - 11 km (AGL) Pressure-Weighted Storm-Relative Mean Wind V-Component
+  units: m s-1
+srw_anvil_u:
+  label: Anvil-Level Pressure-Weighted Storm-Relative Mean Wind U-Component
+  units: m s-1
+srw_anvil_v:
+  label: Anvil-Level Pressure-Weighted Storm-Relative Mean Wind V-Component
+  units: m s-1
+srw_eff_u:
+  label: Effective Pressure-Weighted Storm-Relative Mean Wind U-Component
+  units: m s-1
+srw_eff_v:
+  label: Effective Pressure-Weighted Storm-Relative Mean Wind V-Component
+  units: m s-1
+supercell_left_mover_u:
+  label: Bunker's Supercell Storm Motion (Left-Moving) U-Component
+  units: m s-1
+  standard_name: eastward_wind
+supercell_left_mover_v:
+  label: Bunker's Supercell Storm Motion (Left-Moving) V-Component
+  units: m s-1
+  standard_name: northward_wind
+supercell_right_mover_u:
+  label: Bunker's Supercell Storm Motion (Right-Moving) U-Component
+  units: m s-1
+  standard_name: eastward_wind
+supercell_right_mover_v:
+  label: Bunker's Supercell Storm Motion (Right-Moving) V-Component
+  units: m s-1
+  standard_name: northward_wind
+uwin_10m:
+  label: 10m U-Wind Component
+  units: m s-1
+  standard_name: eastward_wind
+vwin_10m:
+  label: 10m V-Wind Component
+  units: m s-1
+  standard_name: northward_wind

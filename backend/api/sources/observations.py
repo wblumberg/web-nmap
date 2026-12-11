@@ -75,6 +75,24 @@ SHIP_DB = PointDBSource(
 )
 
 # METAR observations ingested via sao_ingest.py
+SHEF_DB = PointDBSource(
+    source_id_       = "SHEF",
+    label_           = "SHEF Weather / Hydrology",
+    source_type      = "OBS_SURFACE",
+    data_category    = "point_obs",
+    default_selected = 1,
+    timeline_hours   = 48,
+    binflag          = True,
+    before_minutes   = 60,
+    after_minutes    = 0,
+    # Sensors report at different times; do not discard a stage sample just
+    # because a rain gauge at the same site updated five minutes later.
+    use_most_recent_filter = False,
+    most_recent_by   = 'station_id',
+    return_age       = True,
+)
+
+
 SAO_DB = PointDBSource(
     source_id_       = "SAO",
     label_           = "METAR",

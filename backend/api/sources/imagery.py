@@ -15,26 +15,30 @@ DATA_ROOT = Path(os.environ.get("WEBNMAP_DATA_ROOT", "/data/store/"))
 ################################################################################
 
 
-# MRMS Products to include in the catalog, with corresponding zarr variable names and labels
-_MRMS_PRODUCTS = {
-    #"MergedBaseReflectivityQC_00.50": ("CREF_low", "Base Refl QC 0.5°"),
-    "MergedBaseReflectivityQC":       ("MergedBaseReflectivityQC", "Reflectivity QC"),
-    #"MergedReflectivityQCComposite":  ("CREF_qc",  "Merged Refl QC Composite"),
-}
+from ..mrms_catalog import PRODUCTS as MRMS_PRODUCTS, DISPLAY_REVISION
+
+_MRMS_PRODUCTS = {name: (name, spec['label']) for name, spec in MRMS_PRODUCTS.items()}
+
+
+class MRMSRasterSource(RasterSource):
+    """Preserve MRMS valid-time seconds instead of collapsing frames to minutes."""
+    def _make_key(self, valid_time):
+        return valid_time.strftime('%Y%m%d_%H%M%S') + '_' + DISPLAY_REVISION
+
 
 _MRMS_REGIONS = ["CONUS"]
 
 def _mrms_source(region: str, product_dir: str, zarr_var: str, label: str) -> RasterSource:
     """Construct an MRMS raster source declaration."""
-    source = RasterSource(
+    source = MRMSRasterSource(
         source_id_    = f"MRMS_{region}_{zarr_var}",
         label_        = f"MRMS {region} — {label}",
         data_dir      = DATA_ROOT / f"raster/mrms/{region}/{product_dir}",
-        filename_glob = f"data_*.zarr",
+        filename_glob = f"data_*_{DISPLAY_REVISION}.zarr",
         time_regex    = (
             rf"data_"
-            r"(?P<year>\d{4})(?P<month>\d{2})(?P<day>\d{2})."
-            r"(?P<hour>\d{2})(?P<minute>\d{2})(?P<second>\d{2})\.zarr"
+            r"(?P<year>\d{4})(?P<month>\d{2})(?P<day>\d{2})\."
+            rf"(?P<hour>\d{{2}})(?P<minute>\d{{2}})(?P<second>\d{{2}})_{DISPLAY_REVISION}\.zarr"
         ),
         source_type    = "RADAR_MOSAIC",
         data_category  = "gridded_imagery",
@@ -46,10 +50,24 @@ def _mrms_source(region: str, product_dir: str, zarr_var: str, label: str) -> Ra
     )
     # Opt-in while this large, frequently updating grid is benchmarked. Other
     # imagery and forecast sources remain on their established decode path.
+    source.incremental_inventory = True
+    source.variable_map = {zarr_var: zarr_var}
     source.zarr_decode_worker = True
+    # Keep float16 display buffers as-is; precision fallbacks remain float32.
+    source.zarr_preserve_native_dtype = True
     # Raster frames become GPU-resident after upload; retaining the decoded
     # field cache would keep (or later return) released CPU buffers.
     source.zarr_cache_decoded = False
+    # Keep compressed radar chunks on disk, as for GOES. GPU eviction must
+    # not turn every playback pass into another remote chunk transfer.
+    source.zarr_chunk_cache_enabled = True
+    source.zarr_chunk_cache_max_bytes = 768 * 1024 * 1024
+    source.zarr_chunk_cache_ttl_ms = 24 * 60 * 60 * 1000
+    # Bound radar texture residency just like satellite imagery. A ten-frame
+    # CONUS loop otherwise keeps every full-resolution texture on the GPU.
+    source.gpu_frame_budget_bytes = 1000 * 1024 * 1024
+    source.gpu_frame_max_frames = 32
+    source.gpu_upload_ahead_frames = 6
     return source
 
 MRMS_SOURCES: dict[str, RasterSource] = {
@@ -94,6 +112,7 @@ def _goes_source(sat_num: int, region: str, channel: str) -> RasterSource:
         zarr_transport=True,
 
     )
+    source.incremental_inventory = True
     # Large GOES frames are decompressed and converted away from the UI thread.
     source.zarr_decode_worker = True
     # Benchmark large GOES chunks serially. Concurrent browser downloads have
@@ -101,8 +120,8 @@ def _goes_source(sat_num: int, region: str, channel: str) -> RasterSource:
     # Keep this source-scoped so MRMS, forecast grids, and other transports
     # retain their existing concurrency defaults.
     source.zarr_stream_concurrency = 2
-    # Imagery is already stored in a GPU-compatible integer representation.
-    # Preserve it instead of manufacturing a float16 copy in the worker.
+    # Keep unpacked imagery in its native dtype; CF-packed imagery is decoded
+    # to physical float32 values in the browser worker.
     source.zarr_preserve_native_dtype = True
     # Raster products release their CPU arrays after texture upload; cached
     # decoded fields would otherwise point at released buffers.
@@ -112,7 +131,9 @@ def _goes_source(sat_num: int, region: str, channel: str) -> RasterSource:
     source.zarr_chunk_cache_enabled = True
     source.zarr_chunk_cache_max_bytes = 768 * 1024 * 1024
     source.zarr_chunk_cache_ttl_ms = 24 * 60 * 60 * 1000
-    source.gpu_frame_budget_bytes = 384 * 1024 * 1024
+    # Allow more GOES frames to remain resident to reduce playback reloads.
+    source.gpu_frame_budget_bytes = 1536 * 1024 * 1024
+    source.gpu_frame_max_frames = 64
     source.gpu_upload_ahead_frames = 6
     return source
 

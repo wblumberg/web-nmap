@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "scope": "Same-process local archive benchmark with OS filesystem caches; registration and cold scan of the current implementation, not an end-to-end HTTP startup benchmark. Compact JSON bytes are an inventory representation comparison, not process RSS.",
+  "registration": {
+    "seconds": 0.0014147700276225805,
+    "sources": 5,
+    "manifest_reads": 0
+  },
+  "cold_inventory": {
+    "seconds": 3.9962749190162867,
+    "sources": 5,
+    "manifest_reads": 6859,
+    "manifest_json_bytes_read": 407434274,
+    "retained_forecast_records": 6851,
+    "compact_record_json_bytes": 33305396
+  },
+  "unchanged_manifests_after_directory_invalidation": {
+    "seconds": 0.22389076906256378,
+    "manifest_reads": 0
+  }
+}

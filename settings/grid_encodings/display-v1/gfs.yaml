@@ -1,0 +1,72 @@
+# Numeric display-storage profile. Read dtype, units, scaling and missing-value rules together.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+fields:
+  geopotential_height_700hpa:
+    # Stored numeric type; Float16 is lossy unless the field is exactly representable.
+    dtype: float16
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    # Compression choices are separate from numeric precision and packing.
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    # Keep the established display interpretation while applying storage encoding.
+    preserve_display: true
+  temperature_700hpa:
+    dtype: float16
+    units: degree_Celsius
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  wind_u_700hpa:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  wind_v_700hpa:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  temperature_2m:
+    dtype: float16
+    units: degree_Celsius
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  pressure_msl:
+    dtype: float16
+    units: hPa
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  precipitation_run_total:
+    dtype: float16
+    units: mm
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  surface_cape:
+    dtype: float16
+    units: J kg-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true

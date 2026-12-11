@@ -1,0 +1,43 @@
+[Unit]
+Description=WebNMAP Zarr sync (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/gblumberg/dev/web-nmap
+EnvironmentFile=/etc/webnmap/zarr-sync/%i.env
+ExecStart=/usr/bin/env bash -lc '
+  set -euo pipefail
+  export PYTHONPATH=${PYTHONPATH:-/home/gblumberg/dev/web-nmap}
+  args=(
+    --base-url "$ZARR_SYNC_BASE_URL"
+    --output-dir "$ZARR_SYNC_OUTPUT_DIR"
+    --workers "${ZARR_SYNC_WORKERS:-12}"
+    --timeout "${ZARR_SYNC_TIMEOUT:-60}"
+    --log-level "${ZARR_SYNC_LOG_LEVEL:-INFO}"
+  )
+
+  if [[ -n "${ZARR_SYNC_VARIABLES:-}" ]]; then
+    args+=(--variables "$ZARR_SYNC_VARIABLES")
+  fi
+
+  if [[ "${ZARR_SYNC_VERIFY_REMOTE:-0}" == "1" ]]; then
+    args+=(--verify-remote)
+  fi
+
+  if [[ "${ZARR_SYNC_FORCE:-0}" == "1" ]]; then
+    args+=(--force)
+  fi
+
+  python -m backend.ingest_pipelines.forecasts.zarr_sync.run "${args[@]}"
+'
+
+User=ldm
+Group=ldm
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,7 @@
 import {
     buildPointFrames,
     normalizePointPolicy,
+    pointRangeEndIso,
     pointRangeForFrames,
 } from '../domain/pointFrames.js';
 import { fetchLightningAgeFrameInWorker, fetchLightningAgeFramesInWorker } from './lightningAgeWorkerClient.js';
@@ -22,13 +23,14 @@ export async function fetchLivePointFrame({
     const frameSpecs = [{frameKey, centerMs}];
     const requestPolicy = normalizePointPolicy(pointPolicy);
     const range = pointRangeForFrames(frameSpecs, requestPolicy);
+    const endIso = pointRangeEndIso(range.endMs, productSuite);
     if (productSuite.live_point_worker === 'lightning-age') {
         try {
             return await fetchLightningAgeFrameInWorker({
                 sourceId,
                 fields: dataKeys,
                 startIso: new Date(range.startMs).toISOString(),
-                endIso: new Date(range.endMs).toISOString(),
+                endIso,
                 centerMs,
                 frameSpecs,
                 beforeMinutes: requestPolicy.beforeMinutes,
@@ -48,7 +50,7 @@ export async function fetchLivePointFrame({
         sourceId,
         dataKeys,
         new Date(range.startMs),
-        new Date(range.endMs),
+        productSuite.point_range_minute_resolution ? endIso : new Date(range.endMs),
         {
             queryParams,
             limit: productSuite.point_range_page_size ?? productSuite.point_range_limit,

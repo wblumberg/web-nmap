@@ -1,0 +1,36 @@
+# Runs against python -m tools.load_testing.fixture_server on loopback.
+# Tiny synthetic bodies validate the harness; they do not measure API capacity.
+version: 1
+concurrency: 2
+timeout_seconds: 5
+think_seconds: [1, 2]
+scenarios:
+  - name: fixture-frame
+    stages:
+      - name: metadata
+        requests:
+          - name: fixture/metadata
+            path: /api/v1/zarr/LOAD_TEST_FIXTURE/20261210_0000/.zmetadata
+            kind: json
+            json_keys: [zarr_consolidated_format, metadata]
+            reuse: true
+      - name: frame-chunks
+        requests:
+          - name: fixture/temperature
+            path: /api/v1/zarr/LOAD_TEST_FIXTURE/20261210_0000/temperature/0.0.0
+            kind: binary
+            min_bytes: 16
+            reuse: true
+          - name: fixture/pressure
+            path: /api/v1/zarr/LOAD_TEST_FIXTURE/20261210_0000/pressure/0.0.0
+            kind: binary
+            min_bytes: 16
+            reuse: true
+      - name: replay-already-loaded-frame
+        pause_seconds: 0.1
+        requests:
+          - name: fixture/temperature
+            path: /api/v1/zarr/LOAD_TEST_FIXTURE/20261210_0000/temperature/0.0.0
+            kind: binary
+            min_bytes: 16
+            reuse: true

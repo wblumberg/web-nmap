@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
+
+vi.mock('autumnplot-gl-extensions', () => ({ GeometryComponent: class {} }));
 
 import {geometryContainsPoint} from '../domain/dataProducts/alerts.js';
 

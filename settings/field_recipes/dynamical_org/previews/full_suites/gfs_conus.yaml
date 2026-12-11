@@ -1,0 +1,604 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+dataset_id: noaa-gfs-forecast-virtual
+source_id: DYNAMICAL_GFS
+label: GFS · virtual
+mode: deterministic
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours:
+- 0
+- 6
+- 12
+# Minimum source members required by this recipe.
+minimum_members: 1
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 0.8
+max_output_gib: 8
+resolve_inputs: true
+product_suite: requested-v1
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  geopotential_height_925hpa:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    # Native coordinate selections; pressure coordinate units must match the source.
+    selectors:
+      pressure_level: 925
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    scale: 1
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - identity
+    label: 925-mb Heights
+    style: height
+  temperature_925hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 925
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 925-mb Temperature
+    style: temperature
+  wind_u_925hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 925
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 925-mb U Wind
+    style: wind_component
+  wind_v_925hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 925
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 925-mb V Wind
+    style: wind_component
+  geopotential_height_850hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: 850-mb Heights
+    style: height
+  temperature_850hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 850-mb Temperature
+    style: temperature
+  wind_u_850hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 850-mb U Wind
+    style: wind_component
+  wind_v_850hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 850-mb V Wind
+    style: wind_component
+  geopotential_height_700hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: 700-mb Heights
+    style: height
+  temperature_700hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 700-mb Temperature
+    style: temperature
+  wind_u_700hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 700-mb U Wind
+    style: wind_component
+  wind_v_700hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 700-mb V Wind
+    style: wind_component
+  geopotential_height_500hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: 500-mb Heights
+    style: height
+  temperature_500hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 500-mb Temperature
+    style: temperature
+  wind_u_500hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 500-mb U Wind
+    style: wind_component
+  wind_v_500hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 500-mb V Wind
+    style: wind_component
+  geopotential_height_300hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: 300-mb Heights
+    style: height
+  temperature_300hpa:
+    source: temperature
+    input_units: degree_Celsius
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 300-mb Temperature
+    style: temperature
+  wind_u_300hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 300-mb U Wind
+    style: wind_component
+  wind_v_300hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 300
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 300-mb V Wind
+    style: wind_component
+  geopotential_height_200hpa:
+    source: geopotential_height
+    input_units: m
+    group: pressure_level
+    selectors:
+      pressure_level: 200
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: 200-mb Heights
+    style: height
+  wind_u_200hpa:
+    source: wind_u
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 200
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 200-mb U Wind
+    style: wind_component
+  wind_v_200hpa:
+    source: wind_v
+    input_units: m s-1
+    group: pressure_level
+    selectors:
+      pressure_level: 200
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 200-mb V Wind
+    style: wind_component
+  temperature_2m:
+    source: temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 2-m Temperature
+    style: temperature
+  composite_reflectivity:
+    source: composite_reflectivity
+    input_units: dBZ
+    units: dBZ
+    scale: 1
+    statistics:
+    - identity
+    label: Composite Reflectivity
+    style: reflectivity
+  derived_radar_reflectivity_1000m:
+    source: derived_radar_reflectivity_1000m
+    input_units: dBZ
+    units: dBZ
+    scale: 1
+    statistics:
+    - identity
+    label: Derived Reflectivity · 1000 m
+    style: reflectivity
+  haines_index:
+    source: haines_index_surface
+    input_units: '1'
+    units: '1'
+    scale: 1
+    statistics:
+    - identity
+    label: Surface Haines Index
+    style: haines
+  storm_motion_u:
+    source: u_component_storm_motion_6000_0m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: Storm Motion U · 0–6 km
+    style: wind_component
+  storm_motion_v:
+    source: v_component_storm_motion_6000_0m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: Storm Motion V · 0–6 km
+    style: wind_component
+  bulk_wind_difference_10m_500hpa_u:
+    derive: difference
+    inputs:
+      upper:
+        source: wind_u
+        input_units: m s-1
+        group: pressure_level
+        selectors:
+          pressure_level: 500
+      lower:
+        source: wind_u_10m
+        input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 10-m to 500-mb Wind Difference U
+    style: wind_component
+  bulk_wind_difference_10m_500hpa_v:
+    derive: difference
+    inputs:
+      upper:
+        source: wind_v
+        input_units: m s-1
+        group: pressure_level
+        selectors:
+          pressure_level: 500
+      lower:
+        source: wind_v_10m
+        input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 10-m to 500-mb Wind Difference V
+    style: wind_component
+  dewpoint_2m:
+    source: dew_point_temperature_2m
+    input_units: degree_Celsius
+    units: degree_Celsius
+    scale: 1
+    statistics:
+    - identity
+    label: 2-m Dewpoint
+    style: dewpoint
+  precipitation_type:
+    derive: ptype_flags
+    inputs:
+      rain:
+        source: instantaneous_categorical_rain_surface
+        input_units: '1'
+      snow:
+        source: instantaneous_categorical_snow_surface
+        input_units: '1'
+      freezing_rain:
+        source: instantaneous_categorical_freezing_rain_surface
+        input_units: '1'
+      sleet:
+        source: instantaneous_categorical_ice_pellets_surface
+        input_units: '1'
+    units: '1'
+    scale: 1
+    statistics:
+    - identity
+    label: Precipitation Type
+    style: ptype
+    allow_missing_initialization: true
+  surface_cape:
+    source: convective_available_potential_energy_surface
+    input_units: J kg-1
+    valid_min: 0
+    units: J kg-1
+    scale: 1
+    statistics:
+    - identity
+    label: Surface-based CAPE
+    style: cape
+  precipitable_water:
+    source: precipitable_water_atmosphere
+    input_units: kg m-2
+    valid_min: 0
+    units: inch
+    scale: 0.03937007874015748
+    statistics:
+    - identity
+    label: Precipitable Water
+    style: pwat
+  tropopause_pressure:
+    source: pressure_tropopause
+    input_units: Pa
+    units: hPa
+    scale: 0.01
+    statistics:
+    - identity
+    label: Tropopause Pressure
+    style: tropopause
+  srh_0_3km:
+    source: storm_relative_helicity_3000_0m
+    input_units: m2 s-2
+    max_abs: 2000
+    units: m2 s-2
+    scale: 1
+    statistics:
+    - identity
+    label: 0–3 km SRH
+    style: srh
+  pressure_msl:
+    source: pressure_reduced_to_mean_sea_level
+    input_units: Pa
+    units: hPa
+    scale: 0.01
+    statistics:
+    - identity
+    label: Mean Sea Level Pressure
+    style: pressure
+  relative_humidity_2m:
+    source: relative_humidity_2m
+    input_units: percent
+    valid_min: 0
+    valid_max: 100
+    units: percent
+    scale: 1
+    statistics:
+    - identity
+    label: 2-m Relative Humidity
+    style: humidity
+  snow_depth:
+    source: snow_thickness_surface
+    input_units: m
+    valid_min: 0
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: Snow Depth
+    style: snow_depth
+  snow_water_equivalent:
+    source: snow_water_equivalent_surface
+    input_units: m
+    valid_min: 0
+    units: m
+    scale: 1
+    statistics:
+    - identity
+    label: Snow Water Equivalent
+    style: snow_water
+  precipitation_run_total:
+    source: total_precipitation_run_total_surface
+    input_units: kg m-2
+    valid_min: 0
+    units: mm
+    scale: 1
+    statistics:
+    - identity
+    label: Total Precipitation · Since Initialization
+    style: precipitation
+    allow_missing_initialization: true
+  precipitation_interval:
+    source: total_precipitation_surface
+    input_units: kg m-2
+    valid_min: 0
+    units: mm
+    scale: 1
+    statistics:
+    - identity
+    label: Precipitation · Native Interval
+    style: precipitation
+    allow_missing_initialization: true
+  precipitation_rate:
+    source: precipitation_rate_surface
+    input_units: kg m-2 s-1
+    valid_min: 0
+    units: mm h-1
+    scale: 3600
+    statistics:
+    - identity
+    label: Precipitation Rate · Instantaneous
+    style: precipitation_rate
+    allow_missing_initialization: true
+  wind_u_10m:
+    source: wind_u_10m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 10-m U Wind
+    style: wind_component
+  wind_v_10m:
+    source: wind_v_10m
+    input_units: m s-1
+    units: m s-1
+    scale: 1
+    statistics:
+    - identity
+    label: 10-m V Wind
+    style: wind_component
+  wind_gust:
+    source: wind_gust_surface
+    input_units: m s-1
+    valid_min: 0
+    units: knots
+    scale: 1.9438444924406046
+    statistics:
+    - identity
+    label: Surface Wind Gust
+    style: wind_speed
+    allow_missing_initialization: true
+  relative_humidity_850hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 850
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 850-mb relative humidity
+    style: humidity
+  relative_humidity_700hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 700
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 700-mb relative humidity
+    style: humidity
+  relative_humidity_500hpa:
+    source: relative_humidity
+    group: pressure_level
+    selectors:
+      pressure_level: 500
+    input_units: percent
+    units: percent
+    statistics:
+    - identity
+    label: 500-mb relative humidity
+    style: humidity
+unavailable_products: {}

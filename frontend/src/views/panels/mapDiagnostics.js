@@ -1,3 +1,4 @@
+import {helpAttributes as help, installDiagnosticHelp} from './mapDiagnosticsHelp.js';
 import {
     clearDiagnosticEvents,
     clearDiagnosticSnapshots,
@@ -9,13 +10,16 @@ import {
     recordBackendDiagnosticSnapshot,
     recordBackendDiagnosticPoll,
     getDiagnosticEvents,
+    getZarrDeliveryRequests,
     getDiagnosticSnapshot,
     getDiagnosticSnapshots,
     sampleDiagnosticSnapshot,
     subscribeDiagnostics,
 } from '../../services/mapDiagnostics.js';
+import {summarizeZarrDelivery} from '../../services/zarrDeliveryDiagnostics.js';
 
 let panel;
+let diagnosticHelp;
 let unsubscribe;
 let timer;
 let idleHandle;
@@ -47,12 +51,33 @@ function bytesLabel(bytes) {
 }
 
 function durationLabel(ms) {
-    if (!Number.isFinite(Number(ms))) return '—';
+    if (ms == null || !Number.isFinite(Number(ms))) return '—';
     return Number(ms) < 1000 ? `${Number(ms).toFixed(1)} ms` : `${(Number(ms) / 1000).toFixed(2)} s`;
 }
 
 function detailLabel(event) {
-    return [event.source, event.product, event.key, event.message].filter(Boolean).join(' · ') || '—';
+    return [event.source, event.product, event.frameKey ?? event.key, event.field, event.levelGroup,
+        event.operation, event.error || event.message].filter(Boolean).join(' · ') || '—';
+}
+
+function stageTimingLabel(event) {
+    if (event.type === 'catalog-request') {
+        const phases = event.resourceTiming?.phases || {};
+        return [['headers', event.headersMs], ['body', event.bodyReadMs], ['JSON', event.parseMs],
+            ['connection', phases.connectionMs], ['TTFB', phases.requestToFirstByteMs], ['download', phases.downloadMs]]
+            .map(([label, ms]) => `${label} ${durationLabel(ms)}`).join(' · ') +
+            (event.backendRequestId ? ` · request ${event.backendRequestId}` : '');
+    }
+    if (event.type === 'smoothing-complete') return `${event.smoothingBackend} · ${event.method}`;
+    if (event.type === 'contour-input-prepared') return `range ${durationLabel(event.rangeScanMs)} · smooth (${event.smoothingBackend || 'none'}) ${durationLabel(event.smoothingMs)} · queue ${durationLabel(event.queueMs)}`;
+    if (event.type === 'grid-diagnostics-prepared') return `smooth (${event.smoothingBackend || 'none'}) ${durationLabel(event.smoothingMs)} · compute (${event.computeBackend}) ${durationLabel(event.computeMs)}`;
+    if (event.type !== 'contour-prepared') return '—';
+    if (event.skipped) return `Skipped ${event.skippedLevelCount ?? 'all'} out-of-range levels · no worker job`;
+    const levels = event.requestedLevelCount == null ? '' : `${event.retainedLevelCount}/${event.requestedLevelCount} levels retained · `;
+    return levels + [['queue', event.queueMs], ['copy', event.dispatchCopyMs], ['dispatch', event.dispatchToWorkerMs],
+        ['init', event.initializationMs], [`smooth (${event.smoothingBackend || 'none'})`, event.smoothingMs],
+        ['levels', event.levelSelectionMs], ['compute', event.computeMs], ['return', event.returnMs],
+        ['unpack', event.unpackAndTransformMs]].map(([label, ms]) => `${label} ${durationLabel(ms)}`).join(' · ');
 }
 
 function downloadText(filename, text, mimeType) {
@@ -225,6 +250,14 @@ const BACKEND_CHARTS = [
     ]},
 ];
 
+// Metric cards refresh frequently; preserve keyboard inspection of a card.
+function renderSummary(selector, html) {
+    const element = panel.querySelector(selector);
+    const focusedKey = element.contains(document.activeElement) ? document.activeElement.dataset.mdHelp : null;
+    element.innerHTML = html;
+    if (focusedKey) element.querySelector(`[data-md-help="${focusedKey}"]`)?.focus({preventScroll: true});
+}
+
 function renderBackend() {
     const snapshots = getBackendDiagnosticSnapshots();
     const latest = snapshots.at(-1);
@@ -241,14 +274,38 @@ function renderBackend() {
     const latency = windowStats.latency_ms || {};
     const hitTotal = (cache.hits || 0) + (cache.misses || 0);
     const hitRate = hitTotal ? `${(cache.hits / hitTotal * 100).toFixed(1)}%` : 'n/a';
-    panel.querySelector('.md-backend-summary').innerHTML = `
-      <div><strong>${durationLabel(latency.average)}</strong><span>average latency</span></div>
-      <div><strong>${durationLabel(latency.p95)}</strong><span>p95 latency</span></div>
-      <div><strong>${latest.active_requests ?? 0}</strong><span>active requests</span></div>
-      <div><strong>${windowStats.error_count ?? 0}</strong><span>window errors</span></div>
-      <div><strong>${latest.instance_count ?? 1}</strong><span>backend processes</span></div>
-      <div><strong>${bytesLabel(cache.bytes)}</strong><span>server grid cache (${cache.entries ?? 0})</span></div>
-      <div><strong>${hitRate}</strong><span>grid cache hit rate</span></div>`;
+    const stackSamples = latest.event_loop?.stack_samples || [];
+    const indices = latest.inventory_snapshots || [];
+    const incrementalUpdates = indices.reduce((sum, item) => sum + (item.incremental_updates || 0), 0);
+    const indexUse = indices.length ? `${indices.reduce((sum, item) => sum + (item.hits || 0), 0)} / ${indices.reduce((sum, item) => sum + (item.scans || 0), 0)}` : '—';
+    panel.querySelector('.md-stall-stacks summary').textContent = `Event-loop stall stacks (${stackSamples.length} samples)`;
+    panel.querySelector('.md-stall-stacks pre').textContent = stackSamples.map(sample =>
+        `${new Date(sample.timestamp * 1000).toLocaleTimeString()} · process ${sample.backend_instance_id} · ` +
+        `overdue ${durationLabel(sample.overdue_ms)} · sampling gap ${durationLabel(sample.sampling_gap_ms)}\n` +
+        sample.threads.map(thread => `${thread.name}\n` + thread.stack.map(frame =>
+            `  ${frame.file}:${frame.line} ${frame.function}`).join('\n')).join('\n')
+    ).join('\n\n') || 'No stacks captured. Sampling can be delayed while C code holds Python’s GIL.';
+    const gcEvents = latest.garbage_collection?.recent || [];
+    panel.querySelector('.md-gc-pauses summary').textContent = `Garbage-collection pauses (${gcEvents.length} slow collections)`;
+    panel.querySelector('.md-gc-pauses pre').textContent = gcEvents.map(event =>
+        `${new Date(event.started_at * 1000).toLocaleTimeString()}–${new Date(event.timestamp * 1000).toLocaleTimeString()} · ` +
+        `${durationLabel(event.duration_ms)} · gen ${event.generation} · process ${event.backend_instance_id} · ` +
+        `${event.thread_name}${event.inventory ? ` · ${event.inventory.source}/${event.inventory.operation}` : ''}`
+    ).join('\n') || 'No collections of at least 10 ms recorded. Maxima cover the monitored process lifetime.';
+    renderSummary('.md-backend-summary', `
+      <div ${help('averageLatency')}><strong>${durationLabel(latency.average)}</strong><span>average latency</span></div>
+      <div ${help('p95Latency')}><strong>${durationLabel(latency.p95)}</strong><span>p95 latency</span></div>
+      <div ${help('activeRequests')}><strong>${latest.active_requests ?? 0}</strong><span>active requests</span></div>
+      <div ${help('windowErrors')}><strong>${windowStats.error_count ?? 0}</strong><span>window errors</span></div>
+      <div ${help('backendProcesses')}><strong>${latest.instance_count ?? 1}</strong><span>backend processes</span></div>
+      <div ${help('eventLoopDelay')}><strong>${durationLabel(latest.event_loop?.maximum_ms)}</strong><span>maximum event-loop delay</span></div>
+      <div ${help('inventoryScan')}><strong>${durationLabel(latest.inventory_scans?.recent?.[0]?.duration_ms)}</strong><span>slowest recent inventory scan</span></div>
+      <div ${help('inventoryReuse')}><strong>${indexUse}</strong><span>inventory queries / scans</span></div>
+      <div ${help('incrementalInventory')}><strong>${incrementalUpdates}</strong><span>incremental inventory events</span></div>
+      <div ${help('gcPause')}><strong>${durationLabel(latest.garbage_collection?.maximum_ms)}</strong><span>maximum GC pause (process lifetime)</span></div>
+      <div ${help('metadataCache')}><strong>${latest.grid_metadata_cache?.hits ?? 0} / ${latest.grid_metadata_cache?.misses ?? 0}</strong><span>grid metadata cache hits / misses</span></div>
+      <div ${help('gridCache')}><strong>${bytesLabel(cache.bytes)}</strong><span>server grid cache (${cache.entries ?? 0})</span></div>
+      <div ${help('gridHitRate')}><strong>${hitRate}</strong><span>grid cache hit rate</span></div>`);
     BACKEND_CHARTS.forEach((chart, index) => drawLineChart(panel.querySelector(`#md-backend-chart-${index}`), chart, snapshots));
     const allRequests = getBackendDiagnosticRequests();
     const instanceIds = [...new Set(allRequests.map(request => request.backend_instance_id).filter(Boolean))].sort();
@@ -322,11 +379,45 @@ function pollBackend() {
 }
 
 function setTab(tab) {
+    diagnosticHelp?.hide();
     activeTab = tab;
     panel.querySelectorAll('.md-tab').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     panel.querySelectorAll('.md-tab-panel').forEach(view => view.classList.toggle('active', view.dataset.tabPanel === tab));
     render();
     if (tab === 'backend' && !getBackendDiagnosticSnapshots().length) scheduleBackendPoll(0);
+}
+
+function renderDelivery() {
+    const requests = getZarrDeliveryRequests();
+    const summary = summarizeZarrDelivery(requests);
+    const labels = {
+        'cloudflare-cache': 'Cloudflare cache', 'browser-cache': 'Browser cache',
+        'metadata-memory': 'Metadata memory', indexeddb: 'IndexedDB',
+        network: 'Other HTTP response', unknown: 'Unconfirmed',
+    };
+    const cacheHelp = {'cloudflare-cache':'cloudflare', 'browser-cache':'browserCache', 'metadata-memory':'metadataMemory', indexeddb:'indexeddb', network:'otherHttp', unknown:'unconfirmed'};
+    renderSummary('.md-delivery-summary', Object.entries(labels).map(([key, label]) =>
+        `<div ${help(cacheHelp[key])}><strong>${summary.cacheSources[key] || 0}</strong><span>${label}</span></div>`).join(''));
+    panel.querySelector('.md-delivery-status').textContent = `${summary.observations} recorded Zarr observations · latest 100 below`;
+    const latestFrame = getDiagnosticEvents().filter(event => event.type === 'zarr-frame-ready' && event.metadataMode).at(-1);
+    const metadataLabels = {
+        consolidated: 'Consolidated index', 'individual-fallback': 'Individual metadata (index unavailable)',
+        'individual-virtual': 'Individual metadata (virtual forecast view)', 'frame-bundle': 'Frame bundle metadata',
+    };
+    panel.querySelector('.md-delivery-metadata').textContent = latestFrame
+        ? `Latest frame metadata: ${metadataLabels[latestFrame.metadataMode] || latestFrame.metadataMode}${latestFrame.metadataLoadMs > 0 ? ` · setup ${durationLabel(latestFrame.metadataLoadMs)}` : ''}`
+        : 'Load a Zarr product to see its metadata delivery mode.';
+    panel.querySelector('.md-delivery-requests tbody').innerHTML = requests.slice(-100).reverse().map(request => `
+      <tr><td title="${escapeHtml(request.origin)}${escapeHtml(request.path)}">${escapeHtml(request.path)}</td>
+      <td>${request.isBundle ? 'Bundle' : request.isChunk ? 'Chunk' : 'Metadata'}</td>
+      <td>${labels[request.cacheSource] || 'Unconfirmed'}</td><td>${escapeHtml(request.cfCacheStatus || '—')}</td>
+      <td>${request.ageSeconds == null ? '—' : `${request.ageSeconds} s`}</td>
+      <td>${escapeHtml([request.frameKey, request.field].filter(Boolean).join(' · '))}</td>
+      <td>${durationLabel(request.resourceTiming?.phases?.connectionMs)}</td>
+      <td>${durationLabel(request.resourceTiming?.phases?.requestToFirstByteMs)}</td>
+      <td>${durationLabel(request.resourceTiming?.phases?.downloadMs)}</td>
+      <td>${bytesLabel(request.responseBytes)}</td><td>${durationLabel(request.totalMs ?? request.headersMs)}</td></tr>`).join('') ||
+      '<tr><td colspan="11" class="md-empty">Load a Zarr product to collect delivery diagnostics</td></tr>';
 }
 
 function render() {
@@ -338,19 +429,20 @@ function render() {
     const pointCache = caches.point || {};
     const geometry = snapshot.geometry || {};
     const heap = snapshot.browserMemory?.usedJSHeapSize;
-    panel.querySelector('.md-summary').innerHTML = `
-      <div><strong>${snapshot.timelineFrames ?? 0}</strong><span>timeline frames</span></div>
-      <div><strong>${snapshot.layerFrames ?? 0}</strong><span>retained layer frames</span></div>
-      <div><strong>${bytesLabel(snapshot.cpuTypedArrayBytes)}</strong><span>mapped typed arrays</span></div>
-      <div><strong>${bytesLabel(snapshot.gpuResourceBytes)}</strong><span>estimated GPU textures (${snapshot.gpuResourceCount ?? 0})</span></div>
-      <div><strong>${bytesLabel(snapshot.cpuReleasedAfterUploadBytes)}</strong><span>CPU released after GPU upload</span></div>
-      <div title="Used only by protobuf/JSON gridded products. Zarr-transport products appear in the Zarr cache."><strong>${bytesLabel(fieldCache.bytes)}</strong><span>protobuf field cache (${fieldCache.entries ?? 0})</span></div>
-      <div><strong>${bytesLabel(zarrCache.bytes)}</strong><span>Zarr cache (${zarrCache.entries ?? 0})</span></div>
-      <div><strong>${bytesLabel(pointCache.bytes)}</strong><span>point/profile cache (${pointCache.entries ?? 0})</span></div>
-      <div><strong>${bytesLabel(snapshot.totalCacheBytes)}</strong><span>all reusable caches</span></div>
-      <div title="Estimated JS object graphs for retained GeoJSON frames, after adjacent-frame sharing."><strong>${bytesLabel(geometry.retainedBytes)}</strong><span>geometry objects (${geometry.featureCount ?? 0} features)</span></div>
-      <div title="Estimated duplicate geometry bytes avoided by reusing unchanged adjacent-frame features."><strong>${bytesLabel(geometry.sharedBytes)}</strong><span>shared geometry savings</span></div>
-      <div><strong>${heap == null ? 'n/a' : bytesLabel(heap)}</strong><span>JS heap</span></div>`;
+    renderSummary('.md-summary', `
+      <div ${help('timelineFrames')}><strong>${snapshot.timelineFrames ?? 0}</strong><span>timeline frames</span></div>
+      <div ${help('layerFrames')}><strong>${snapshot.layerFrames ?? 0}</strong><span>retained layer frames</span></div>
+      <div ${help('cpuArrays')}><strong>${bytesLabel(snapshot.cpuTypedArrayBytes)}</strong><span>retained typed arrays</span></div>
+      <div ${help('localFrames')}><strong>${snapshot.localFrameCache?.frameCount ?? 0}</strong><span>locally cached frames</span></div>
+      <div ${help('gpuMemory')}><strong>${bytesLabel(snapshot.gpuResourceBytes)}</strong><span>estimated GPU buffers/textures (${snapshot.gpuResourceCount ?? 0})${snapshot.unmeasuredGpuResources ? ` · ${snapshot.unmeasuredGpuResources} without size estimates` : ''}</span></div>
+      <div ${help('cpuReleased')}><strong>${bytesLabel(snapshot.cpuReleasedAfterUploadBytes)}</strong><span>CPU released after GPU upload</span></div>
+      <div ${help('fieldCache')}><strong>${bytesLabel(fieldCache.bytes)}</strong><span>protobuf field cache (${fieldCache.entries ?? 0})</span></div>
+      <div ${help('zarrCache')}><strong>${bytesLabel(zarrCache.bytes)}</strong><span>Zarr cache (${zarrCache.entries ?? 0})</span></div>
+      <div ${help('pointCache')}><strong>${bytesLabel(pointCache.bytes)}</strong><span>point/profile cache (${pointCache.entries ?? 0})</span></div>
+      <div ${help('transportCaches')}><strong>${bytesLabel(snapshot.totalCacheBytes)}</strong><span>field/transport caches</span></div>
+      <div ${help('geometry')}><strong>${bytesLabel(geometry.retainedBytes)}</strong><span>geometry objects (${geometry.featureCount ?? 0} features)</span></div>
+      <div ${help('geometrySavings')}><strong>${bytesLabel(geometry.sharedBytes)}</strong><span>shared geometry savings</span></div>
+      <div ${help('heap')}><strong>${heap == null ? 'n/a' : bytesLabel(heap)}</strong><span>JS heap</span></div>`);
 
     const layers = snapshot.layers || [];
     panel.querySelector('.md-layers tbody').innerHTML = layers.map(layer => `
@@ -374,7 +466,7 @@ function render() {
         const recent = allEvents.filter(event => {
             if (eventTypeFilter !== 'all' && event.type !== eventTypeFilter) return false;
             if (!needle) return true;
-            return [event.type, event.source, event.product, event.key, event.message]
+            return [event.type, event.source, event.product, event.frameKey ?? event.key, event.field, event.levelGroup, event.message]
                 .some(value => String(value ?? '').toLowerCase().includes(needle));
         }).slice(-150).reverse();
         panel.querySelector('.md-events tbody').innerHTML = recent.map(event => `
@@ -384,12 +476,14 @@ function render() {
             <td title="${escapeHtml(detailLabel(event))}">${escapeHtml(detailLabel(event))}</td>
             <td>${event.bytes == null ? '—' : bytesLabel(event.bytes)}${event.reclaimedBytes ? `<small class="md-reclaimed">reclaimed ${bytesLabel(event.reclaimedBytes)}</small>` : ''}</td>
             <td>${durationLabel(event.durationMs)}</td>
-          </tr>`).join('') || '<tr><td colspan="5" class="md-empty">No diagnostic events yet</td></tr>';
+            <td>${escapeHtml(stageTimingLabel(event))}</td>
+          </tr>`).join('') || '<tr><td colspan="6" class="md-empty">No diagnostic events yet</td></tr>';
         renderedEventKey = `${allEvents.length}:${newestEventId}:${eventTypeFilter}:${eventTextFilter}`;
     }
     panel.querySelector('.md-updated').textContent = `Updated ${new Date(snapshot.capturedAt).toLocaleTimeString()}`;
     if (activeTab === 'timeline') renderTimeline();
     if (activeTab === 'backend') renderBackend();
+    if (activeTab === 'delivery') renderDelivery();
 }
 
 function scheduleIdleSample() {
@@ -413,46 +507,58 @@ export const MapDiagnostics = {
         panel.className = 'hidden';
         panel.innerHTML = `
           <header><div><h2>Map Diagnostics</h2><div class="md-updated">Waiting for activity</div></div>
-            <div><button id="md-export-json" title="Export all samples, events, and summary statistics">Export JSON</button><button id="md-export-csv" title="Export timeline samples for plotting">Export CSV</button><button id="md-pause">Pause</button><button id="md-clear">Clear history</button><button id="md-close" aria-label="Close">×</button></div>
+            <div><button id="md-export-json" ${help('exportJson')}>Export JSON</button><button id="md-export-csv" ${help('exportCsv')}>Export CSV</button><button id="md-pause" ${help('pause')}>Pause</button><button id="md-clear" ${help('clear')}>Clear history</button><button id="md-close" aria-label="Close">×</button></div>
           </header>
           <div class="md-summary"></div>
           <nav class="md-tabs" aria-label="Diagnostic views">
-            <button class="md-tab active" data-tab="overview">Overview</button><button class="md-tab" data-tab="timeline">Timeline</button><button class="md-tab" data-tab="backend">Backend</button><button class="md-tab" data-tab="events">Events</button>
+            <button class="md-tab active" data-tab="overview">Overview</button><button class="md-tab" data-tab="timeline">Timeline</button><button class="md-tab" data-tab="backend">Backend</button><button class="md-tab" data-tab="delivery">Delivery</button><button class="md-tab" data-tab="events">Events</button>
           </nav>
           <div class="md-tab-panel active" data-tab-panel="overview"><div class="md-grid md-overview-grid">
-            <section><h3>Retained map layers</h3><div class="md-table-wrap md-layers"><table><thead><tr>
-              <th>Layer</th><th>Frames</th><th>CPU arrays</th><th>GPU textures</th><th>GPU resources</th>
+            <section><h3 ${help('layerFrames')}>Retained map layers</h3><div class="md-table-wrap md-layers"><table><thead><tr>
+              <th ${help('layer')}>Layer</th><th ${help('layerFrameCount')}>Frames</th><th ${help('cpuArrays')}>CPU arrays</th><th ${help('gpuMemory')}>GPU textures</th><th ${help('gpuResources')}>GPU resources</th>
             </tr></thead><tbody></tbody></table></div></section></div></div>
           <div class="md-tab-panel" data-tab-panel="timeline">
-            <div class="md-timeline-header"><span>Rolling 10-minute history</span><span class="md-history-status"></span></div>
+            <div class="md-timeline-header"><span ${help('history')}>Rolling 10-minute history</span><span class="md-history-status" ${help('history')}></span></div>
             <div class="md-charts">
-              <section><h3>Memory usage</h3><div class="md-chart-legend"><span style="--series:#ffcc66">JS heap</span><span style="--series:#68d5ff">CPU arrays</span><span style="--series:#e599f7">GPU textures</span><span style="--series:#51cf66">Geometry objects</span></div><canvas id="md-chart-0"></canvas><div class="md-chart-tooltip"></div></section>
-              <section><h3>Frames and GPU resources</h3><div class="md-chart-legend"><span style="--series:#e599f7">GPU resources</span><span style="--series:#74c0fc">Layer frames</span><span style="--series:#ffd43b">Timeline frames</span></div><canvas id="md-chart-1"></canvas><div class="md-chart-tooltip"></div></section>
-              <section><h3>Cache usage</h3><div class="md-chart-legend"><span title="Decoded protobuf/JSON fields; Zarr products do not use this cache" style="--series:#63e6be">Protobuf field</span><span style="--series:#da77f2">Zarr</span><span style="--series:#ff8787">Point/profile</span></div><canvas id="md-chart-2"></canvas><div class="md-chart-tooltip"></div></section>
-              <section class="md-latency-chart"><h3>Operation latency and lifecycle events</h3><div class="md-chart-legend"><span style="--series:#ff922b">Duration</span><span style="--series:#51cf66">Frame added</span><span style="--series:#ff6b6b">Frame purged</span><span style="--series:#74c0fc">Auto-update</span></div><canvas id="md-chart-latency"></canvas><div class="md-chart-tooltip"></div></section>
+              <section><h3 ${help('memoryChart')}>Memory usage</h3><div class="md-chart-legend"><span ${help('heap')} style="--series:#ffcc66">JS heap</span><span ${help('cpuArrays')} style="--series:#68d5ff">CPU arrays</span><span ${help('gpuMemory')} style="--series:#e599f7">GPU textures</span><span ${help('geometry')} style="--series:#51cf66">Geometry objects</span></div><canvas id="md-chart-0"></canvas><div class="md-chart-tooltip"></div></section>
+              <section><h3 ${help('framesChart')}>Frames and GPU resources</h3><div class="md-chart-legend"><span ${help('gpuResources')} style="--series:#e599f7">GPU resources</span><span ${help('layerFrames')} style="--series:#74c0fc">Layer frames</span><span ${help('timelineFrames')} style="--series:#ffd43b">Timeline frames</span></div><canvas id="md-chart-1"></canvas><div class="md-chart-tooltip"></div></section>
+              <section><h3 ${help('cacheChart')}>Cache usage</h3><div class="md-chart-legend"><span ${help('fieldCache')} style="--series:#63e6be">Protobuf field</span><span ${help('zarrCache')} style="--series:#da77f2">Zarr</span><span ${help('pointCache')} style="--series:#ff8787">Point/profile</span></div><canvas id="md-chart-2"></canvas><div class="md-chart-tooltip"></div></section>
+              <section class="md-latency-chart"><h3 ${help('latencyChart')}>Operation latency and lifecycle events</h3><div class="md-chart-legend"><span ${help('eventDuration')} style="--series:#ff922b">Duration</span><span ${help('frameAdded')} style="--series:#51cf66">Frame added</span><span ${help('framePurged')} style="--series:#ff6b6b">Frame purged</span><span ${help('autoUpdate')} style="--series:#74c0fc">Auto-update</span></div><canvas id="md-chart-latency"></canvas><div class="md-chart-tooltip"></div></section>
             </div>
+          </div>
+          <div class="md-tab-panel" data-tab-panel="delivery">
+            <div class="md-timeline-header"><span>Zarr chunks, metadata and bundles</span><span class="md-delivery-status" ${help('deliveryHistory')}></span></div>
+            <div class="md-summary md-delivery-summary"></div>
+            <p class="md-delivery-metadata" ${help('deliveryMetadata')}></p>
+            <p class="md-delivery-note">Cloudflare status and age can be retained by local caches. Delivery source uses browser timing when available; otherwise it stays unconfirmed. Cached backend IDs and timings describe the original response. Tiered-cache participation is not reported by these headers.</p>
+            <div class="md-table-wrap md-delivery-requests"><table><thead><tr>
+              <th ${help('deliveryObject')}>Object</th><th ${help('deliveryKind')}>Kind</th><th ${help('deliveredFrom')}>Delivered from</th><th ${help('cfStatus')}>CF status</th><th ${help('age')}>Age</th><th ${help('frameField')}>Frame / field</th><th ${help('connection')}>Connection</th><th ${help('deliveryTtfb')}>Request → first byte</th><th ${help('download')}>Download</th><th ${help('deliveryBytes')}>Bytes</th><th ${help('deliveryTotal')}>Total</th>
+            </tr></thead><tbody></tbody></table></div>
           </div>
           <div class="md-tab-panel" data-tab-panel="backend">
             <div class="md-timeline-header"><span>Application backend · Prometheus remains enabled</span><span class="md-backend-status">Waiting for backend…</span></div>
             <div class="md-backend-summary md-summary"></div>
+            <details class="md-stall-stacks"><summary ${help('stallStacks')}>Event-loop stall stacks</summary><pre></pre></details>
+            <details class="md-stall-stacks md-gc-pauses"><summary ${help('gcDetails')}>Garbage-collection pauses</summary><pre></pre></details>
             <div class="md-backend-content">
               <div class="md-backend-charts">
-                <section><h3>Request latency</h3><div class="md-chart-legend"><span style="--series:#74c0fc">Average</span><span style="--series:#ff922b">p95</span><span style="--series:#e599f7">TTFB p95</span></div><canvas id="md-backend-chart-0"></canvas><div class="md-chart-tooltip"></div></section>
-                <section><h3>Server grid cache</h3><div class="md-chart-legend"><span style="--series:#63e6be">Bytes</span></div><canvas id="md-backend-chart-1"></canvas><div class="md-chart-tooltip"></div></section>
-                <section><h3>Activity and errors</h3><div class="md-chart-legend"><span style="--series:#ffd43b">Active</span><span style="--series:#ff6b6b">Window errors</span></div><canvas id="md-backend-chart-2"></canvas><div class="md-chart-tooltip"></div></section>
+                <section><h3 ${help('backendLatencyChart')}>Request latency</h3><div class="md-chart-legend"><span ${help('averageLatency')} style="--series:#74c0fc">Average</span><span ${help('p95Latency')} style="--series:#ff922b">p95</span><span ${help('ttfbP95')} style="--series:#e599f7">TTFB p95</span></div><canvas id="md-backend-chart-0"></canvas><div class="md-chart-tooltip"></div></section>
+                <section><h3 ${help('gridCache')}>Server grid cache</h3><div class="md-chart-legend"><span ${help('gridCache')} style="--series:#63e6be">Bytes</span></div><canvas id="md-backend-chart-1"></canvas><div class="md-chart-tooltip"></div></section>
+                <section><h3 ${help('activityChart')}>Activity and errors</h3><div class="md-chart-legend"><span ${help('activeRequests')} style="--series:#ffd43b">Active</span><span ${help('windowErrors')} style="--series:#ff6b6b">Window errors</span></div><canvas id="md-backend-chart-2"></canvas><div class="md-chart-tooltip"></div></section>
               </div>
-              <section class="md-backend-request-section"><h3>Recent correlated requests <select id="md-backend-instance" aria-label="Filter requests by backend process"><option value="all">All processes</option></select></h3><div class="md-table-wrap md-backend-requests"><table><thead><tr><th>Time</th><th>Process</th><th>Request ID</th><th>Endpoint</th><th>Source</th><th>Status</th><th>TTFB</th><th>Total</th><th>Bytes</th></tr></thead><tbody></tbody></table></div></section>
+              <section class="md-backend-request-section"><h3 ${help('requestId')}>Recent correlated requests <select id="md-backend-instance" ${help('processFilter')} aria-label="Filter requests by backend process"><option value="all">All processes</option></select></h3><div class="md-table-wrap md-backend-requests"><table><thead><tr><th ${help('requestTime')}>Time</th><th ${help('process')}>Process</th><th ${help('requestId')}>Request ID</th><th ${help('endpoint')}>Endpoint</th><th ${help('source')}>Source</th><th ${help('status')}>Status</th><th ${help('backendTtfb')}>TTFB</th><th ${help('backendTotal')}>Total</th><th ${help('backendBytes')}>Bytes</th></tr></thead><tbody></tbody></table></div></section>
             </div>
           </div>
           <div class="md-tab-panel" data-tab-panel="events"><div class="md-grid md-events-grid">
-            <section><div class="md-events-header"><h3>Construction and update events</h3>
+            <section><div class="md-events-header"><h3 ${help('eventType')}>Construction and update events</h3>
               <div class="md-event-filters"><select id="md-event-type" aria-label="Filter diagnostic event type"><option value="all">All event types</option></select>
               <input id="md-event-search" type="search" placeholder="Filter source, frame, or message" aria-label="Filter diagnostic events"></div></div>
               <div class="md-table-wrap md-events"><table><thead><tr>
-              <th>Time</th><th>Event</th><th>Source / frame</th><th>Size</th><th>Duration</th>
+              <th ${help('eventTime')}>Time</th><th ${help('eventType')}>Event</th><th ${help('eventContext')}>Source / frame / field / level group</th><th ${help('eventSize')}>Size</th><th ${help('eventDuration')}>Duration</th><th ${help('eventStages')}>Stages</th>
             </tr></thead><tbody></tbody></table></div></section>
           </div></div>`;
         document.body.appendChild(panel);
+        diagnosticHelp = installDiagnosticHelp(panel);
         panel.querySelector('#md-close').addEventListener('click', () => this.close());
         panel.querySelector('#md-export-json').addEventListener('click', exportJson);
         panel.querySelector('#md-export-csv').addEventListener('click', exportCsv);
@@ -512,6 +618,7 @@ export const MapDiagnostics = {
         if (opening) render();
         if (opening) scheduleBackendPoll(0);
         if (!opening) {
+            diagnosticHelp?.hide();
             window.clearTimeout(backendTimer);
             window.clearTimeout(backendTimeout);
             backendAbort?.abort();
@@ -519,6 +626,7 @@ export const MapDiagnostics = {
         return opening;
     },
     close() {
+        diagnosticHelp?.hide();
         panel.classList.add('hidden');
         window.clearTimeout(backendTimer);
         window.clearTimeout(backendTimeout);
@@ -526,6 +634,7 @@ export const MapDiagnostics = {
         document.querySelector('#btn-map-diagnostics')?.classList.remove('active');
     },
     destroy() {
+        diagnosticHelp?.destroy();
         unsubscribe?.();
         window.clearTimeout(timer);
         if (idleHandle != null) window.cancelIdleCallback?.(idleHandle);

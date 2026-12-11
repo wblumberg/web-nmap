@@ -1,0 +1,387 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+# Executable jobs only. API sources and browser products are registered separately.
+jobs:
+- id: hrrr
+  module: backend.ingest_pipelines.forecasts.dynamical.run
+  category: forecasts
+  provider: NOAA / dynamical.org
+  # Delivery contract: stdin bytes or a completed file, not an API source identifier.
+  input: dynamical.org Icechunk forecast feeds
+  output: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+  mode: batch
+  status: active
+  runtime: dynamical
+  # Native CLI arguments in order; environment placeholders are expanded without a shell.
+  arguments:
+  - --model
+  - hrrr
+  guide: backend/ingest_pipelines/forecasts/dynamical/README_products.md
+  dry_run: true
+  preview: true
+- id: rrfs
+  module: backend.ingest_pipelines.forecasts.dynamical.run
+  category: forecasts
+  provider: NOAA / dynamical.org
+  input: dynamical.org Icechunk forecast feeds
+  output: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+  mode: batch
+  status: active
+  runtime: dynamical
+  arguments:
+  - --model
+  - rrfs
+  guide: backend/ingest_pipelines/forecasts/dynamical/README_products.md
+  dry_run: true
+  preview: true
+- id: gefs050
+  module: backend.ingest_pipelines.forecasts.dynamical.run
+  category: forecasts
+  provider: NOAA / dynamical.org
+  input: dynamical.org Icechunk forecast feeds
+  output: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+  mode: batch
+  status: active
+  runtime: dynamical
+  arguments:
+  - --model
+  - gefs050
+  guide: backend/ingest_pipelines/forecasts/dynamical/README_products.md
+  dry_run: true
+  preview: true
+- id: ifs_ens
+  module: backend.ingest_pipelines.forecasts.dynamical.run
+  category: forecasts
+  provider: ECMWF / dynamical.org
+  input: dynamical.org Icechunk forecast feeds
+  output: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+  mode: batch
+  status: active
+  runtime: dynamical
+  arguments:
+  - --model
+  - ifs_ens
+  guide: backend/ingest_pipelines/forecasts/dynamical/README_products.md
+  dry_run: true
+  preview: true
+- id: gfs
+  module: backend.ingest_pipelines.forecasts.dynamical.run
+  category: forecasts
+  provider: NOAA / dynamical.org
+  input: dynamical.org Icechunk forecast feeds
+  output: ${WEBNMAP_DYNAMICAL_PRODUCTS_ROOT:-/data/store/grid/dynamical}
+  mode: batch
+  status: active
+  runtime: dynamical
+  arguments:
+  - --model
+  - gfs
+  guide: backend/ingest_pipelines/forecasts/dynamical/README_products.md
+  dry_run: true
+  preview: true
+- id: surface
+  module: backend.ingest_pipelines.observations.surface.run
+  category: observations
+  provider: LDM surface reports
+  input: raw METAR/SYNOP/marine products or durable spool
+  output: 'TimescaleDB points: SAO / SHIP'
+  mode: spool / batch / drain
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/observations/surface/README.md
+  dry_run: true
+- id: lightning
+  module: backend.ingest_pipelines.observations.lightning.run
+  category: observations
+  provider: LDM ACAD/NLDN
+  input: ACAD files or durable spool
+  output: 'TimescaleDB points: LIGHTNING'
+  mode: batch / drain
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/observations/lightning/README.md
+  dry_run: true
+- id: lightning-spool
+  module: backend.ingest_pipelines.observations.lightning.spool
+  category: observations
+  provider: LDM ACAD/NLDN
+  input: framed LDM stdin
+  output: durable lightning spool
+  mode: spool
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/observations/lightning/README.md
+  dry_run: false
+- id: vad
+  module: backend.ingest_pipelines.observations.vad.run
+  category: observations
+  provider: NOAA NEXRAD LDM
+  input: /data/nexrad/NVW
+  output: 'TimescaleDB profiles: VAD_PROFILE'
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/observations/vad/README.md
+  dry_run: true
+- id: aircraft
+  module: backend.ingest_pipelines.observations.aircraft.run
+  category: observations
+  provider: FAA SWIM/ASDI
+  input: FAA_SWIM_RUN_CMD stream
+  output: 'TimescaleDB points: FAA_ASDI'
+  mode: stream
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/observations/aircraft/README.md
+  dry_run: false
+- id: alerts
+  module: backend.ingest_pipelines.observations.alerts.run
+  category: observations
+  provider: NWS CAP
+  input: NWS active-alert API or saved JSON
+  output: TimescaleDB alerts
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: true
+- id: lsr
+  module: backend.ingest_pipelines.observations.lsr.run
+  category: observations
+  provider: IEM/NWS
+  input: LSR HTTP feed
+  output: 'TimescaleDB points: LSR'
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: false
+- id: airnow
+  module: backend.ingest_pipelines.observations.airnow.run
+  category: observations
+  provider: AirNow
+  input: AirNow observation files/API
+  output: 'TimescaleDB points: AIRNOW'
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: false
+- id: ascat
+  module: backend.ingest_pipelines.observations.ascat.run
+  category: observations
+  provider: KNMI
+  input: ASCAT_FTP_* or explicit NetCDF files
+  output: 'TimescaleDB points: ASCAT'
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: true
+- id: recon
+  module: backend.ingest_pipelines.observations.recon.run
+  category: observations
+  provider: NOAA aircraft reconnaissance
+  input: external WEBNMAP_RECON_HELPER
+  output: 'TimescaleDB points: RECON'
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: false
+- id: synoptic
+  module: backend.ingest_pipelines.observations.synoptic.run
+  category: observations
+  provider: Synoptic
+  input: Synoptic input / credentials
+  output: TimescaleDB points
+  mode: batch
+  status: experimental
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: false
+- id: cyclones
+  module: backend.ingest_pipelines.observations.cyclones.run
+  category: observations
+  provider: ATCF
+  input: ATCF A-deck HTTP/files
+  output: TimescaleDB atcf_tracks
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/cyclone-tracks.md
+  dry_run: true
+- id: ensemble-tracker
+  module: backend.ingest_pipelines.forecasts.ensemble_tracker.run
+  category: forecasts
+  provider: NOAA NCEP NOMADS
+  input: Ensemble Tracker ATCF tracks (GEFS/CMCE/FENS/GFS/AIGEFS/AIGFS/HGEFS)
+  output: TimescaleDB atcf_tracks (ENSEMBLE_TRACKER)
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/cyclone-tracks.md
+  dry_run: true
+- id: goes
+  module: backend.ingest_pipelines.imagery.goes.run
+  category: imagery
+  provider: NOAA GOES ABI / LDM
+  input: filed ABI NetCDF products
+  output: ${WEBNMAP_DATA_ROOT:-/data/store}/raster/satellite
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/imagery/goes/README.md
+  dry_run: false
+- id: mrms
+  module: backend.ingest_pipelines.imagery.mrms.run
+  category: imagery
+  provider: NOAA MRMS / LDM
+  input: MRMS GRIB2 input tree
+  output: ${WEBNMAP_DATA_ROOT:-/data/store}/raster/mrms
+  mode: batch / watch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/imagery/mrms/README.md
+  dry_run: false
+- id: zarr-sync
+  module: backend.ingest_pipelines.forecasts.zarr_sync.run
+  category: forecasts
+  provider: configured remote Zarr server
+  input: --base-url
+  output: --output-dir
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/forecasts/zarr_sync/README.md
+  dry_run: false
+- id: grib
+  module: backend.ingest_pipelines.forecasts.grib.run
+  category: forecasts
+  provider: local forecast GRIB
+  input: explicit GRIB2 files
+  output: explicit local Zarr output
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/pipelines.md
+  dry_run: false
+- id: sfcoa-hrrr
+  module: backend.ingest_pipelines.analyses.sfcoa_hrrr.run
+  category: analyses
+  provider: NOAA SPC_POST
+  input: local SFCOA-HRRR NetCDF files or --fetch from NOMADS
+  output: ${WEBNMAP_DATA_ROOT:-/data/store}/grid/spc/sfcoa-hrrr
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: backend/ingest_pipelines/analyses/sfcoa_hrrr/README.md
+  dry_run: true
+- id: spc-refs
+  module: backend.ingest_pipelines.forecasts.spc_refs
+  category: forecasts
+  provider: NOAA / SPC
+  input: SPC REFS ensemble and GREFS/REFSCT probability Zarr stores, or local inputs
+  output: ${WEBNMAP_SPC_REFS_ROOT:-${WEBNMAP_DATA_ROOT:-/data/store}/grid/spc/refs}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments: []
+  guide: docs/spc-refs.md
+  dry_run: true
+  preview: false
+- id: snodas
+  module: backend.ingest_pipelines.gridded_guidance.run
+  category: analyses
+  provider: NOHRSC / NSIDC SNODAS
+  input: Public NOAA files or local provider inputs
+  output: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments:
+  - --product
+  - snodas
+  guide: backend/ingest_pipelines/gridded_guidance/README.md
+  dry_run: true
+  preview: false
+- id: snowfall
+  module: backend.ingest_pipelines.gridded_guidance.run
+  category: analyses
+  provider: NOHRSC National Gridded Snowfall Analysis
+  input: Public NOAA files or local provider inputs
+  output: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments:
+  - --product
+  - snowfall
+  guide: backend/ingest_pipelines/gridded_guidance/README.md
+  dry_run: true
+  preview: false
+- id: stage-iv
+  module: backend.ingest_pipelines.gridded_guidance.run
+  category: analyses
+  provider: NCEP Stage IV
+  input: Public NOAA files or local provider inputs
+  output: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments:
+  - --product
+  - stage-iv
+  guide: backend/ingest_pipelines/gridded_guidance/README.md
+  dry_run: true
+  preview: false
+- id: gtg
+  module: backend.ingest_pipelines.gridded_guidance.run
+  category: forecasts
+  provider: NCEP DAFS Graphical Turbulence Guidance
+  input: Public NOAA files or local provider inputs
+  output: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments:
+  - --product
+  - gtg
+  guide: backend/ingest_pipelines/gridded_guidance/README.md
+  dry_run: true
+  preview: false
+- id: icing
+  module: backend.ingest_pipelines.gridded_guidance.run
+  category: forecasts
+  provider: NCEP DAFS IFI and Current Icing Product
+  input: Public NOAA files or local provider inputs
+  output: ${WEBNMAP_GUIDANCE_ROOT:-/data/store/grid/guidance}
+  mode: batch
+  status: active
+  runtime: backend
+  arguments:
+  - --product
+  - icing
+  guide: backend/ingest_pipelines/gridded_guidance/README.md
+  dry_run: true
+  preview: false

@@ -10,7 +10,7 @@ export default {
     'mrms_cref': {
         label: 'MRMS Composite Reflectivity',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  MRMS Composite Reflectivity',
-        group: 'mrms_conus',
+        group: 'mrms_reflectivity',
         available_for: ['MRMS_CONUS_CREF'],
         data_keys: ['cref', 'ptype_mask'],
         make_layers(data, grid) {
@@ -46,7 +46,7 @@ export default {
         make_layers(data, grid) {
             const field = data.CMI;
 
-            // CMI is dequantized on the GPU to physical TOA reflectance. The
+            // CMI is decoded in the browser to physical TOA reflectance. The
             // ingest range is [0, 1.5], regardless of whether the backing Zarr
             // frame is legacy uint16 or current uint8 packed data.
             const N = 257;  // 257 levels → 256 color bins
@@ -119,7 +119,7 @@ export default {
         make_layers(data, grid) {
             const field = data.CMI;
 
-            // CMI is dequantized on the GPU to physical TOA reflectance. The
+            // CMI is decoded in the browser to physical TOA reflectance. The
             // ingest range is [0, 1.5], regardless of whether the backing Zarr
             // frame is legacy uint16 or current uint8 packed data.
             const N = 257;  // 257 levels → 256 color bins
@@ -180,33 +180,10 @@ export default {
     },
 
 
-    'mrms_base_refl_qc': {
-        label: 'MRMS Base Reflectivity QC',
-        title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  MRMS Merged Base Reflectivity QC',
-        group: 'mrms_conus',
-        available_for: ['MRMS_CONUS_MergedBaseReflectivityQC'],
-        data_keys: ['MergedBaseReflectivityQC'],
-        make_layers(data, grid) {
-            const field = data.MergedBaseReflectivityQC;
-            const raster = new apgl.Raster(field, { cmap: COLORMAPS['nws_reflectivity']});
-
-            const cb = apgl.makeColorBar(COLORMAPS['nws_reflectivity'], {
-                label: 'Base Reflectivity dBZ',
-                orientation: 'horizontal', tick_direction: 'bottom',
-                fontface: 'Trebuchet MS', 
-                ticks: [-20,-10, 0, 10, 20, 30, 40, 50, 60, 70],
-            });
-            return {
-                layers: [new apgl.PlotLayer('mrms_cref', raster)],
-                colorbar: [cb],
-            };
-        },
-    },
-
     'mrms_base_refl_qc_gray': {
         label: 'MRMS Base Reflectivity QC (Grayscale)',
         title: '{valid_YYYY}-{valid_MM}-{valid_DD}  {valid_HH}{valid_mm} UTC  MRMS Merged Base Reflectivity QC',
-        group: 'mrms_conus',
+        group: 'mrms_reflectivity',
         available_for: ['MRMS_CONUS_MergedBaseReflectivityQC'],
         data_keys: ['MergedBaseReflectivityQC'],
         make_layers(data, grid) {

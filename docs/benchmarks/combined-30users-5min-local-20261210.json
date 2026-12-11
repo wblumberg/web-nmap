@@ -1,0 +1,317 @@
+{
+  "date": "2026-12-10",
+  "mode": "combined-isolated",
+  "topology": "Canonical forecast Zarr and forecast-submission routes in one loopback API process, private PostgreSQL Unix socket",
+  "configured_duration_seconds": 330,
+  "steady_30_user_seconds": 300,
+  "participants": 30,
+  "same_api_process_verified": true,
+  "workload_sha256": "7cc84e29f71e99e4969cd4c6dc75e29fde0905edc8e19a7c9a58e08f463c3b5c",
+  "load_profile_sha256": "91f9e8c0c5d84cddacb3964ff9ac006cc80796817f6159d925962694ba3f72bc",
+  "weather_snapshot": {
+    "captured_objects": 33,
+    "captured_response_bytes": 6675676,
+    "source_origin": "http://localhost:5173"
+  },
+  "geometry": {
+    "contours_per_task": 3,
+    "responses_json_bytes": 30308,
+    "tasks": 3,
+    "vertices_per_contour": 129
+  },
+  "weather_results": {
+    "http_requests": 21252,
+    "http_failures": 0,
+    "consumed_response_body_bytes": 4299135344,
+    "observed_load_levels": [
+      {
+        "elapsed_seconds": 0.0,
+        "users": 5
+      },
+      {
+        "elapsed_seconds": 10.017,
+        "users": 10
+      },
+      {
+        "elapsed_seconds": 20.052,
+        "users": 20
+      },
+      {
+        "elapsed_seconds": 30.083,
+        "users": 30
+      }
+    ],
+    "latency": {
+      "GET": {
+        "all": {
+          "failures": 0,
+          "p50_ms": 2.066,
+          "p95_ms": 6.529,
+          "p99_ms": 22.209,
+          "samples": 21252
+        },
+        "during_forecast_workflows": {
+          "failures": 0,
+          "p50_ms": 13.979,
+          "p95_ms": 54.886,
+          "p99_ms": 72.211,
+          "samples": 132
+        },
+        "outside_forecast_workflows": {
+          "failures": 0,
+          "p50_ms": 2.062,
+          "p95_ms": 5.834,
+          "p99_ms": 17.256,
+          "samples": 21120
+        }
+      },
+      "SESSION": {
+        "all": {
+          "failures": 0,
+          "p50_ms": 18.109,
+          "p95_ms": 70.329,
+          "p99_ms": 160.583,
+          "samples": 644
+        },
+        "during_forecast_workflows": {
+          "failures": 0,
+          "p50_ms": 119.334,
+          "p95_ms": 248.725,
+          "p99_ms": 248.725,
+          "samples": 4
+        },
+        "outside_forecast_workflows": {
+          "failures": 0,
+          "p50_ms": 18.107,
+          "p95_ms": 61.363,
+          "p99_ms": 145.052,
+          "samples": 640
+        }
+      }
+    }
+  },
+  "forecast_results": {
+    "completed_receipts": 90,
+    "database_counts": {
+      "distinct_assignments": 3,
+      "distinct_submission_keys": 90,
+      "distinct_users": 30,
+      "drafts": 90,
+      "submissions": 90
+    },
+    "http_requests": 720,
+    "rounds": [
+      {
+        "round": 1,
+        "scheduled_seconds": 60.0,
+        "actual_start_seconds": 60.111,
+        "participants": 30,
+        "completed": 30,
+        "overlapping_weather_requests": 33,
+        "submit_start_skew_ms": 8.13,
+        "latency": {
+          "forecast/assignment": {
+            "p50_ms": 31.913,
+            "p95_ms": 40.525,
+            "p99_ms": 42.661,
+            "samples": 30
+          },
+          "forecast/idempotent-retry": {
+            "p50_ms": 118.658,
+            "p95_ms": 127.431,
+            "p99_ms": 130.645,
+            "samples": 30
+          },
+          "forecast/identity": {
+            "p50_ms": 23.432,
+            "p95_ms": 30.749,
+            "p99_ms": 31.133,
+            "samples": 30
+          },
+          "forecast/read-draft": {
+            "p50_ms": 84.204,
+            "p95_ms": 93.16,
+            "p99_ms": 93.887,
+            "samples": 30
+          },
+          "forecast/save-draft": {
+            "p50_ms": 261.192,
+            "p95_ms": 290.558,
+            "p99_ms": 290.776,
+            "samples": 30
+          },
+          "forecast/submit": {
+            "p50_ms": 252.035,
+            "p95_ms": 266.898,
+            "p99_ms": 267.872,
+            "samples": 30
+          },
+          "forecast/validate": {
+            "p50_ms": 121.871,
+            "p95_ms": 167.426,
+            "p99_ms": 169.159,
+            "samples": 30
+          },
+          "forecast/verify-receipt": {
+            "p50_ms": 54.866,
+            "p95_ms": 111.04,
+            "p99_ms": 115.29,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "round": 2,
+        "scheduled_seconds": 150.0,
+        "actual_start_seconds": 150.283,
+        "participants": 30,
+        "completed": 30,
+        "overlapping_weather_requests": 33,
+        "submit_start_skew_ms": 9.266,
+        "latency": {
+          "forecast/assignment": {
+            "p50_ms": 33.724,
+            "p95_ms": 37.489,
+            "p99_ms": 38.778,
+            "samples": 30
+          },
+          "forecast/idempotent-retry": {
+            "p50_ms": 93.208,
+            "p95_ms": 128.449,
+            "p99_ms": 134.58,
+            "samples": 30
+          },
+          "forecast/identity": {
+            "p50_ms": 20.985,
+            "p95_ms": 27.199,
+            "p99_ms": 28.203,
+            "samples": 30
+          },
+          "forecast/read-draft": {
+            "p50_ms": 53.173,
+            "p95_ms": 101.56,
+            "p99_ms": 104.426,
+            "samples": 30
+          },
+          "forecast/save-draft": {
+            "p50_ms": 295.14,
+            "p95_ms": 326.208,
+            "p99_ms": 344.403,
+            "samples": 30
+          },
+          "forecast/submit": {
+            "p50_ms": 237.783,
+            "p95_ms": 253.034,
+            "p99_ms": 253.966,
+            "samples": 30
+          },
+          "forecast/validate": {
+            "p50_ms": 117.139,
+            "p95_ms": 209.341,
+            "p99_ms": 218.962,
+            "samples": 30
+          },
+          "forecast/verify-receipt": {
+            "p50_ms": 87.418,
+            "p95_ms": 102.912,
+            "p99_ms": 103.12,
+            "samples": 30
+          }
+        }
+      },
+      {
+        "round": 3,
+        "scheduled_seconds": 240.0,
+        "actual_start_seconds": 240.442,
+        "participants": 30,
+        "completed": 30,
+        "overlapping_weather_requests": 66,
+        "submit_start_skew_ms": 10.571,
+        "latency": {
+          "forecast/assignment": {
+            "p50_ms": 36.249,
+            "p95_ms": 44.472,
+            "p99_ms": 44.482,
+            "samples": 30
+          },
+          "forecast/idempotent-retry": {
+            "p50_ms": 83.734,
+            "p95_ms": 119.466,
+            "p99_ms": 122.432,
+            "samples": 30
+          },
+          "forecast/identity": {
+            "p50_ms": 30.627,
+            "p95_ms": 37.856,
+            "p99_ms": 38.421,
+            "samples": 30
+          },
+          "forecast/read-draft": {
+            "p50_ms": 54.062,
+            "p95_ms": 62.15,
+            "p99_ms": 62.494,
+            "samples": 30
+          },
+          "forecast/save-draft": {
+            "p50_ms": 291.46,
+            "p95_ms": 333.453,
+            "p99_ms": 334.796,
+            "samples": 30
+          },
+          "forecast/submit": {
+            "p50_ms": 253.956,
+            "p95_ms": 263.66,
+            "p99_ms": 265.069,
+            "samples": 30
+          },
+          "forecast/validate": {
+            "p50_ms": 132.874,
+            "p95_ms": 216.918,
+            "p99_ms": 237.187,
+            "samples": 30
+          },
+          "forecast/verify-receipt": {
+            "p50_ms": 75.161,
+            "p95_ms": 114.47,
+            "p99_ms": 122.696,
+            "samples": 30
+          }
+        }
+      }
+    ]
+  },
+  "api_resources": {
+    "cpu_seconds": 12.44,
+    "first_rss_bytes": 161349632,
+    "last_rss_bytes": 189415424,
+    "maximum_rss_bytes": 189808640
+  },
+  "percentile_method": "Nearest rank of sanitized client timing samples; forecasts are summarized per 30-person round",
+  "overlap_definition": "Weather requests whose start/end interval intersects draft preparation through receipt verification, including idempotency probes",
+  "cleanup": "Load generator exited; API process terminated; private PostgreSQL stopped. Temporary files retained privately.",
+  "limitations": [
+    "Captured weather served through the canonical forecast Zarr route in the same API process; snapshot source resolution replaces live inventories.",
+    "Local generated human JWTs with real signature/claim validation, not Cloudflare login/network.",
+    "Local HTTP only; excludes browser rendering, Cloudflare, and operational watchers.",
+    "Synthetic nested polygons and a rectangular region; not a full capacity guarantee.",
+    "Generator and server share a development host; no production capacity guarantee.",
+    "Snapshot files and application caches were warmed by verification.",
+    "Only four complete journeys and 132 GETs overlapped forecast workflows; their tail percentiles have small samples.",
+    "RSS sampled roughly once per loop, with gaps during forecast bursts; short peaks may be missed.",
+    "CPU covers the API process only, excluding PostgreSQL and the generator.",
+    "Isolated stack omits webpack and the main API middleware/watchers; timings are not a direct speedup over the prior webpack run.",
+    "Regression checks finished before this clean run; an earlier overlapping run was discarded."
+  ],
+  "artifacts": {
+    "report": ".cache/load_testing/combined-30users-5min.json",
+    "request_samples": "/tmp/webnmap-forecast-load-2hza33rg/weather-samples.jsonl",
+    "resources": "/tmp/webnmap-forecast-load-2hza33rg/resources.json",
+    "snapshot": "/tmp/webnmap-forecast-load-2hza33rg/weather/snapshot.json",
+    "weather_csv": "/tmp/webnmap-forecast-load-2hza33rg/weather-load_stats.csv",
+    "weather_delivery": "/tmp/webnmap-forecast-load-2hza33rg/weather-delivery.json",
+    "weather_html": "/tmp/webnmap-forecast-load-2hza33rg/weather-load.html"
+  },
+  "commands": [
+    "/opt/miniforge3/envs/webnmap/bin/python -m tools.load_testing.isolated_forecasts --participants 30 --vertices 128 --weather-workload .cache/load_testing/rrfs-shared-2026121016.json --weather-origin http://localhost:5173 --confirm-weather-origin http://localhost:5173 --load-python /tmp/webnmap-load-testing-20261210/bin/python --load-profile settings/load_testing/30_users_soak.yaml --burst-at 60 150 240 --report .cache/load_testing/combined-30users-5min.json"
+  ]
+}

@@ -23,6 +23,7 @@ New endpoints added:
   GET /api/v1/catalog/sources                    (unchanged)
 """
 
+import asyncio
 from datetime import datetime, timezone, timedelta
 from typing import Any, Optional
 
@@ -32,6 +33,7 @@ from ..readers import get_reader
 from ..sources.registry import SOURCES, get_source
 from ..services.catalog_inventory import list_times_cached, most_recent_cached
 from ..services.dataset_status import get_dataset_status
+from ..sources.types.inventory_io import run_inventory_io
 
 router = APIRouter(tags=["Catalog"])
 
@@ -40,7 +42,7 @@ router = APIRouter(tags=["Catalog"])
 
 @router.get("/status")
 async def dataset_status(
-    refresh: bool = Query(False, description="Bypass the short-lived status cache"),
+    refresh: bool = Query(False, description="Start a background refresh; return the last snapshot immediately"),
 ):
     """Check availability and freshness of every configured dataset."""
     return await get_dataset_status(force=refresh)
@@ -54,6 +56,8 @@ async def list_sources():
     The JavaScript side calls this once on startup to populate the source
     selection UI and to know which endpoints to use for each source.
     """
+    await asyncio.gather(*(run_inventory_io(source, source.refresh_inventory)
+        for source in SOURCES.values() if hasattr(source, 'refresh_inventory')))
     return {
         "sources": [
             {
@@ -68,6 +72,8 @@ async def list_sources():
                 "regions": getattr(src, 'regions', []),
                 "source_group"  : getattr(src, 'source_group', src.source_id),  # for UI grouping, defaults to source_id
                 "endpoint_type" : getattr(src, 'endpoint_type', 'gridded'),
+                "track_filters" : getattr(src, 'track_filters', False),
+                "contour_products": getattr(src, 'contour_products', {}),
                 "zarr_transport": getattr(src, 'zarr_transport', False),
                 "zarr_decode_worker": getattr(src, 'zarr_decode_worker', False),
                 "zarr_stream_concurrency": getattr(src, 'zarr_stream_concurrency', None),
@@ -77,6 +83,7 @@ async def list_sources():
                 "zarr_chunk_cache_max_bytes": getattr(src, 'zarr_chunk_cache_max_bytes', None),
                 "zarr_chunk_cache_ttl_ms": getattr(src, 'zarr_chunk_cache_ttl_ms', None),
                 "gpu_frame_budget_bytes": getattr(src, 'gpu_frame_budget_bytes', None),
+                "gpu_frame_max_frames": getattr(src, 'gpu_frame_max_frames', None),
                 "gpu_upload_ahead_frames": getattr(src, 'gpu_upload_ahead_frames', None),
                 "binflag": getattr(src, 'binflag', False),
                 "before_minutes": getattr(src, 'before_minutes', None),
@@ -88,8 +95,12 @@ async def list_sources():
                 # (e.g. "mean_MSLMA") to the on-disk zarr array names without a
                 # server round-trip.  Empty dict means identity (name == zarr name).
                 "variable_map"  : getattr(src, 'variable_map', {}),
+                "unavailable_products": getattr(src, "unavailable_products", {}),
+                "product_suite": getattr(src, "product_suite", None),
+                "aliases": getattr(src, "aliases", []),
+                "forecast_inventory": getattr(src, "forecast_inventory", False),
             }
-            for src in SOURCES.values()
+            for src in SOURCES.values() if not getattr(src, "catalog_hidden", False)
         ]
     }
 
@@ -122,6 +133,7 @@ async def list_times(
         request,
         exclude_keys={"after", "before", "limit"},
     )
+
     times = await list_times_cached(
         source,
         after=after_dt,
@@ -199,6 +211,23 @@ async def nearest_time(
 
 # ─── Cycle listing (NWP forecast sources) ────────────────────────────────────
 
+@router.get('/{source_id}/track_options')
+async def track_options(request: Request, source_id: str, cycle: str | None = None):
+    try:
+        source = get_source(source_id)
+    except KeyError as error:
+        raise HTTPException(404, str(error))
+    if not getattr(source, 'track_filters', False):
+        raise HTTPException(400, 'This source does not provide cyclone tracks')
+    from backend.data_access.postgres.atcf_sql import query_track_options
+    params = dict(request.query_params)
+    if cycle:
+        try:
+            params['cycle'] = datetime.strptime(cycle, '%Y%m%d%H').replace(tzinfo=timezone.utc)
+        except ValueError:
+            raise HTTPException(400, 'Cycle must be YYYYMMDDHH')
+    return await query_track_options(source.source_id, params, engine=source._engine)
+
 @router.get("/{source_id}/cycles")
 async def list_cycles(
     request   : Request,
@@ -236,6 +265,18 @@ async def list_cycles(
     except KeyError as e:
         raise HTTPException(404, str(e))
 
+    if request.query_params.get('contour_product'):
+        from backend.contour_products import validate_product
+        from backend.data_access.postgres.model_contours import list_cycles as contour_cycles
+        product = request.query_params['contour_product']
+        try:
+            validate_product(source_id, product)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+        cycles = await contour_cycles(source_id, product, after=_parse_datetime(after) if after else None,
+            before=_parse_datetime(before) if before else None, limit=limit)
+        return {'source_id': source_id, 'count': len(cycles), 'cycles': cycles}
+
     if source.cycle_regex is None:
         raise HTTPException(
             400,
@@ -250,6 +291,10 @@ async def list_cycles(
         request,
         exclude_keys={"after", "before", "limit"},
     )
+
+    if hasattr(source, 'track_cycles'):
+        cycles = await source.track_cycles(after=after_dt, before=before_dt, limit=limit, params=passthrough)
+        return {'source_id': source_id, 'count': len(cycles), 'cycles': cycles}
 
     # Get all available times — we'll group them by cycle
     all_times = await list_times_cached(
@@ -276,8 +321,18 @@ async def list_cycles(
         fhrs = sorted([
             t.fhr for t in by_cycle[cycle_str] if t.fhr is not None
         ])
-        if not fhrs:
+        if hasattr(source, 'forecast_hours'):
+            from ..sources.types.forecast_model import variables_from
+            fhrs = await run_inventory_io(source, source.forecast_hours, cycle_str, variables_from(passthrough))
+            keys = [f"{cycle_str}_f{format(h, 'g').zfill(3)}" for h in fhrs]
+        elif not fhrs:
             fhrs = await _infer_fhrs_for_cycle(source, cycle_str, by_cycle[cycle_str])
+            keys = [f"{cycle_str}_f{str(h).zfill(3)}" for h in fhrs]
+        else:
+            keys = [t.key for t in sorted(by_cycle[cycle_str], key=lambda t: t.fhr if t.fhr is not None else float('inf'))
+                    if t.fhr is not None]
+        inventory = await run_inventory_io(source, source.cycle_inventory, cycle_str, variables_from(passthrough)) \
+            if hasattr(source, 'cycle_inventory') else {}
         cycle_dt = _parse_cycle(cycle_str)
         cycles_out.append({
             "cycle"      : cycle_str,
@@ -285,7 +340,9 @@ async def list_cycles(
             "fhr_count"  : len(fhrs),
             "fhr_min"    : min(fhrs) if fhrs else None,
             "fhr_max"    : max(fhrs) if fhrs else None,
-            "fhrs"       : fhrs,      # full list included here so /fhrs is one fewer call
+            "fhrs"       : fhrs,
+            "keys"       : keys,
+            **inventory,
         })
 
     return {
@@ -342,8 +399,8 @@ async def list_fhrs(
     request   : Request,
     source_id : str,
     cycle     : str,
-    fhr_min   : Optional[int] = Query(None, description="Only return fhrs >= this value"),
-    fhr_max   : Optional[int] = Query(None, description="Only return fhrs <= this value"),
+    fhr_min   : Optional[float] = Query(None, description="Only return fhrs >= this value"),
+    fhr_max   : Optional[float] = Query(None, description="Only return fhrs <= this value"),
 ):
     """
     List forecast hours available on disk for a specific model cycle.
@@ -377,6 +434,23 @@ async def list_fhrs(
     except KeyError as e:
         raise HTTPException(404, str(e))
 
+    if request.query_params.get('contour_product'):
+        from backend.contour_products import validate_product
+        from backend.data_access.postgres.model_contours import list_cycles as contour_cycles, parse_cycle
+        product = request.query_params['contour_product']
+        try:
+            validate_product(source_id, product)
+            init = parse_cycle(cycle)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+        cycles = await contour_cycles(source_id, product, after=init, before=init, limit=1)
+        if not cycles:
+            raise HTTPException(404, 'No stored contours for this run')
+        hours = [h for h in cycles[0]['fhrs'] if (fhr_min is None or h >= fhr_min) and (fhr_max is None or h <= fhr_max)]
+        return {**cycles[0], 'source_id': source_id, 'fhrs': hours, 'fhr_count': len(hours),
+            'fhr_min': min(hours) if hours else None, 'fhr_max': max(hours) if hours else None,
+            'keys': [f'{cycle}_f{h:g}' for h in hours]}
+
     if source.cycle_regex is None:
         raise HTTPException(400, f"'{source_id}' is not a forecast source")
 
@@ -385,6 +459,8 @@ async def list_fhrs(
         request,
         exclude_keys={"fhr_min", "fhr_max"},
     )
+    if getattr(source, 'track_filters', False):
+        passthrough = {**(passthrough or {}), 'cycle': cycle}
     all_times = await list_times_cached(source, limit=5000, params=passthrough)
 
     # The issue here with loading the GEM_RAP dataset is that the forecast hours are None because
@@ -392,7 +468,13 @@ async def list_fhrs(
     cycle_entries = [t for t in all_times if t.cycle == cycle]
     cycle_times = [t for t in cycle_entries if t.fhr is not None]
 
-    if cycle_times:
+    if hasattr(source, 'forecast_hours'):
+        from ..sources.types.forecast_model import variables_from
+        fhrs = await run_inventory_io(source, source.forecast_hours, cycle, variables_from(passthrough))
+        if fhr_min is not None:fhrs = [h for h in fhrs if h >= fhr_min]
+        if fhr_max is not None:fhrs = [h for h in fhrs if h <= fhr_max]
+        keys = [f"{cycle}_f{format(h, 'g').zfill(3)}" for h in fhrs]
+    elif cycle_times:
         # Apply fhr range filter
         if fhr_min is not None:
             cycle_times = [t for t in cycle_times if t.fhr >= fhr_min]
@@ -439,7 +521,7 @@ async def fhr_range(
     Lighter-weight version of /fhrs for the UI to determine slider range
     without receiving the full fhr list.
     """
-    result = await list_fhrs(request=request, source_id=source_id, cycle=cycle)
+    result = await list_fhrs(request=request, source_id=source_id, cycle=cycle, fhr_min=None, fhr_max=None)
     return {
         "source_id" : source_id,
         "cycle"     : cycle,
@@ -460,7 +542,7 @@ async def get_grid_info(
     variable  : Optional[str] = Query(None, description="Variable to inspect. "
                                             "Defaults to first variable in source."),
     cycle     : Optional[str] = Query(None, description="Model cycle (for forecast sources)"),
-    fhr       : Optional[int] = Query(None, description="Forecast hour (for forecast sources)"),
+    fhr       : Optional[float] = Query(None, description="Forecast hour (for forecast sources)"),
 ):
     """
     Return the grid descriptor for a source.
@@ -507,11 +589,34 @@ async def get_grid_info(
         exclude_keys={"key", "variable", "cycle", "fhr"},
     )
 
-    await list_times_cached(source, params=passthrough)
+    if variable and hasattr(source, 'forecast_grid'):
+        # Forecast manifests already contain the geometry. Resolve by field
+        # rather than decoding a data array or borrowing another field's grid.
+        selected_cycle = cycle
+        if key:
+            parsed = _parse_cycle(key.split('_f')[0].replace('_', ''))
+            if parsed is None:
+                raise HTTPException(404, f"Invalid forecast key '{key}'")
+            parsed_cycle = parsed.strftime('%Y%m%d%H')
+            if selected_cycle is not None and selected_cycle != parsed_cycle:
+                raise HTTPException(400, 'Forecast key and cycle disagree')
+            selected_cycle = parsed_cycle
+            if fhr is None and '_f' in key:
+                try:
+                    fhr = float(key.split('_f')[1])
+                except ValueError:
+                    raise HTTPException(404, f"Invalid forecast key '{key}'")
+        if selected_cycle is None:
+            latest = await most_recent_cached(source, params={**(passthrough or {}), 'variables': variable})
+            selected_cycle = latest.cycle if latest else None
+        grid = await run_inventory_io(source, source.forecast_grid, selected_cycle, variable, fhr) if selected_cycle else None
+        if grid is None:
+            raise HTTPException(404, f"No grid for '{source_id}' variable '{variable}' in cycle '{selected_cycle}'")
+        return {'source_id': source_id, 'key': key or selected_cycle, 'variable': variable, 'grid': grid}
 
     # Resolve key
     if key is None and cycle is not None and fhr is not None:
-        key = f"{cycle}_f{str(fhr).zfill(3)}"
+        key = f"{cycle}_f{format(fhr, 'g').zfill(3)}"
     if key is None:
         latest = await most_recent_cached(source, params=passthrough)
         if latest is None:
@@ -618,14 +723,15 @@ def _parse_datetime(s: str) -> datetime:
 
 
 def _parse_key(key: str) -> datetime | None:
-    """Parse key."""
-    k = key.replace("_", "")
-    for fmt in ("%Y%m%d%H%M", "%Y%m%d%H"):
-        try:
-            return datetime.strptime(k, fmt).replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-    return None
+    """Parse hour-, minute-, or second-resolution frame keys without truncation."""
+    k = key.removesuffix('_mrms2').replace('_', '')
+    fmt = {10: '%Y%m%d%H', 12: '%Y%m%d%H%M', 14: '%Y%m%d%H%M%S'}.get(len(k))
+    if fmt is None or not k.isdigit():
+        return None
+    try:
+        return datetime.strptime(k, fmt).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
 
 
 def _parse_cycle(cycle: str) -> datetime | None:
@@ -638,11 +744,13 @@ def _parse_cycle(cycle: str) -> datetime | None:
     return None
 
 
-async def _infer_fhrs_for_cycle(source, cycle: str, cycle_entries: list) -> list[int]:
+async def _infer_fhrs_for_cycle(source, cycle: str, cycle_entries: list) -> list[float]:
     """
     Infer forecast hours for a cycle from file contents when filenames do not
     encode fhr (e.g. one Zarr store per cycle with a time axis).
     """
+    if hasattr(source, 'forecast_hours'):
+        return await run_inventory_io(source, source.forecast_hours, cycle)
     path = next((t.path for t in cycle_entries if t.path is not None), None)
     if path is None:
         path = await source.get_path(cycle)
@@ -665,10 +773,10 @@ async def _infer_fhrs_for_cycle(source, cycle: str, cycle_entries: list) -> list
         print(f"[catalog] Could not infer fhrs for cycle '{cycle}' from '{path}': {e}")
         return []
 
-    unique: set[int] = set()
+    unique: set[float] = set()
     for h in fhrs:
         try:
-            unique.add(int(h))
+            unique.add(float(h) if float(h) % 1 else int(h))
         except (TypeError, ValueError):
             continue
     return sorted(unique)

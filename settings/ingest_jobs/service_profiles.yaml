@@ -1,0 +1,369 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+cleanup_interval: 1h
+# Profiles control execution; editing a profile does not install or start services.
+profiles:
+  hrrr:
+    pipeline: hrrr
+    # Service kind, storage layout, or retention target type as defined by this schema.
+    kind: batch
+    # Native CLI arguments in order; environment placeholders are expanded without a shell.
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - xarray
+    - dask
+    - dynamical_catalog
+    - pyproj
+    # Scheduled service interval; it does not change the upstream data cadence.
+    interval: 15min
+  rrfs:
+    pipeline: rrfs
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - xarray
+    - dask
+    - dynamical_catalog
+    - pyproj
+    interval: 15min
+  gefs050:
+    pipeline: gefs050
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - xarray
+    - dask
+    - dynamical_catalog
+    - pyproj
+    interval: 1h
+  ifs_ens:
+    pipeline: ifs_ens
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - xarray
+    - dask
+    - dynamical_catalog
+    - pyproj
+    interval: 1h
+  gfs:
+    pipeline: gfs
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - xarray
+    - dask
+    - dynamical_catalog
+    - pyproj
+    interval: 1h
+  surface:
+    pipeline: surface
+    kind: batch
+    arguments:
+    - drain
+    - --spool
+    - ${WEBNMAP_SURFACE_SPOOL:-/var/spool/webnmap/surface}
+    required_env:
+    - TIMESCALE_CONN
+    input_paths:
+    - ${WEBNMAP_SURFACE_SPOOL:-/var/spool/webnmap/surface}
+    required_modules:
+    - sqlalchemy
+    - asyncpg
+    - metpy
+    - pymetdecoder
+    interval: 1min
+  lightning:
+    pipeline: lightning
+    kind: batch
+    arguments:
+    - --spool
+    - ${WEBNMAP_LIGHTNING_SPOOL:-/var/spool/webnmap/lightning}
+    required_env:
+    - TIMESCALE_CONN
+    input_paths:
+    - ${WEBNMAP_LIGHTNING_SPOOL:-/var/spool/webnmap/lightning}
+    required_modules:
+    - sqlalchemy
+    - asyncpg
+    interval: 1min
+  vad:
+    pipeline: vad
+    kind: batch
+    arguments:
+    - --vad-dir
+    - ${WEBNMAP_VAD_INPUT_ROOT:-/data/nexrad/NVW}
+    required_env:
+    - TIMESCALE_CONN
+    input_paths:
+    - ${WEBNMAP_VAD_INPUT_ROOT:-/data/nexrad/NVW}
+    required_modules:
+    - metpy
+    - sqlalchemy
+    - asyncpg
+    interval: 1min
+  aircraft:
+    pipeline: aircraft
+    kind: stream
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - sqlalchemy
+    - asyncpg
+    executables:
+    - ${FAA_SWIM_RUN_CMD:-/home/gblumberg/ingest/faa_swim/bin/run}
+  alerts:
+    pipeline: alerts
+    kind: batch
+    arguments:
+    - --fetch
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - requests
+    - sqlalchemy
+    - asyncpg
+    interval: 2min
+  lsr:
+    pipeline: lsr
+    kind: batch
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - requests
+    - sqlalchemy
+    - asyncpg
+    interval: 5min
+  airnow:
+    pipeline: airnow
+    kind: batch
+    arguments:
+    - --hours
+    - '4'
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - requests
+    - sqlalchemy
+    - asyncpg
+    interval: 15min
+  ascat:
+    pipeline: ascat
+    kind: batch
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    - ASCAT_FTP_USERNAME
+    - ASCAT_FTP_PASSWORD
+    input_paths: []
+    required_modules:
+    - xarray
+    - sqlalchemy
+    - asyncpg
+    interval: 15min
+  recon:
+    pipeline: recon
+    kind: batch
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - sqlalchemy
+    - asyncpg
+    required_paths:
+    - ${WEBNMAP_RECON_HELPER:-/home/gblumberg/ingest/obs/recon/ingest_obs.py}
+    interval: 5min
+    note: Not working because the helper file doesn't exist.
+  synoptic:
+    pipeline: synoptic
+    kind: batch
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules: []
+    manual_arguments: true
+    note: Set arguments in settings/ingest_jobs/service_profiles.local.yaml before starting.
+  grib:
+    pipeline: grib
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules: []
+    manual_arguments: true
+    note: Set arguments in settings/ingest_jobs/service_profiles.local.yaml before starting.
+  zarr-sync:
+    pipeline: zarr-sync
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules: []
+    manual_arguments: true
+    note: Set arguments in settings/ingest_jobs/service_profiles.local.yaml before starting.
+  cyclones:
+    pipeline: cyclones
+    kind: batch
+    arguments: []
+    required_env:
+    - TIMESCALE_CONN
+    input_paths: []
+    required_modules:
+    - requests
+    - sqlalchemy
+    - asyncpg
+    interval: 1h
+  goes:
+    pipeline: goes
+    kind: batch
+    arguments:
+    - ${WEBNMAP_GOES_INPUT_ROOT}
+    - --output-root
+    - ${WEBNMAP_DATA_ROOT:-/data/store}
+    required_env:
+    - WEBNMAP_GOES_INPUT_ROOT
+    input_paths:
+    - ${WEBNMAP_GOES_INPUT_ROOT}
+    required_modules:
+    - netCDF4
+    - zarr
+    - numcodecs
+    interval: 1min
+  mrms:
+    pipeline: mrms
+    kind: stream
+    arguments:
+    - --input-root
+    - ${WEBNMAP_MRMS_INPUT_ROOT:-/data/incoming/mrms/CONUS}
+    - --output-root
+    - ${WEBNMAP_DATA_ROOT:-/data/store}
+    - --watch
+    required_env: []
+    input_paths:
+    - ${WEBNMAP_MRMS_INPUT_ROOT:-/data/incoming/mrms/CONUS}
+    required_modules:
+    - eccodes
+    - zarr
+    - numcodecs
+  lightning-spool:
+    pipeline: lightning-spool
+    kind: handoff
+    arguments: []
+    note: Invoked by LDM pqact with product bytes on stdin; start the lightning consumer instead.
+  spc-refs:
+    pipeline: spc-refs
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - requests
+    - numcodecs
+    - zarr
+    interval: 1h
+  sfcoa-hrrr:
+    pipeline: sfcoa-hrrr
+    kind: batch
+    arguments:
+    - --fetch
+    required_env: []
+    input_paths: []
+    required_modules:
+    - netCDF4
+    - numpy
+    - zarr
+    - numcodecs
+    - pyproj
+    - requests
+    interval: 5min
+  snodas:
+    pipeline: snodas
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - zarr
+    - numcodecs
+    - requests
+  snowfall:
+    pipeline: snowfall
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - zarr
+    - numcodecs
+    - requests
+    - netCDF4
+  stage-iv:
+    pipeline: stage-iv
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - zarr
+    - numcodecs
+    - requests
+    - eccodes
+    - pyproj
+    - grib2io
+  gtg:
+    pipeline: gtg
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - zarr
+    - numcodecs
+    - requests
+    - eccodes
+    - pyproj
+    - grib2io
+  icing:
+    pipeline: icing
+    kind: batch
+    arguments: []
+    required_env: []
+    input_paths: []
+    required_modules:
+    - numpy
+    - zarr
+    - numcodecs
+    - requests
+    - eccodes
+    - pyproj
+    - grib2io

@@ -55,14 +55,14 @@ time-indexed field uses a one-step time chunk and a full spatial chunk:
 Inspect an HREF store without changing it:
 
 ```bash
-conda run -n nmap_api python backend/api/ingest/rechunk_forecast_zarr.py \
+conda run -n nmap_api python -m tools.zarr.rechunk \
   --store /data/store/grid/href/<store>.zarr --dry-run
 ```
 
 Then remove `--dry-run` to rewrite that store. To process all HREF stores:
 
 ```bash
-conda run -n nmap_api python backend/api/ingest/rechunk_forecast_zarr.py \
+conda run -n nmap_api python -m tools.zarr.rechunk \
   --dirs /data/store/grid/href --workers 1
 ```
 

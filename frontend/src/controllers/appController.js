@@ -1,3 +1,11 @@
+import {createTimelinePlayback} from '../services/timelinePlayback.js';
+import {sourceSlot, sourceLoadIdentity, reconcileSourceSlots, setSourceLayerVisibility} from '../domain/sourceRetention.js';
+import {cycloneFrameRequest} from '../domain/cycloneTracks.js';
+import {createSourceCatalogRecovery} from '../services/sourceCatalogRecovery.js';
+import {adjustedPlaybackDwell, speedShortcutDirection} from '../domain/playbackSpeed.js';
+import {analysisRevisionFrame} from '../domain/analysisRevision.js';
+import {fieldTimingContext, tagFieldTiming} from '../services/fieldTimingContext.js';
+import {dateToFrameKey, frameKeyValidTime, sourceFrameValidTime} from '../domain/frameKeys.js';
 /**
  * appController.js — Main application orchestrator for web-nmap
  *
@@ -27,10 +35,9 @@
  * ═══════════════════════════════════════════════════════════════════════════
  *
  *   1. init() — called once on page load:
- *      ├── Fetch data source catalog from API
- *      ├── Group available products per source
  *      ├── Create the MapLibre map
- *      └── Wire up toolbar buttons + keyboard shortcuts
+ *      ├── Wire up toolbar buttons + keyboard shortcuts
+ *      └── Fetch catalog and group products without blocking the map
  *
  *   2. User clicks "Load Data" → opens LayerManager
  *      ├── User adds data sources (e.g., GFS, MESOANALYSIS_GRID)
@@ -64,6 +71,7 @@ import * as apgl from 'autumnplot-gl';
 window.apgl = apgl;
 
 import * as CatalogClient from '../services/api/catalogClient.js';
+import {productAvailableForSource} from '../domain/productAvailability.js';
 import * as DataClient    from '../services/api/dataClient.js';
 import {
     fetchAnalysisFieldsAuto,
@@ -75,23 +83,34 @@ import { makeApglGrid }   from '../domain/gridFactory.js';
 import {
     buildMultiLayers,
     buildProgressiveMultiLayers,
+    buildProgressiveComponentLayers,
     buildTemporalScatterometerLayers,
 } from '../domain/layerBuilder.js';
 import { getState, setState } from '../app/store.js';
 import { LayerManager }    from '../views/panels/productManager.js';
 import { ProductGen }      from '../views/panels/productGenView.js';
+import { initForecastAssignments } from '../views/panels/forecastAssignmentsView.js';
 import { DatasetStatus }   from '../views/panels/datasetStatus.js';
 import { MapDiagnostics }  from '../views/panels/mapDiagnostics.js';
 import { BasemapStyleView } from '../views/panels/basemapStyleView.js';
+import {initAccountStatus} from '../views/accountStatus.js';
 import { ProcedureManager } from '../views/panels/procedureManager.js';
 import { resolveTitle }    from '../domain/titleResolver.js';
 import {
     buildPointFrames,
     normalizePointPolicy,
+    pointRangeEndIso,
     pointRangeForFrames,
 } from '../domain/pointFrames.js';
 import { runRollingFramePipeline } from '../services/rollingFramePipeline.js';
+import {forecastPreparationOptions} from '../services/framePreparation.js';
+import {forecastFrameBundleOptions} from '../services/frameBundleOptions.js';
+import {componentPipelineOptions, runComponentFramePipeline} from '../services/componentFramePipeline.js';
+import {installRendererPerformance} from '../services/rendererPerformance.js';
+import {configureRrfsContourExperiment} from '../domain/dataProducts/rrfsContourExperiment.js';
 import { fetchLivePointFrame, fetchLightningAgeFramesInWorker } from '../services/livePointFrame.js';
+import {createLiveUpdateQueue} from '../services/liveUpdateQueue.js';
+import {shouldAppendLiveFrame} from '../services/liveTimelineSelection.js';
 import { orderSourcesForRendering } from '../domain/sourceRenderOrder.js';
 import {
     ensureGeometryDiagnostics,
@@ -119,8 +138,28 @@ import './timeMatcherController.js';
 let _map = null;
 
 // ── Active layers currently displayed on the map ──
+const _retainedSources = new Map();
+let _sourceSegmentSerial = 0;
+const _catalogRecovery = createSourceCatalogRecovery({
+    load: () => CatalogClient.listSources({timeoutMs: 30000}),
+    loading: () => setState({catalogStatus: 'loading', catalogError: null}),
+    ready: sources => {
+        const grouped = _buildGroupedProducts(sources);
+        setState({sources, grouped_products: grouped, catalogStatus: 'ready', catalogError: null});
+        window.NMAP_SOURCES = sources;
+        window.NMAP_GROUPED_PRODUCTS = grouped;
+    },
+    failed: error => {
+        setState({catalogStatus: 'error', catalogError: error.message});
+        console.warn('[NMAP] Catalog temporarily unavailable:', error.message);
+    },
+});
+let _sourceConfigurationLoading = false;
+let _loadingSourceContext = null;
+let _frameLoadProgress = null;
 let _activeMultiLayers = [];    // MultiPlotLayer instances added to the map
 let _layerControllers  = [];    // controller objects from buildMultiLayers()
+let _rendererPerformanceConfig = null;
 let _activeColorbars   = [];    // SVG colorbar elements
 /** @deprecated — use _layerControllers + getSampler() instead */ 
 let _activeSampler     = null;  // kept only for legacy non-progressive paths
@@ -137,11 +176,7 @@ let _frameKeys       = [];      // string[], parallel to _frameTimes
 let _currentFrameIdx = -1;      // index into _frameTimes / _frameKeys
 
 // ── Playback state ──
-let _playbackTimer      = null;
-let _loopEndTimeout     = null;    // setTimeout handle for end-of-loop pause
-let _playbackTickPending = false;
 let _playbackMode       = 'pause'; // 'pause' | 'loop-fwd' | 'loop-back' | 'rock'
-let _rockDirection      = 1;       // +1 = forward, -1 = backward
 let PLAY_INTERVAL_MS    = 100;     // ms between frames during playback
 let END_OF_LOOP_PAUSE_MS = 500;    // ms to hold at the last frame before wrapping
 const MIN_PLAY_INTERVAL_MS = 10;
@@ -200,6 +235,23 @@ let _autoUpdateSse      = null;
 let _autoUpdateActive   = false;
 let _autoUpdatePending  = new Set();
 let _autoUpdateQueue    = Promise.resolve();
+const _liveUpdates = createLiveUpdateQueue({
+    isVisible: () => document.visibilityState !== 'hidden',
+    isEnabled: () => _autoUpdateActive,
+    limit: () => (_currentLoadConfig?.numFrames ?? 10) * (_currentLoadConfig?.frameSkip ?? 1)
+        * Math.max(1, Math.ceil(((_currentLoadConfig?.frameSpacing?.intervalMinutes ?? 0) * 60000)
+            / (_currentLoadConfig?.frameSpacing?.nativeIntervalMs || 3600000))),
+    enqueue: task => {
+        _autoUpdateQueue = _autoUpdateQueue.catch(() => {}).then(task);
+    },
+    apply: payload => _applyNewDominantFrame(payload),
+    onError: (err, payload) => {
+        console.error('[NMAP] Auto-update error:', err);
+        recordDiagnostic('auto-update-error', {
+            source: payload?.source_id, key: payload?.key, message: err.message,
+        });
+    },
+});
 
 // Accumulates switch-to-render latency while the user plays through a loop.
 // A summary is emitted after every frame has reached a MapLibre render event.
@@ -232,6 +284,11 @@ const _escHtml = s => s
  * Call this once from main.js after the page loads.
  */
 export async function init() {
+    // Start module loading and codec compilation without holding up map setup.
+    import('../services/zarrDecodeWorkerClient.js').then(({warmZarrDecodeWorkers}) => warmZarrDecodeWorkers())
+        .then(timing => recordDiagnostic('zarr-decode-workers-warmed', timing))
+        .catch(error => recordDiagnostic('zarr-decode-workers-warmup-failed', {message: error.message}));
+    initAccountStatus();
     console.info('%c[NMAP]%c Initializing web-nmap...',
         'color:#55d46a;font-weight:bold', 'color:inherit');
 
@@ -239,7 +296,40 @@ export async function init() {
     // The marchingsquares.wasm binary (used for contour computation) must be
     // loaded from a known URL. We ship it in public/ so webpack-dev-server
     // serves it at '/'.
-    apgl.initAutumnPlot({ wasm_base_url: '/', contour_workers: Math.max(2, Math.min(navigator.hardwareConcurrency ?? 4, 8)) });
+    const packedContours = localStorage.getItem('webnmap.packedContours') !== 'off';
+    apgl.initAutumnPlot({ wasm_base_url: '/', contour_workers: packedContours ? 1 : Math.max(2, Math.min(navigator.hardwareConcurrency ?? 4, 8)) });
+    // Bulk contour output avoids millions of per-vertex WASM binding calls and
+    // nested-array worker copies. Keep the upstream path for comparison/fallback.
+    if (packedContours) {
+        const {installPackedContours, createPackedContourPool} = await import('autumnplot-gl-extensions');
+        const pool = createPackedContourPool({workerFactory: () => new Worker(new URL('../workers/appContour.worker.js', import.meta.url))});
+        installPackedContours(apgl.RawScalarField, {pool, getContext: fieldTimingContext,
+            onTiming: timing => recordDiagnostic('contour-prepared', timing),
+            onPrepared: (timing, field) => {
+                const smoothingId = timing.smoothingBackend ? `contour-smooth-${timing.jobId}` : timing.smoothingId ?? null;
+                if (smoothingId) tagFieldTiming(field, {...fieldTimingContext(field), smoothingId});
+                recordDiagnostic('contour-input-prepared', {...timing, smoothingId});
+                if (timing.smoothingBackend) recordDiagnostic('smoothing-complete', {...timing, smoothingId,
+                    durationMs: timing.smoothingMs, executionThread: 'worker', levelGroup: null});
+            }});
+        const warmupStarted = performance.now();
+        void pool.warmup().then(() => recordDiagnostic('contour-workers-warmed', {
+            durationMs: performance.now()-warmupStarted, workers: 2,
+        })).catch(error => recordDiagnostic('contour-warmup-error', {message: error.message}));
+    }
+    _rendererPerformanceConfig = {...await installRendererPerformance({apgl, storage: localStorage, record: recordDiagnostic}),
+        packedContours, contourWorkers: packedContours ? 2 : Math.max(2, Math.min(navigator.hardwareConcurrency ?? 4, 8))};
+    document.addEventListener('visibilitychange', () => {
+        const visible = document.visibilityState !== 'hidden';
+        recordDiagnostic('page-visibility', {state: document.visibilityState});
+        _layerControllers.forEach(controller => controller.setPreloadEnabled?.(
+            visible && !_sourceConfigurationLoading && _playbackMode !== 'pause'));
+        if (visible) _liveUpdates.flush();
+    });
+    const [{installRendererTiming}, {PolylineCollection}, {TextCollection}] = await Promise.all([
+        import('autumnplot-gl-extensions'), import('autumnplot-gl/lib/PolylineCollection.js'), import('autumnplot-gl/lib/TextCollection.js'),
+    ]);
+    installRendererTiming({PolylineCollection, TextCollection}, recordDiagnostic);
 
     // Cache DOM elements so we don't re-query the DOM on every frame step
     _frameTimeEl       = document.querySelector('#frame-time-value');
@@ -252,34 +342,15 @@ export async function init() {
     // Python equivalent:
     //     resp = requests.get('/api/v1/catalog/sources')
     //     sources = resp.json()['sources']
-    let sources = [];
-    try {
-        sources = await CatalogClient.listSources();
-        console.info('%c[NMAP]%c Loaded %d data source(s) from API',
-            'color:#55d46a;font-weight:bold', 'color:inherit', sources.length);
-    } catch (err) {
-        console.error('[NMAP] Failed to fetch data sources:', err);
-    }
+    // The basemap is served independently of the API. A stalled catalog must
+    // not prevent creating the map or registering its load handler.
+    setState({sources: [], grouped_products: {}, catalogStatus: 'loading', catalogError: null});
+    window.NMAP_SOURCES = [];
+    window.NMAP_GROUPED_PRODUCTS = {};
+    document.addEventListener('catalog-retry-request', () => _catalogRecovery.refresh({manual: true}));
+    const catalogReady = _catalogRecovery.refresh();
 
-    // ── Step 2: Group available products by source ──
-    //
-    // PRODUCT_SUITES is a dict of visualization configs (like GEMPAK restore files).
-    // Each product declares which sources it works with (via `available_for`).
-    //
-    // Result shape (like a Python dict of dicts):
-    //   { 'GFS': { 'basic': [product1, product2], 'instability': [...] },
-    //     'RAP': { 'basic': [...], 'shear': [...] }, ... }
-    const groupedProducts = _buildGroupedProducts(sources);
-
-    // ── Step 3: Store in global state + expose for debugging ──
-    setState({ sources, grouped_products: groupedProducts });
-    window.NMAP_SOURCES = sources;
-    window.NMAP_GROUPED_PRODUCTS = groupedProducts;
-
-    console.info('%c[NMAP]%c Products grouped by source:',
-        'color:#55d46a;font-weight:bold', 'color:inherit', groupedProducts);
-
-    // ── Step 4: Create the MapLibre GL map ──
+    // ── Step 2: Create the MapLibre GL map ──
     _map = new maplibregl.Map({
         container: 'map',
         style: '/styles/style.json',
@@ -305,7 +376,7 @@ export async function init() {
     BasemapStyleView.init(_map);
     _map.on('idle', _applyDataLayerOpacity);
 
-    // ── Step 5: Wire everything after the map's GL context is ready ──
+    // ── Step 3: Wire everything after the map's GL context is ready ──
     //
     // MapLibre fires 'load' once tiles are loaded and the GL context is
     // initialized. We must wait for this before adding any layers.
@@ -318,6 +389,7 @@ export async function init() {
                     ? new Date(_frameTimes[_currentFrameIdx].getTime()) : null
             ),
         });
+        initForecastAssignments(_map, ProductGen);
         DatasetStatus.init();
         setDiagnosticSnapshotProvider(_getFrameDiagnostics);
         MapDiagnostics.init();
@@ -325,6 +397,7 @@ export async function init() {
         _wireKeyboard();
         _updateFrameDisplay();
     });
+    await catalogReady;
 }
 
 
@@ -339,8 +412,15 @@ function _wireToolbar() {
     // When the user clicks "Apply", our _onLayerManagerApply() callback fires
     // with the full configuration (sources, dominant, frames).
     LayerManager.init();
+    document.addEventListener('source-visibility-change', event => {
+        _setSourceVisibility(event.detail.slotId, event.detail.visible);
+    });
     document.querySelector('#btn-load').addEventListener('click', () => {
-        LayerManager.open((config) => _onLayerManagerApply(config));
+        LayerManager.open((config) => _onLayerManagerApply(config), {
+            dominantId: _currentLoadConfig?.dominantId, frames: _frameTimes,
+            frameSkip: _currentLoadConfig?.frameSkip,
+            cycleTime: _currentLoadConfig?.sources.find(source => source.id === _currentLoadConfig.dominantId)?.cycleTime,
+        });
     });
 
     // Helper to wire a button click
@@ -394,7 +474,7 @@ function _wireToolbar() {
         const minV = target.min ?? slider.min ?? 1;
         const maxV = target.max ?? slider.max ?? 50;
         const prevMode = _playbackMode;
-        const wasPlaying = !!_playbackTimer;
+        const wasPlaying = _timelinePlayback.active;
         _setPlaybackDwell(_sliderToMs(val, minV, maxV), {syncSlider: false});
         document.getElementById('loop-speed-tooltip')?.classList.add('visible');
         console.info(`[NMAP] Playback speed set to ${PLAY_INTERVAL_MS} ms/frame (slider value: ${val}, range: ${minV}-${maxV})`);
@@ -525,8 +605,20 @@ async function _loadProcedureDefinition(definition) {
 
 function _wireKeyboard() {
     document.addEventListener('keydown', (ev) => {
+        const speedDirection = speedShortcutDirection(ev);
+        if (speedDirection) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const next = adjustedPlaybackDwell(PLAY_INTERVAL_MS, speedDirection);
+            if (next === PLAY_INTERVAL_MS) return;
+            const mode = _playbackMode;
+            _setPlaybackDwell(next);
+            document.getElementById('loop-speed-tooltip')?.classList.add('visible');
+            if (mode !== 'pause') {_stopPlayback(); _togglePlayback(mode);}
+            return;
+        }
         // Don't intercept typing in form fields
-        if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
+        if (ev.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
 
         switch (ev.code) {
             case 'Space':
@@ -554,7 +646,7 @@ function _wireKeyboard() {
                 _togglePlayback('loop-back');
                 break;
         }
-    });
+    }, true);
 }
 
 
@@ -575,138 +667,177 @@ function _wireKeyboard() {
 //   }
 //
 // What happens next:
-//   1. Clear old layers
-//   2. Normalize frame times
-//   3. For each source: fetch data → build MultiPlotLayers → add to map
-//   4. Set up colorbars, readout, start at newest frame
+// Retain unchanged source slots and their frames; load only missing time ranges.
+// Rebuild the loop when its dominant source/cycle changes.
 
-async function _onLayerManagerApply({ sources, dominantId, numFrames, frameSkip, frames }) {
-    const loadStarted = performance.now();
-    recordDiagnostic('map-load-start', {
-        message: `${sources.length} source(s), ${frames.length} frame(s)`,
-    });
-    console.group(
-        '%c[NMAP]%c Loading data — %d source(s), %d frame(s), dominant=%s',
-        'color:#55d46a;font-weight:bold', 'color:inherit',
-        sources.length, frames.length, dominantId
-    );
+function _onLayerManagerApply(configuration) {
+    // Share the mutation queue with live updates: a late SSE frame must not
+    // commit into a source while its slot is being removed or replaced.
+    const snapshot = {...configuration, sources: configuration.sources.map(source => ({...source,
+        entry: {...source.entry}, queryParams: source.queryParams ? {...source.queryParams} : null})),
+        frames: configuration.frames.map(frame => new Date(frame))};
+    const task = _autoUpdateQueue.catch(() => {}).then(() => _applySourceConfiguration(snapshot));
+    _autoUpdateQueue = task.catch(error => console.error('[NMAP] Source configuration failed:', error));
+    return task;
+}
 
-    // ── 1. Clear existing layers from the map ──
-    _clearActiveLayers();
+function _mountSourceLayer(layer, source) {
+    setSourceLayerVisibility(layer, source.visible !== false);
+    _map.addLayer(layer, 'coastline');
+}
 
-    // ── 1b. Save this configuration for auto-update reference ──
-    _currentLoadConfig = { sources, dominantId, numFrames };
-    _sourceUpdateState = [];
-    _autoUpdatePending.clear();
-
-    // ── 2. Normalize frame times ──
-    //
-    // LayerManager gives frames newest→oldest. We sort oldest→newest
-    // which is the natural timeline order for looping.
-    const sortedFrames = [...frames]
-        .map(t => (t instanceof Date) ? t : new Date(t))
-        .filter(d => Number.isFinite(d.getTime()))
-        .sort((a, b) => a.getTime() - b.getTime());
-
-    if (!sortedFrames.length) {
-        console.warn('[NMAP] No valid frame times — nothing to load');
-        console.groupEnd();
-        _updateFrameDisplay();
-        return;
+function _releaseSourceSegment(segment) {
+    segment.controllers.forEach(controller => controller.dispose?.());
+    for (const layer of segment.layers) {
+        if (_map.getLayer(layer.id)) _map.removeLayer(layer.id);
     }
+}
 
-    // Store the frame timeline
+function _syncRetainedSources() {
+    const ordered = orderSourcesForRendering(_currentLoadConfig?.sources ?? [], PRODUCT_SUITES)
+        .map(source => _retainedSources.get(sourceSlot(source))).filter(Boolean);
+    _activeMultiLayers = ordered.flatMap(group => group.layers);
+    _layerControllers = ordered.flatMap(group => group.controllers);
+    _activeColorbars = ordered.flatMap(group => group.colorbars);
+    _sourceUpdateState = ordered.map(group => group.liveState).filter(Boolean);
+    _activeSampler = null;
+    // moveLayer preserves GPU resources and restores the intended overlay stack
+    // even when a backfill's new layers were mounted after other sources.
+    for (const layer of _activeMultiLayers) {
+        if (_map.getLayer(layer.id)) _map.moveLayer(layer.id, 'coastline');
+    }
+    _applyDataLayerOpacity();
+}
+
+function _setSourceVisibility(slot, visible) {
+    const group = _retainedSources.get(String(slot));
+    if (!group) return;
+    group.setVisible(visible);
+    const source = _currentLoadConfig?.sources.find(item => sourceSlot(item) === String(slot));
+    if (source) source.visible = visible;
+    // A newly mounted segment is not in its retained group until preparation
+    // finishes. Include it when toggling visibility during an ongoing load.
+    for (const layer of _activeMultiLayers) {
+        if (layer.id.startsWith(`${slot}/`)) setSourceLayerVisibility(layer, visible);
+    }
+    if (_loadingSourceContext?.slot === String(slot)) {
+        for (const controller of _layerControllers.slice(_loadingSourceContext.controllerStart)) controller.sourceVisible = visible;
+    }
+    if (!_sourceConfigurationLoading) _syncRetainedSources();
+    _renderColorbars();
+    _setFrame(_currentFrameIdx);
+    if (_samplerPopupEl) _samplerPopupEl.classList.add('hidden');
+    _map.triggerRepaint();
+    document.dispatchEvent(new CustomEvent('source-visibility-updated', {detail: {slotId: String(slot), visible}}));
+}
+
+async function _applySourceConfiguration({sources, dominantId, numFrames, frameSkip, frameSpacing = null, frames}) {
+    const started = performance.now();
+    // Capture the old selection before replacing the timeline below. Retaining
+    // a loop when another product is added must keep its selected valid time.
+    const selectedTime = _frameTimes[_currentFrameIdx]?.getTime();
+    const sortedFrames = frames.filter(date => Number.isFinite(date.getTime())).sort((a, b) => a - b);
+    if (sources.length && !sortedFrames.length) return;
+    const previousDominant = _currentLoadConfig?.sources.find(source => source.id === _currentLoadConfig.dominantId);
+    const nextDominant = sources.find(source => source.id === dominantId);
+    const retainLoop = previousDominant && nextDominant
+        && sourceSlot(previousDominant) === sourceSlot(nextDominant)
+        && sourceLoadIdentity(previousDominant, _currentLoadConfig.dominantId) === sourceLoadIdentity(nextDominant, dominantId);
+    recordDiagnostic('map-load-start', {message: `${sources.length} source(s), ${sortedFrames.length} frame(s); ${retainLoop ? 'retaining loop' : 'new loop'}`});
+    if (!retainLoop) {_liveUpdates.clear(); _clearActiveLayers();}
+    _currentLoadConfig = {sources, dominantId, numFrames, frameSkip, frameSpacing};
     _frameTimes = sortedFrames;
-    // Create string keys for MultiPlotLayer indexing: "YYYYMMDD_HHMM"
-    _frameKeys = sortedFrames.map(d => _dateToKey(d));
-
-    console.info('Frame range: %s → %s (%d frames)',
-        sortedFrames[0].toISOString(),
-        sortedFrames[sortedFrames.length - 1].toISOString(),
-        sortedFrames.length
-    );
-
-    // ── 3. Show loading state ──
-    _setFrameDisplayText('Loading...');
-    setState({ ui: { loading: true, error: null } });
-
+    _frameKeys = sortedFrames.map(_dateToKey);
+    _currentFrameIdx = retainLoop && selectedTime != null
+        ? sortedFrames.reduce((best, date, index) => Math.abs(date.getTime() - selectedTime) < Math.abs(sortedFrames[best].getTime() - selectedTime) ? index : best, 0)
+        : Math.max(0, sortedFrames.length - 1);
+    const desiredFrameIdx = _currentFrameIdx;
+    _sourceConfigurationLoading = true;
+    const totalWork = sources.length * sortedFrames.length;
+    let completedWork = sources.reduce((sum, source) => {
+        const group = _retainedSources.get(sourceSlot(source));
+        if (group?.identity !== sourceLoadIdentity(source, dominantId)) return sum;
+        const keys = new Set(group.keys);
+        return sum + _frameKeys.filter(key => keys.has(key)).length;
+    }, 0);
+    _frameLoadProgress = {total: totalWork, complete: completedWork, label: 'Preparing sources…'};
+    _updateFrameDisplay();
+    setState({ui: {...getState().ui, loading: true, error: null}});
     try {
-        // ── 4. For each source, load data and build MultiPlotLayers ──
-        //
-        // Progressive loading: the first frame is added to the map
-        // immediately so the user sees data right away.  Remaining
-        // frames are fetched in batches and appended incrementally.
-        let firstFrameRendered = false;
-        const renderSources = orderSourcesForRendering(sources, PRODUCT_SUITES);
-        console.info('[NMAP] Render stack (bottom → top):', renderSources.map(src => ({
-            source: src.id,
-            product: src.productKey,
-        })));
-        for (const src of renderSources) {
-            const sourceStarted = performance.now();
-            recordDiagnostic('source-load-start', {
-                source: src.id, product: src.productKey,
-                message: `${sortedFrames.length} requested frame(s)`,
-            });
-            try {
-                await _loadAndBuildSource(src, sortedFrames, {
-                    onFirstFrame() {
-                        if (!firstFrameRendered) {
-                            firstFrameRendered = true;
-                            _renderColorbars();
-                            _setupReadout();
-                            _createTitleEl();
-                            _setFrame(0);
-                        }
-                    },
-                    onProgress(loaded, total) {
-                        _setFrameDisplayText(`Loading ${loaded}/${total} frames\u2026`);
-                    },
-                });
-                recordDiagnostic('source-load-complete', {
-                    source: src.id, product: src.productKey,
-                    durationMs: performance.now() - sourceStarted,
-                });
-            } catch (err) {
-                console.error(`[NMAP] Failed to load source "${src.id}":`, err);
-                recordDiagnostic('source-load-error', {
-                    source: src.id, product: src.productKey,
-                    durationMs: performance.now() - sourceStarted,
-                    message: err.message,
-                });
-            }
-        }
-
-        // ── 5. Final display refresh ──
-        _renderColorbars();
+        await reconcileSourceSlots({groups: _retainedSources,
+            sources: orderSourcesForRendering(sources, PRODUCT_SUITES), dominantId,
+            frames: sortedFrames, keyForTime: _dateToKey,
+            release: _releaseSourceSegment,
+            changed: () => {
+                _syncRetainedSources();
+                _renderColorbars();
+                _createTitleEl();
+                _setFrame(_currentFrameIdx);
+            },
+            load: async (source, missingFrames) => {
+                const workBeforeRun = completedWork;
+                _frameLoadProgress.label = `Loading ${source.name || source.id}…`;
+                _updateFrameDisplay();
+                const counts = [_activeMultiLayers.length, _layerControllers.length, _activeColorbars.length, _sourceUpdateState.length];
+                _loadingSourceContext = {slot: sourceSlot(source), controllerStart: counts[1], layerStart: counts[0]};
+                const updateVisibility = () => {
+                    for (const controller of _layerControllers.slice(counts[1])) {
+                        controller.sourceVisible = source.visible !== false;
+                        controller.setPreloadEnabled?.(false);
+                    }
+                };
+                const showAvailableFrame = () => {
+                    updateVisibility();
+                    if (!retainLoop && sourceSlot(source) === sourceSlot(nextDominant)) {
+                        const layers = _activeMultiLayers.slice(counts[0]);
+                        // Streaming responses can arrive out of order. Select
+                        // a frame actually uploaded, rather than assuming F0
+                        // (or the newest requested frame) is already available.
+                        const available = _frameKeys.map((key, index) => ({key, index}))
+                            .filter(({key}) => layers.some(layer => layer.fields?.get(key)?.ready));
+                        if (available.length) _currentFrameIdx = available.at(-1).index;
+                    }
+                    _setFrame(_currentFrameIdx);
+                };
+                const capture = () => ({layers: _activeMultiLayers.slice(counts[0]),
+                    controllers: _layerControllers.slice(counts[1]), colorbars: _activeColorbars.slice(counts[2]),
+                    states: _sourceUpdateState.slice(counts[3])});
+                try {
+                    await _loadAndBuildSource({...source, uid: `${sourceSlot(source)}/part-${++_sourceSegmentSerial}`}, missingFrames, {
+                        onFirstFrame: showAvailableFrame,
+                        onProgress(loaded, total) {
+                            _frameLoadProgress.complete = workBeforeRun + missingFrames.length * Math.min(1, (loaded || 0) / (total || missingFrames.length));
+                            showAvailableFrame();
+                        },
+                    });
+                    const segment = capture();
+                    if (!segment.states.length) {_releaseSourceSegment(segment); return null;}
+                    recordDiagnostic('source-load-complete', {source: source.id, product: source.productKey,
+                        message: `${missingFrames.length} missing frame(s) requested; existing frames retained`});
+                    return segment;
+                } catch (error) {
+                    _releaseSourceSegment(capture());
+                    recordDiagnostic('source-load-error', {source: source.id, product: source.productKey, message: error.message});
+                    console.error(`[NMAP] Failed to update source ${source.id}:`, error);
+                    return null;
+                } finally {
+                    completedWork += missingFrames.length;
+                    _frameLoadProgress.complete = completedWork;
+                    _loadingSourceContext = null;
+                }
+            },
+        });
+        if (!retainLoop) _currentFrameIdx = desiredFrameIdx;
         _setupReadout();
-
-        // ── 6. Jump to the newest frame ──
-        _setFrame(_frameTimes.length - 1);
-
-        console.info('[NMAP] Data load complete — %d MultiPlotLayer(s) active',
-            _activeMultiLayers.length);
-        console.info('[NMAP timing] Full data load pipeline complete', {
-            sources: sources.length,
-            frames: sortedFrames.length,
-            totalMs: +(performance.now() - loadStarted).toFixed(1),
-        });
-        recordDiagnostic('map-load-complete', {
-            durationMs: performance.now() - loadStarted,
-            message: `${sources.length} source(s), ${sortedFrames.length} frame(s)`,
-        });
-
-    } catch (err) {
-        console.error('[NMAP] Error during data load:', err);
-        setState({ ui: { loading: false, error: err.message } });
-        recordDiagnostic('map-load-error', {
-            durationMs: performance.now() - loadStarted, message: err.message,
-        });
+        _setFrame(_currentFrameIdx);
+        recordDiagnostic('map-load-complete', {durationMs: performance.now() - started,
+            message: `${sources.length} source(s), ${sortedFrames.length} selected frame(s)`});
     } finally {
-        setState({ ui: { loading: false, error: null } });
+        _sourceConfigurationLoading = false;
+        _frameLoadProgress = null;
+        _updateFrameDisplay();
+        setState({ui: {...getState().ui, loading: false}});
     }
-
-    console.groupEnd();
 }
 
 
@@ -725,6 +856,9 @@ async function _onLayerManagerApply({ sources, dominantId, numFrames, frameSkip,
  * @param {Date[]} frameTimes - sorted oldest → newest
  */
 async function _loadAndBuildSource(src, frameTimes, { onFirstFrame, onProgress } = {}) {
+    if (PRODUCT_SUITES[src.productKey]?.transport === 'stored_contours') {
+        return _loadGeometrySource(src, frameTimes, {onFirstFrame, onProgress});
+    }
     const endpointType = src.entry?.endpoint_type ?? 'gridded';
 
     switch (endpointType) {
@@ -780,7 +914,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
         return;
     }
 
-    const productSuite = PRODUCT_SUITES[productId];
+    const productSuite = configureRrfsContourExperiment(PRODUCT_SUITES[productId], src.id, productId, localStorage);
     const dataKeys = productSuite.data_keys;  // e.g. ['t2m'] or ['hght_500mb', 'ugrd_500mb', 'vgrd_500mb']
     const queryParams = _getSourceQueryParams(src, productSuite);
 
@@ -796,9 +930,18 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
     // The grid descriptor tells autumnplot-gl the coordinate system, resolution,
     // and extent of the data.  We convert it to an apgl Grid object.
     // This is cached internally by fetchGridInfoCached — the grid never changes.
-    const gridInfo = await CatalogClient.fetchGridInfoCached(src.id);
+    const setupStarted = performance.now();
+    const setupStage = async (stage, action) => {
+        const started = performance.now(), startedAtMs = Date.now();
+        try {return await action();}
+        finally {recordDiagnostic('source-setup-stage', {source: src.id, product: productId,
+            slot: src.uid, stage, message: stage, startedAtMs, completedAtMs: Date.now(),
+            durationMs: performance.now() - started});}
+    };
+    const gridInfo = await setupStage('grid-info', () => CatalogClient.fetchGridInfoCached(src.id,
+        productSuite.grid_variable ? {variable: productSuite.grid_variable} : {}));
     console.warn('[NMAP] gridInfo for', src.id, '=', JSON.stringify(gridInfo));
-    const grid = makeApglGrid(gridInfo);
+    const grid = await setupStage('grid-construction', () => makeApglGrid(gridInfo));
     console.warn('[NMAP] apgl grid =', grid, '| type:', grid?.constructor?.name);
 
     // ── Step C: Determine if this is a forecast or analysis source ──
@@ -813,14 +956,18 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
     // For the dominant source (or forecast sources): use catalog fhrs / TimeMatcher.
     // For secondary analysis/obs sources: use the server-side build_map endpoint
     // so window enforcement is consistent with what the timematch API returns.
+    const frameValidTimes = new Map();
     let frameToKey;   // Map<number(ms), string(apiKey)>
     if (isForecast && src.cycleTime) {
-        frameToKey = await _matchForecastFrames(src, frameTimes, queryParams);
+        frameToKey = await setupStage('time-matching', () => _matchForecastFrames(src, frameTimes, queryParams, frameValidTimes));
     } else if (isDominant) {
-        frameToKey = await _matchAnalysisFrames(src, frameTimes, queryParams);
+        frameToKey = await setupStage('time-matching', () => _matchAnalysisFrames(src, frameTimes, queryParams, frameValidTimes));
     } else {
-        frameToKey = await _matchFramesViaApi(src, frameTimes, queryParams);
+        frameToKey = await setupStage('time-matching', () => _matchFramesViaApi(src, frameTimes, queryParams, frameValidTimes));
     }
+
+    recordDiagnostic('source-setup-complete', {source: src.id, product: productId, slot: src.uid,
+        frameCount: frameToKey.size, durationMs: performance.now() - setupStarted});
 
     console.warn('[NMAP] frameToKey size =', frameToKey.size, '| entries:', [...frameToKey.entries()].slice(0, 5).map(([ms, k]) => `${new Date(ms).toISOString()} → ${k}`));
 
@@ -859,52 +1006,140 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
 
         // Ordered list of { fhr, frameKey } matching the frameEntries order
         const fhrMap = frameEntries.map(([frameMs]) => ({
-            fhr:      Math.round((frameMs - cycleMs) / 3_600_000),
+            fhr:      ((frameValidTimes.get(_dateToKey(new Date(frameMs))).getTime() - cycleMs) / 3_600_000),
             frameKey: _dateToKey(new Date(frameMs)),
         }));
-        const fhrs = fhrMap.map(f => f.fhr);
-        // Quick lookup: key from server response → our display key
-        const serverKeyToFrameKey = new Map(
-            fhrMap.map(f => [`${cycleStr}_f${String(f.fhr).padStart(3, '0')}`, f.frameKey])
-        );
+        const fhrs = [...new Set(fhrMap.map(f => f.fhr))];
+        // Multiple imagery scans can share one matched forecast hour.
+        const serverKeyToFrameKeys = new Map();
+        for (const frame of fhrMap) {
+            const serverKey = `${cycleStr}_f${String(frame.fhr).padStart(3, '0')}`;
+            if (!serverKeyToFrameKeys.has(serverKey)) serverKeyToFrameKeys.set(serverKey, []);
+            serverKeyToFrameKeys.get(serverKey).push(frame.frameKey);
+        }
 
         console.info(`[NMAP] Streaming ${fhrs.length} forecast frames for "${src.id}" cycle=${cycleStr}`);
 
         let progressive = null;
         let loaded = 0;
 
-        await streamForecastFramesAuto(
+        const preparationOptions = forecastPreparationOptions(src.id, localStorage);
+        const componentOptions = componentPipelineOptions(src.id, productId, localStorage);
+        const useComponents = Boolean(componentOptions.enabled && src.entry?.zarr_transport && productSuite.make_components);
+        const frameBundleOptions = {...forecastFrameBundleOptions(src.id, productId, localStorage, window.location.origin),
+            ...(useComponents ? {frameBundles: false} : {})};
+        const transportOrigin = frameBundleOptions.zarrTransportOrigin ?? window.location.origin;
+        recordDiagnostic('zarr-delivery-config', {source: src.id, product: productId,
+            frameBundles: frameBundleOptions.frameBundles,
+            frontendOrigin: window.location.origin, transportOrigin,
+            frontendProxyBypassed: transportOrigin !== window.location.origin,
+            mode: useComponents ? 'component-fields' : frameBundleOptions.frameBundles ? 'frame-bundle' : 'individual-chunks'});
+        const {preparationConcurrency} = preparationOptions;
+        const modelFrameCache = {
+            keys: fhrMap.map(frame => frame.frameKey),
+            gpuBytes: _rendererPerformanceConfig?.gpuCacheBytes || 192 * 1024 * 1024,
+            maxFrames: _rendererPerformanceConfig?.gpuCacheFrames || Infinity,
+            retainLocalFrames: true, maxLocalBytes: 96 * 1024 * 1024, uploadAhead: 2,
+            loadFrame: async frameKey => {
+                const validTime = frameValidTimes.get(frameKey);
+                if (!validTime) return null;
+                const fhr = (validTime.getTime() - cycleMs) / 3_600_000;
+                const result = await DataClient.fetchForecastFieldsAuto(src.id, dataKeys, cycleStr, fhr,
+                    gridInfo, src.entry, {queryParams, apglGrid: grid, ...frameBundleOptions, cacheResult: false});
+                return result.fields;
+            },
+        };
+        recordDiagnostic('renderer-optimization-config', {source: src.id, product: productId,
+            ..._rendererPerformanceConfig, gpuCacheEnabled: true,
+            visibility: document.visibilityState, hardwareConcurrency: navigator.hardwareConcurrency,
+            rendererReadinessAwaited: true});
+
+        if (useComponents) {
+            const started = performance.now();
+            progressive = buildProgressiveComponentLayers(productSuite, grid, namespace);
+            for (const layer of progressive.layers) _mountSourceLayer(layer, src);
+            _activeMultiLayers.push(...progressive.layers);
+            _layerControllers.push(progressive.controller);
+            if (progressive.colorbars?.length) _activeColorbars.push(...progressive.colorbars);
+            progressive.controller.configureFrameRing(modelFrameCache);
+            recordDiagnostic('component-pipeline-start', {source: src.id, product: productId,
+                frames: fhrMap.length, maxFrames: componentOptions.maxFrames,
+                fetchConcurrency: componentOptions.fetchConcurrency, frameBundles: false,
+                components: progressive.componentPlan.components.map(({id, dataKeys}) => ({id, dataKeys}))});
+            try {
+                await runComponentFramePipeline({
+                    frames: fhrMap, components: progressive.componentPlan.components,
+                    maxFrames: componentOptions.maxFrames, fetchConcurrency: componentOptions.fetchConcurrency,
+                    isCancelled: () => progressive.controller.disposed,
+                    fetchField: async ({fhr}, variable) => {
+                        const result = await DataClient.fetchForecastFieldsAuto(src.id, [variable], cycleStr, fhr,
+                            gridInfo, src.entry, {apglGrid: grid, ...frameBundleOptions,
+                                decodeWorker: true, cacheResult: false});
+                        return result.fields[variable];
+                    },
+                    prepareComponent: ({frameKey}, component, fields) => progressive.stageComponent(frameKey, component, fields),
+                    publishFrame: async ({frameKey}, fields) => {
+                        await progressive.commitComponentFrame(frameKey, fields);
+                        if (!loaded) {
+                            await progressive.ready();
+                            _activeSampler = progressive.controller.getSampler();
+                            recordDiagnostic('renderer-first-frame-ready', {source: src.id, key: frameKey,
+                                durationMs: performance.now() - started, componentPipeline: true});
+                            onFirstFrame?.();
+                        }
+                        loaded++;
+                        onProgress?.(loaded, totalFrames);
+                    },
+                    onEvent: (type, {frame, ...detail}) => recordDiagnostic(type,
+                        {source: src.id, key: frame.frameKey, fhr: frame.fhr, ...detail}),
+                });
+                recordDiagnostic('component-pipeline-complete', {source: src.id, frames: loaded,
+                    durationMs: performance.now() - started});
+            } catch (error) {
+                recordDiagnostic('component-pipeline-error', {source: src.id, message: error.message});
+                throw error;
+            } finally {progressive.discardComponentFrames();}
+        } else await streamForecastFramesAuto(
             src.id, dataKeys, cycleStr, fhrs, gridInfo,
             // onFrame callback — invoked for each frame as it arrives from the stream
             async ({ fields, gridInfo, key: serverKey }) => {
-                const frameKey = serverKeyToFrameKey.get(serverKey) || serverKey;
-                loaded++;
-
-                if (!progressive) {
-                    // First frame: build layers and add to map
-                    console.info(`[NMAP] First streamed frame "${frameKey}" — building layers (namespace="${namespace}")`);
-                    progressive = buildProgressiveMultiLayers(
-                        productSuite, frameKey, fields, grid, namespace
-                    );
-                    for (const ml of progressive.layers) {
-                        try { _map.addLayer(ml, 'coastline'); }
-                        catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
+                const frameKeys = serverKeyToFrameKeys.get(serverKey) || [serverKey];
+                for (const frameKey of frameKeys) {
+                    if (!progressive) {
+                        const bootstrapStarted = performance.now();
+                        // First frame: build layers and add to map
+                        console.info(`[NMAP] First streamed frame "${frameKey}" — building layers (namespace="${namespace}")`);
+                        progressive = await buildProgressiveMultiLayers(
+                            productSuite, frameKey, fields, grid, namespace
+                        );
+                        for (const ml of progressive.layers) {
+                            try { _mountSourceLayer(ml, src); }
+                            catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
+                        }
+                        _activeMultiLayers.push(...progressive.layers);
+                        _layerControllers.push(progressive.controller);
+                        if (progressive.colorbars?.length) _activeColorbars.push(...progressive.colorbars);
+                        if (progressive.sampler) _activeSampler = progressive.sampler;
+                        progressive.controller.configureFrameRing(modelFrameCache);
+                        await progressive.ready();
+                        recordDiagnostic('renderer-first-frame-ready', {source: src.id, key: frameKey,
+                            durationMs: performance.now() - bootstrapStarted});
+                        onFirstFrame?.();
+                    } else {
+                        // Subsequent frame: append to existing layers
+                        await progressive.addFrame(frameKey, fields);
                     }
-                    _activeMultiLayers.push(...progressive.layers);
-                    _layerControllers.push(progressive.controller);
-                    if (progressive.colorbars?.length) _activeColorbars.push(...progressive.colorbars);
-                    if (progressive.sampler) _activeSampler = progressive.sampler;
-                    onFirstFrame?.();
-                } else {
-                    // Subsequent frame: append to existing layers
-                    await progressive.addFrame(frameKey, fields);
+                    loaded++;
+                    onProgress?.(loaded, totalFrames);
                 }
-                onProgress?.(loaded, totalFrames);
             },
             src.entry,
             {
                 queryParams,
                 apglGrid: grid,
+                ...preparationOptions,
+                ...frameBundleOptions,
+                cacheResult: false,
             },
         );
 
@@ -920,7 +1155,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
             productSuite, cycleTime: src.cycleTime ?? null,
             srcEntry: src.entry, gridInfo,
             queryParams,
-            frameApiKeys,
+            frameApiKeys, frameValidTimes,
         });
 
     } else if (!isForecast) {
@@ -961,7 +1196,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
                 if (!progressive) {
                     console.info(`[NMAP] First streamed frame "${primaryFrameKey}" — building layers (namespace="${namespace}")`);
                     try {
-                        progressive = buildProgressiveMultiLayers(
+                        progressive = await buildProgressiveMultiLayers(
                             productSuite, primaryFrameKey, fields, grid, namespace
                         );
                     } catch (err) {
@@ -970,7 +1205,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
                         return;
                     }
                     for (const ml of progressive.layers) {
-                        try { _map.addLayer(ml, 'coastline'); }
+                        try { _mountSourceLayer(ml, src); }
                         catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
                     }
                     _activeMultiLayers.push(...progressive.layers);
@@ -982,7 +1217,8 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
                         progressive.controller.configureFrameRing?.({
                             keys: frameEntries.map(([frameMs]) => _dateToKey(new Date(frameMs))),
                             gpuBytes: src.entry.gpu_frame_budget_bytes,
-                            uploadAhead: src.entry.gpu_upload_ahead_frames ?? 4,
+                            maxFrames: src.entry.gpu_frame_max_frames ?? 4,
+                            uploadAhead: src.entry.gpu_upload_ahead_frames ?? 1,
                             loadFrame: async frameKey => {
                                 const apiKey = frameApiKeys.get(frameKey);
                                 if (!apiKey) return null;
@@ -994,15 +1230,13 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
                             },
                         });
                     }
-                    // Register any additional dominant keys that share this API key
-                    for (let i = 1; i < frameKeys.length; i++) {
-                        await progressive.addFrame(frameKeys[i], fields);
-                    }
                 } else {
-                    // Register all dominant keys that map to this API key
-                    for (const frameKey of frameKeys) {
-                        await progressive.addFrame(frameKey, fields);
-                    }
+                    await progressive.addFrame(primaryFrameKey, fields);
+                }
+                // One hourly analysis can cover many scans. Reuse its prepared
+                // contours, labels, sampler and GPU buffers for those times.
+                for (let i = 1; i < frameKeys.length; i++) {
+                    await progressive.addFrameAlias(frameKeys[i], primaryFrameKey);
                 }
                 onProgress?.(loaded, apiKeys.length);
             },
@@ -1021,11 +1255,12 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
         console.info(`[NMAP] Streamed ${loaded}/${totalFrames} frames for "${src.id}/${productId}"`);
         _sourceUpdateState.push({
             srcId: src.id, addFrame: progressive.addFrame, removeFrame: progressive.removeFrame,
+            addFrameAlias: progressive.addFrameAlias,
             controller: progressive.controller, isPointObs: false, isForecast, dataKeys,
             productSuite, cycleTime: src.cycleTime ?? null,
             srcEntry: src.entry, gridInfo,
             queryParams,
-            frameApiKeys,
+            frameApiKeys, frameValidTimes,
         });
 
     } else {
@@ -1039,7 +1274,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
             try {
                 const result = await fetchAnalysisFieldsAuto(
                     src.id, dataKeys, apiKey, gridInfo, src.entry,
-                    { queryParams, apglGrid: grid }
+                    { queryParams, apglGrid: grid, cacheResult: false }
                 );
                 return { frameKey, fields: result.fields };
             } catch (err) {
@@ -1067,12 +1302,12 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
 
         // Build progressive MultiPlotLayers from the first frame
         console.info(`[NMAP] First frame "${firstResult.frameKey}" arrived — building layers (namespace="${namespace}")`);
-        const progressive = buildProgressiveMultiLayers(
+        const progressive = await buildProgressiveMultiLayers(
             productSuite, firstResult.frameKey, firstResult.fields, grid, namespace
         );
 
         for (const ml of progressive.layers) {
-            try { _map.addLayer(ml, 'coastline'); }
+            try { _mountSourceLayer(ml, src); }
             catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
         }
 
@@ -1080,6 +1315,19 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
         _layerControllers.push(progressive.controller);
         if (progressive.colorbars?.length) _activeColorbars.push(...progressive.colorbars);
         if (progressive.sampler) _activeSampler = progressive.sampler;
+        progressive.controller.configureFrameRing({
+            keys: frameEntries.map(([frameMs]) => _dateToKey(new Date(frameMs))),
+            gpuBytes: _rendererPerformanceConfig?.gpuCacheBytes || 192 * 1024 * 1024,
+            maxFrames: _rendererPerformanceConfig?.gpuCacheFrames || Infinity,
+            retainLocalFrames: true, maxLocalBytes: 96 * 1024 * 1024, uploadAhead: 2,
+            loadFrame: async frameKey => {
+                const apiKey = frameApiKeys.get(frameKey);
+                if (!apiKey) return null;
+                const result = await fetchAnalysisFieldsAuto(src.id, dataKeys, apiKey, gridInfo, src.entry,
+                    {queryParams, apglGrid: grid, cacheResult: false});
+                return result.fields;
+            },
+        });
         onFirstFrame?.();
         let loaded = 1;
         onProgress?.(loaded, totalFrames);
@@ -1108,7 +1356,7 @@ async function _loadGriddedSource(src, frameTimes, { onFirstFrame, onProgress } 
             productSuite, cycleTime: src.cycleTime ?? null,
             srcEntry: src.entry, gridInfo,
             queryParams,
-            frameApiKeys,
+            frameApiKeys, frameValidTimes,
         });
     }
 }
@@ -1149,6 +1397,15 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
     const slugs        = productSuite.data_keys;   // e.g. ['flash_flood'] or ['_all']
     const queryParams  = _getSourceQueryParams(src, productSuite);
     const frameMode    = productSuite.frame_mode || (src.entry?.has_fhrs ? 'fhr' : 'valid_time');
+    const storedContours = productSuite.transport === 'stored_contours';
+    const trackSource = !!src.entry?.track_filters;
+    const dominantSource = _currentLoadConfig?.sources.find(s => s.id === _currentLoadConfig.dominantId);
+    const dominantMode = PRODUCT_SUITES[dominantSource?.productKey]?.frame_mode;
+    const frameValidTimes = new Map();
+    const frameApiKeys = storedContours
+        ? new Map([...(await _matchForecastFrames(src, frameTimes, queryParams, frameValidTimes))]
+            .map(([ms, key]) => [_dateToKey(new Date(ms)), key])) : null;
+    if (storedContours) frameTimes = frameTimes.filter(time => frameApiKeys.has(_dateToKey(time)));
 
     console.info(
         `[NMAP] Geometry source "${src.id}" → product "${productId}" (slugs: [${slugs.join(', ')}])`
@@ -1164,14 +1421,19 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
             const fetchOpts = {
                 queryParams,
             };
-            if (frameMode === 'cycle') {
+            if (trackSource) {
+                const trackRequest = cycloneFrameRequest(frameMode, frameTime, src.cycleTime, dominantMode);
+                if (!trackRequest) return {frameKey, data: Object.fromEntries(slugs.map(slug =>
+                    [slug, {type: 'FeatureCollection', features: []}]))};
+                Object.assign(fetchOpts, trackRequest);
+            } else if (frameMode === 'cycle') {
                 fetchOpts.cycle = _dateToCycleStr(frameTime);
             } else if (frameMode === 'fhr' && src.cycleTime instanceof Date) {
                 fetchOpts.cycle = _dateToCycleStr(src.cycleTime);
-                fetchOpts.fhr = Math.max(0, Math.round((frameTime.getTime() - src.cycleTime.getTime()) / 3_600_000));
+                fetchOpts.fhr = Math.max(0, (((frameValidTimes.get(frameKey) ?? frameTime).getTime() - src.cycleTime.getTime()) / 3_600_000));
             }
 
-            const data = {};
+            let data = {};
             await Promise.all(slugs.map(async slug => {
                 const phen = slug === '_all' ? undefined : slug;
                 data[slug] = await DataClient.fetchGeometryFeatures(src.id, frameKey, {
@@ -1179,6 +1441,10 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
                     ...fetchOpts,
                 });
             }));
+            // Stored contour preparation is idempotent packing. Compact before
+            // diagnostics and buffering, then reuse the same typed coordinates
+            // in both the renderer and the bounded local frame cache.
+            if (storedContours && productSuite.prepare_data) data = await productSuite.prepare_data(data, null);
             return { frameKey, data };
         } catch (err) {
             console.warn(
@@ -1208,18 +1474,23 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
     );
     let previousGeometryData = shareAdjacentGeometryData(null, firstResult.data);
     _recordGeometryFrameDiagnostic(namespace, firstResult.frameKey, previousGeometryData);
-    const progressive = buildProgressiveMultiLayers(
+    const progressive = await buildProgressiveMultiLayers(
         productSuite, firstResult.frameKey, previousGeometryData, null, namespace
     );
 
     for (const ml of progressive.layers) {
-        try { _map.addLayer(ml, 'coastline'); }
+        try { _mountSourceLayer(ml, src); }
         catch (err) { console.error(`[NMAP] FAILED to add geometry layer "${ml.id}":`, err); }
     }
     _activeMultiLayers.push(...progressive.layers);
     _layerControllers.push(progressive.controller);
     if (progressive.colorbars?.length) _activeColorbars.push(...progressive.colorbars);
     if (progressive.sampler) _activeSampler = progressive.sampler;
+    if (storedContours) progressive.controller.configureFrameRing({
+        keys: frameTimes.map(_dateToKey), gpuBytes: 192 * 1024 * 1024, maxFrames: 8,
+        loadFrame: async key => (await fetchOneFrame(frameKeyValidTime(key))).data,
+        ...productSuite.frame_cache,
+    });
     onFirstFrame?.();
     let loaded = 1;
     let lastNonEmptyData = _geometryDataHasFeatures(previousGeometryData)
@@ -1246,6 +1517,7 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
             }
             onProgress?.(loaded, totalFrames);
         },
+        productSuite.frame_pipeline,
     );
 
     console.info(
@@ -1253,8 +1525,10 @@ async function _loadGeometrySource(src, frameTimes, { onFirstFrame, onProgress }
     );
     _sourceUpdateState.push({
         srcId: src.id, addFrame: progressive.addFrame, removeFrame: progressive.removeFrame,
-        controller: progressive.controller, isPointObs: false, isGeometry: true, isForecast: false, dataKeys: slugs,
-        productSuite, cycleTime: null,
+        controller: progressive.controller, isPointObs: false, isGeometry: true, isForecast: storedContours, dataKeys: slugs,
+        productSuite, cycleTime: storedContours || trackSource ? src.cycleTime : null,
+        trackSource,
+        ...(storedContours ? {frameApiKeys, frameValidTimes} : {}),
         queryParams,
         lastNonEmptyData,
         lastGeometryData: previousGeometryData,
@@ -1355,6 +1629,7 @@ async function _loadPointObsSource(src, frameTimes, { onFirstFrame, onProgress }
         centerMs: frameMs,
     }));
     const requiredRange = pointRangeForFrames(frameSpecs, catalogPolicy);
+    const rangeEndIso = pointRangeEndIso(requiredRange.endMs, productSuite);
 
     let rangeResult;
     let workerFrameResults = null;
@@ -1366,7 +1641,7 @@ async function _loadPointObsSource(src, frameTimes, { onFirstFrame, onProgress }
                     sourceId: src.id,
                     fields: dataKeys,
                     startIso: new Date(requiredRange.startMs).toISOString(),
-                    endIso: new Date(requiredRange.endMs).toISOString(),
+                    endIso: rangeEndIso,
                     frameSpecs,
                     beforeMinutes: catalogPolicy.beforeMinutes,
                     afterMinutes: catalogPolicy.afterMinutes,
@@ -1402,7 +1677,8 @@ async function _loadPointObsSource(src, frameTimes, { onFirstFrame, onProgress }
 
         if (!rangeResult) {
             rangeResult = await DataClient.fetchDbPointRange(
-                src.id, dataKeys, new Date(requiredRange.startMs), new Date(requiredRange.endMs),
+                src.id, dataKeys, new Date(requiredRange.startMs),
+                productSuite.point_range_minute_resolution ? rangeEndIso : new Date(requiredRange.endMs),
                 {queryParams, limit: productSuite.point_range_page_size ?? productSuite.point_range_limit, paginate: productSuite.point_range_paginate === true},
             );
         }
@@ -1435,7 +1711,7 @@ async function _loadPointObsSource(src, frameTimes, { onFirstFrame, onProgress }
             namespace,
         );
         for (const layer of progressive.layers) {
-            try { _map.addLayer(layer, 'coastline'); }
+            try { _mountSourceLayer(layer, src); }
             catch (err) { console.error(`[NMAP] FAILED to add layer "${layer.id}":`, err); }
         }
         _activeMultiLayers.push(...progressive.layers);
@@ -1490,13 +1766,13 @@ async function _loadPointObsSource(src, frameTimes, { onFirstFrame, onProgress }
     );
     const frameBuildDurations = [];
     let frameBuildStarted = performance.now();
-    const progressive = buildProgressiveMultiLayers(
+    const progressive = await buildProgressiveMultiLayers(
         productSuite, firstResult.frameKey, firstResult.data, null, namespace
     );
     frameBuildDurations.push({ key: firstResult.frameKey, ms: performance.now() - frameBuildStarted });
 
     for (const ml of progressive.layers) {
-        try { _map.addLayer(ml, 'coastline'); }
+        try { _mountSourceLayer(ml, src); }
         catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
     }
     _activeMultiLayers.push(...progressive.layers);
@@ -1584,9 +1860,10 @@ async function _loadProfileObsSource(src, frameTimes, { onFirstFrame, onProgress
     console.info(`[NMAP] Profile source "${src.id}" → product "${productId}"`);
 
     const isDominant = src.id === (_currentLoadConfig?.dominantId);
+    const frameValidTimes = new Map();
     const frameToKey = isDominant
-        ? await _matchAnalysisFrames(src, frameTimes, queryParams)
-        : await _matchFramesViaApi(src, frameTimes, queryParams);
+        ? await _matchAnalysisFrames(src, frameTimes, queryParams, frameValidTimes)
+        : await _matchFramesViaApi(src, frameTimes, queryParams, frameValidTimes);
     if (!frameToKey.size) {
         console.warn(`[NMAP] No matching times found for profile source "${src.id}" — skipping`);
         return;
@@ -1629,12 +1906,12 @@ async function _loadProfileObsSource(src, frameTimes, { onFirstFrame, onProgress
     }
 
     console.info(`[NMAP] First profile frame "${firstResult.frameKey}" — building layers (namespace="${namespace}")`);
-    const progressive = buildProgressiveMultiLayers(
+    const progressive = await buildProgressiveMultiLayers(
         productSuite, firstResult.frameKey, firstResult.data, null, namespace
     );
 
     for (const ml of progressive.layers) {
-        try { _map.addLayer(ml, 'coastline'); }
+        try { _mountSourceLayer(ml, src); }
         catch (err) { console.error(`[NMAP] FAILED to add layer "${ml.id}":`, err); }
     }
     _activeMultiLayers.push(...progressive.layers);
@@ -1668,7 +1945,7 @@ async function _loadProfileObsSource(src, frameTimes, { onFirstFrame, onProgress
         controller: progressive.controller, isPointObs: true, isProfileObs: true, isForecast: false, dataKeys: [],
         productSuite, cycleTime: null,
         queryParams,
-        frameApiKeys,
+        frameApiKeys, frameValidTimes,
     });
 }
 
@@ -1706,10 +1983,10 @@ async function _loadProfileObsSource(src, frameTimes, { onFirstFrame, onProgress
  * @param {Date[]} frameTimes - Frame times (dominant valid times) to match
  * @returns {Promise<Map<number, string>>} Map from frame ms → matched API key string
  */
-async function _matchFramesViaApi(src, frameTimes, queryParams) {
+async function _matchFramesViaApi(src, frameTimes, queryParams, frameValidTimes = new Map()) {
     const dominantId = _currentLoadConfig?.dominantId;
     if (!dominantId || !frameTimes.length) {
-        return _matchAnalysisFrames(src, frameTimes, queryParams);
+        return _matchAnalysisFrames(src, frameTimes, queryParams, frameValidTimes);
     }
 
     const frameKeys = frameTimes.map(_dateToKey);
@@ -1727,6 +2004,9 @@ async function _matchFramesViaApi(src, frameTimes, queryParams) {
             const matchedKey  = timemap[frameKey]?.[src.id] ?? null;
             if (matchedKey) {
                 result.set(frameTime.getTime(), matchedKey);
+                const matchedTime = tmResult.matched_times?.[frameKey]?.[src.id];
+                const sourceTime = matchedTime ? new Date(matchedTime) : frameKeyValidTime(matchedKey);
+                if (sourceTime) frameValidTimes.set(frameKey, sourceTime);
             }
         }
         console.info(
@@ -1737,16 +2017,19 @@ async function _matchFramesViaApi(src, frameTimes, queryParams) {
         console.warn(
             `[NMAP] build_map failed for "${src.id}", falling back to client matching:`, err.message
         );
-        return _matchAnalysisFrames(src, frameTimes, queryParams);
+        return _matchAnalysisFrames(src, frameTimes, queryParams, frameValidTimes);
     }
 }
 
-async function _matchAnalysisFrames(src, frameTimes, queryParams) {
+async function _matchAnalysisFrames(src, frameTimes, queryParams, frameValidTimes = new Map()) {
     const result = new Map();
+    if (!frameTimes.length) return result;
 
     // Fetch available times with full metadata from the API
-    const timeObjects = await CatalogClient.listTimesDetailed(src.id, {
-        limit: 500,
+    const toleranceMs = 60 * 60 * 1000;
+    const timeObjects = await CatalogClient.listTimesInRange(src.id, {
+        after: new Date(Math.min(...frameTimes.map(t => t.getTime())) - toleranceMs).toISOString(),
+        before: new Date(Math.max(...frameTimes.map(t => t.getTime())) + toleranceMs).toISOString(),
         queryParams,
     });
     console.warn(`[NMAP] _matchAnalysisFrames("${src.id}"): got ${timeObjects.length} time objects from API`);
@@ -1772,8 +2055,8 @@ async function _matchAnalysisFrames(src, frameTimes, queryParams) {
     }
 
     // Use TimeMatcher to find the nearest available time for each frame.
-    // 3-hour tolerance (in ms) allows matching across typical data gaps.
-    const TOLERANCE_MS = 3 * 60 * 60 * 1000;
+    // Keep fallback matching consistent with the server's one-hour window.
+    const TOLERANCE_MS = toleranceMs;
 
     for (const frameTime of frameTimes) {
         const match = window.TimeMatcher.findNearest(frameTime, candidateDates, {
@@ -1784,6 +2067,7 @@ async function _matchAnalysisFrames(src, frameTimes, queryParams) {
             const timeObj = timeByMs.get(match.matchedTime.getTime());
             if (timeObj) {
                 result.set(frameTime.getTime(), timeObj.key);
+                frameValidTimes.set(_dateToKey(frameTime), new Date(timeObj.valid_time));
             }
         }
     }
@@ -1801,7 +2085,7 @@ async function _matchAnalysisFrames(src, frameTimes, queryParams) {
  * @param {Date[]} frameTimes - Frame times to match
  * @returns {Promise<Map<number, string>>} Map from frame ms → API key string
  */
-async function _matchForecastFrames(src, frameTimes, queryParams) {
+async function _matchForecastFrames(src, frameTimes, queryParams, frameValidTimes = new Map()) {
     const result = new Map();
     const cycleStr = _dateToCycleStr(src.cycleTime);
 
@@ -1818,6 +2102,17 @@ async function _matchForecastFrames(src, frameTimes, queryParams) {
             validTimeToKey.set(validMs, fhrData.keys[i]);
         }
 
+        if (src.entry?.forecast_inventory) {
+            for (const frameTime of frameTimes) {
+                const key = validTimeToKey.get(frameTime.getTime());
+                if (key) {
+                    result.set(frameTime.getTime(), key);
+                    frameValidTimes.set(_dateToKey(frameTime), new Date(frameTime));
+                }
+            }
+            return result;
+        }
+
         // Time-match with 1.5-hour tolerance for forecast data
         const candidateDates = [...validTimeToKey.keys()].map(ms => new Date(ms));
         const TOLERANCE_MS = 1.5 * 60 * 60 * 1000;
@@ -1829,7 +2124,10 @@ async function _matchForecastFrames(src, frameTimes, queryParams) {
             });
             if (match.matched && match.matchedTime) {
                 const key = validTimeToKey.get(match.matchedTime.getTime());
-                if (key) result.set(frameTime.getTime(), key);
+                if (key) {
+                    result.set(frameTime.getTime(), key);
+                    frameValidTimes.set(_dateToKey(frameTime), match.matchedTime);
+                }
             }
         }
     } catch (err) {
@@ -1871,7 +2169,17 @@ function _setFrame(idx) {
     // Tell each source's MultiPlotLayer controller to switch to this frame
     const key = _frameKeys[_currentFrameIdx];
     const renderStarted = performance.now();
+    const loadingControllers = new Set(_loadingSourceContext
+        ? _layerControllers.slice(_loadingSourceContext.controllerStart) : []);
+    _activeSampler = null;
     for (const ctrl of _layerControllers) {
+        if (ctrl.sourceVisible === false) {ctrl.hide?.(); continue;}
+        ctrl.setPreloadEnabled?.(document.visibilityState !== 'hidden' && !_sourceConfigurationLoading && _playbackMode !== 'pause');
+        if (loadingControllers.has(ctrl)
+            && !_activeMultiLayers.slice(_loadingSourceContext.layerStart).some(layer => layer.fields?.has(key))) {
+            ctrl.hide?.();
+            continue;
+        }
         // Only set the key if this controller has data for that frame.
         // (Some sources might be missing certain frames due to time matching.)
         if (ctrl.keys.includes(key)) {
@@ -1930,6 +2238,16 @@ function _stepFrame(delta) {
  * Shows: "DD Mon YYYY HH:MM UTC [N/Total]"
  */
 function _updateFrameDisplay() {
+    const box = document.getElementById('frame-time-box');
+    if (box) {
+        box.classList.toggle('is-loading', !!_frameLoadProgress);
+        box.setAttribute('aria-busy', String(!!_frameLoadProgress));
+        const percent = _frameLoadProgress?.total
+            ? Math.min(100, Math.round(100 * _frameLoadProgress.complete / _frameLoadProgress.total)) : 0;
+        box.style.setProperty('--frame-load-progress', `${percent}%`);
+        const status = box.querySelector('#frame-load-status');
+        if (status) status.textContent = _frameLoadProgress ? `${_frameLoadProgress.label} ${percent}%` : '';
+    }
     if (!_frameTimeEl) return;
     const cur = (_currentFrameIdx >= 0 && _currentFrameIdx < _frameTimes.length)
         ? _frameTimes[_currentFrameIdx]
@@ -1957,125 +2275,33 @@ function _setFrameDisplayText(text) {
 
 // ─── Playback (looping) ──────────────────────────────────────────────────────
 
-function _stopPlayback() {
-    if (_playbackTimer) {
-        clearInterval(_playbackTimer);
-        _playbackTimer = null;
-    }
-    if (_loopEndTimeout) {
-        clearTimeout(_loopEndTimeout);
-        _loopEndTimeout = null;
-    }
-    _playbackMode = 'pause';
-    _playbackTickPending = false;
-    _loopRenderTiming = null;
-}
-
-/**
- * Start or stop playback in the given mode.
- * Clicking the same mode again stops playback (toggle behavior).
- */
-function _togglePlayback(mode) {
-    if (!_frameTimes.length) return;
-
-    // If asked to pause, stop any timer and return immediately. This prevents
-    // accidentally starting a no-op interval when mode === 'pause'.
-    if (mode === 'pause') {
-        _stopPlayback();
-        return;
-    }
-
-    // Clicking the same mode while playing → stop (also catches the end-of-loop pause)
-    if (_playbackMode === mode && (_playbackTimer || _loopEndTimeout)) {
-        _stopPlayback();
-        return;
-    }
-
-    _stopPlayback();
-    _playbackMode = mode;
-    if (mode === 'rock') _rockDirection = 1;
-    _loopRenderTiming = {
-        started: performance.now(),
-        seen: new Set(),
-        samples: [],
-    };
-
-    // Named tick function so the end-of-loop pause can restart the same interval.
-    const showWhenReady = async (idx, direction) => {
-        const expectedMode = _playbackMode;
+const _timelinePlayback = createTimelinePlayback({
+    getKeys: () => _frameKeys,
+    getIndex: () => _currentFrameIdx,
+    dwellMs: () => PLAY_INTERVAL_MS,
+    endPauseMs: () => END_OF_LOOP_PAUSE_MS,
+    visible: () => document.visibilityState !== 'hidden',
+    async prepare(idx, direction) {
         const key = _frameKeys[idx];
-        _layerControllers.forEach(ctrl => ctrl.setPlaybackPolicy?.({
-            dwellMs: PLAY_INTERVAL_MS,
-            direction,
-        }));
-        const ready = await Promise.all(_layerControllers.map(ctrl =>
-            ctrl.keys.includes(key) ? (ctrl.prepareKey?.(key) ?? true) : true
-        ));
-        if (_playbackMode === expectedMode && ready.every(Boolean)) _setFrame(idx);
-    };
+        _layerControllers.forEach(ctrl => ctrl.setPlaybackPolicy?.({dwellMs: PLAY_INTERVAL_MS, direction}));
+        const ready = await Promise.all(_layerControllers.filter(ctrl => ctrl.sourceVisible !== false).map(ctrl =>
+            ctrl.keys.includes(key) ? (ctrl.prepareKey?.(key) ?? true) : true));
+        return ready.every(Boolean);
+    },
+    show: idx => _setFrame(idx),
+    onMode(mode) {
+        _playbackMode = mode;
+        _layerControllers.forEach(ctrl => {
+            if (mode === 'pause') ctrl.cancelPreparation?.();
+            ctrl.setPreloadEnabled?.(mode !== 'pause' && document.visibilityState !== 'hidden' && !_sourceConfigurationLoading);
+        });
+        _loopRenderTiming = mode === 'pause' ? null : {started: performance.now(), seen: new Set(), samples: []};
+    },
+    onError(error) {recordDiagnostic('playback-frame-error', {message: String(error)});},
+});
 
-    const tick = async () => {
-        if (_playbackTickPending) return;
-        _playbackTickPending = true;
-        try {
-        switch (_playbackMode) {
-            case 'loop-fwd': {
-                const next = _currentFrameIdx + 1;
-                if (next >= _frameTimes.length) {
-                    // Reached the last frame — hold for END_OF_LOOP_PAUSE_MS before wrapping.
-                    clearInterval(_playbackTimer);
-                    _playbackTimer = null;
-                    _loopEndTimeout = setTimeout(async () => {
-                        _loopEndTimeout = null;
-                        if (_playbackMode !== 'loop-fwd') return;
-                        await showWhenReady(0, 1);
-                        if (_playbackMode !== 'loop-fwd') return;
-                        _playbackTimer = setInterval(tick, PLAY_INTERVAL_MS);
-                    }, END_OF_LOOP_PAUSE_MS);
-                } else {
-                    await showWhenReady(next, 1);
-                }
-                break;
-            }
-            case 'loop-back': {
-                const next = _currentFrameIdx - 1;
-                if (next < 0) {
-                    // Reached the first frame — hold for END_OF_LOOP_PAUSE_MS before wrapping.
-                    clearInterval(_playbackTimer);
-                    _playbackTimer = null;
-                    _loopEndTimeout = setTimeout(async () => {
-                        _loopEndTimeout = null;
-                        if (_playbackMode !== 'loop-back') return;
-                        await showWhenReady(_frameTimes.length - 1, -1);
-                        if (_playbackMode !== 'loop-back') return;
-                        _playbackTimer = setInterval(tick, PLAY_INTERVAL_MS);
-                    }, END_OF_LOOP_PAUSE_MS);
-                } else {
-                    await showWhenReady(next, -1);
-                }
-                break;
-            }
-            case 'rock': {
-                if (_frameTimes.length <= 1) { await showWhenReady(0, 1); break; }
-                let next = _currentFrameIdx + _rockDirection;
-                if (next >= _frameTimes.length) {
-                    _rockDirection = -1;
-                    next = _frameTimes.length - 2;
-                } else if (next < 0) {
-                    _rockDirection = 1;
-                    next = 1;
-                }
-                await showWhenReady(next, _rockDirection);
-                break;
-            }
-        }
-        } finally {
-            _playbackTickPending = false;
-        }
-    };
-
-    _playbackTimer = setInterval(tick, PLAY_INTERVAL_MS);
-}
+function _stopPlayback() {_timelinePlayback.stop();}
+function _togglePlayback(mode) {_timelinePlayback.toggle(mode);}
 
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -2085,6 +2311,7 @@ function _togglePlayback(mode) {
 /** Remove all active layers from the map and reset tracking state. */
 function _clearActiveLayers() {
     _stopPlayback();
+    _layerControllers.forEach(controller => controller.dispose?.());
 
     // Remove each MultiPlotLayer from MapLibre
     for (const ml of _activeMultiLayers) {
@@ -2093,6 +2320,8 @@ function _clearActiveLayers() {
         } catch (e) { /* best-effort cleanup */ }
     }
 
+    _retainedSources.clear();
+    _sourceUpdateState = [];
     _activeMultiLayers = [];
     _layerControllers  = [];
     _activeColorbars   = [];
@@ -2142,6 +2371,13 @@ function _createTitleEl() {
     const el = document.createElement('div');
     el.id = 'map-title-panel';
     el.style.display = 'none';
+    el.addEventListener('click', event => {
+        const button = event.target.closest('button[data-source-slot]');
+        if (!button) return;
+        event.stopPropagation();
+        const group = _retainedSources.get(button.dataset.sourceSlot);
+        if (group) _setSourceVisibility(group.slot, !group.visible);
+    });
     // Append inside the MapLibre container so it is clipped by the map bounds
     // and sits at `position: absolute` bottom-center via CSS.
     _map.getContainer().appendChild(el);
@@ -2170,6 +2406,8 @@ function _updateMapTitle(validTime) {
     for (const state of _sourceUpdateState) {
         const suite = state.productSuite;
         if (!suite) continue;
+        const sourceTime = sourceFrameValidTime(state, validTime, _frameKeys[_currentFrameIdx]);
+        if (!sourceTime) continue;
 
         // Resolve template: explicit > auto-generate from label
         let template = suite.title ?? null;
@@ -2185,26 +2423,30 @@ function _updateMapTitle(validTime) {
         // Compute forecast hour from valid–cycle delta (rounded to nearest hour)
         let fhr = null;
         if (state.isForecast && state.cycleTime) {
-            fhr = Math.round((validTime.getTime() - state.cycleTime.getTime()) / 3_600_000);
+            fhr = ((sourceTime.getTime() - state.cycleTime.getTime()) / 3_600_000);
         }
 
         const line = resolveTitle(template, {
-            validTime,
+            validTime: sourceTime,
             cycleTime: state.cycleTime ?? null,
             fhr,
             sourceId: state.srcId,
         });
 
-        if (line) lines.push(line);
+        if (line) lines.push({text: line, slot: state.sourceSlotId, visible: state.sourceVisible !== false});
     }
 
     if (lines.length === 0) {
         _titleEl.style.display = 'none';
     } else {
         _titleEl.style.display = '';
+        const focusedSlot = document.activeElement?.closest?.('button[data-source-slot]')?.dataset.sourceSlot;
         _titleEl.innerHTML = lines
-            .map(l => `<div class="map-title-line">${_escHtml(l)}</div>`)
+            .map(line => `<button type="button" class="map-title-line${line.visible ? '' : ' is-source-hidden'}" ` +
+                `data-source-slot="${_escHtml(String(line.slot ?? ''))}" aria-pressed="${line.visible}" ` +
+                `title="${line.visible ? 'Hide' : 'Show'} this product">${_escHtml(line.text)}</button>`)
             .join('');
+        if (focusedSlot) [..._titleEl.querySelectorAll('button')].find(button => button.dataset.sourceSlot === focusedSlot)?.focus({preventScroll: true});
     }
 }
 
@@ -2233,6 +2475,7 @@ function _setupReadout() {
         const hits = [];
 
         for (const ctrl of _layerControllers) {
+            if (ctrl.sourceVisible === false) continue;
             const sampler = ctrl.getSampler?.();
             if (!sampler) continue;
             try {
@@ -2369,8 +2612,11 @@ function _setAutoUpdateEnabled(enabled) {
 }
 
 function _getFrameDiagnostics() {
-    const layers = _activeMultiLayers.map(layer => layer.getFrameDiagnostics?.()).filter(Boolean);
-    const cpuBytes = layers.reduce((sum, item) => sum + item.cpuBytes, 0);
+    const memoryContext = {};
+    const layers = _activeMultiLayers.map(layer => layer.getFrameDiagnostics?.(memoryContext)).filter(Boolean);
+    const frameCaches = _layerControllers.map(controller => controller.getFrameCacheDiagnostics?.(memoryContext)).filter(Boolean);
+    const localFrameCacheCpuBytes = frameCaches.reduce((sum, cache) => sum + cache.cpuBytes, 0);
+    const cpuBytes = layers.reduce((sum, item) => sum + item.cpuBytes, 0) + localFrameCacheCpuBytes;
     const gpuResources = layers.reduce((sum, item) => sum + item.gpuResources, 0);
     const gpuBytes = layers.reduce((sum, item) => sum + (item.gpuBytes || 0), 0);
     const cpuReleasedBytes = layers.reduce((sum, item) => sum + (item.cpuReleasedBytes || 0), 0);
@@ -2389,9 +2635,15 @@ function _getFrameDiagnostics() {
     return {
         timelineFrames: _frameKeys.length,
         layerFrames: layers.reduce((sum, item) => sum + item.frameCount, 0),
+        stagedLayerFrames: layers.reduce((sum, item) => sum + (item.stagedFrameCount || 0), 0),
+        localFrameCache: {frameCount: frameCaches.reduce((sum, cache) => sum + cache.frameCount, 0),
+            additionalCpuBytes: localFrameCacheCpuBytes, caches: frameCaches},
+        pageVisibility: document.visibilityState,
+        deferredLiveUpdates: _liveUpdates.size,
         cpuTypedArrayBytes: cpuBytes,
         gpuResourceCount: gpuResources,
         gpuResourceBytes: gpuBytes,
+        unmeasuredGpuResources: layers.reduce((sum, item) => sum + (item.unmeasuredGpuResources || 0), 0),
         cpuReleasedAfterUploadBytes: cpuReleasedBytes,
         geometry,
         caches,
@@ -2407,6 +2659,7 @@ function _getFrameDiagnostics() {
 /** Stop the SSE connection and disable auto-update. */
 function _stopAutoUpdate() {
     _autoUpdateActive = false;
+    _liveUpdates.clear();
     if (_autoUpdateSse) {
         _autoUpdateSse.close();
         _autoUpdateSse = null;
@@ -2430,14 +2683,7 @@ function _handleNewDataEvent(payload) {
     }
     if (!_autoUpdateActive) { console.warn('[NMAP] Auto-update blocked: not active'); return; }
 
-    // Process distinct SSE keys sequentially. Frame construction includes async
-    // contour/GPU setup and must finish before the oldest key is evicted.
-    _autoUpdateQueue = _autoUpdateQueue.then(() => _applyNewDominantFrame(payload)).catch(err => {
-        console.error('[NMAP] Auto-update error:', err);
-        recordDiagnostic('auto-update-error', {
-            source: payload?.source_id, key: payload?.key, message: err.message,
-        });
-    });
+    _liveUpdates.push(payload);
 }
 
 async function _fetchLivePointUpdate(secState, key, newDate) {
@@ -2473,6 +2719,7 @@ async function _fetchLivePointUpdate(secState, key, newDate) {
  * @param {{ source_id: string, key: string, valid_time: string }} payload  SSE event data
  */
 async function _applyNewDominantFrame({ source_id, key, valid_time }) {
+    if (!_autoUpdateActive || _currentLoadConfig?.dominantId !== source_id) return;
     const updateStarted = performance.now();
     // ── Guard: dedup in-flight requests for the same key ──
     if (_autoUpdatePending.has(key)) return;
@@ -2489,6 +2736,21 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
         s => s.srcId === source_id && !s.isForecast
     );
     if (!dominantState) return;
+
+    const revision = analysisRevisionFrame(source_id, _frameTimes, _frameKeys,
+        dominantState.frameApiKeys, key, newDate);
+    if (revision.skip) return;
+    if (revision.index < 0 && !await shouldAppendLiveFrame({
+        event: {source_id, key, valid_time}, frames: _frameTimes,
+        frameSkip: _currentLoadConfig.frameSkip,
+        intervalMinutes: _currentLoadConfig.frameSpacing?.intervalMinutes,
+        queryParams: dominantState.queryParams,
+        listTimes: CatalogClient.listTimesInRange,
+    })) {
+        recordDiagnostic('auto-update-skipped', {source: source_id, key, message: 'Outside the selected frame spacing'});
+        return;
+    }
+    const selectedTime = _frameTimes[_currentFrameIdx]?.getTime();
 
     // ── Guard: don't add a key we already display ──
     if (_frameKeys.includes(key)) return;
@@ -2553,12 +2815,14 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
 
         // ── 2. Time-match secondary sources via the build_map API ──
         let timemap = null;
+        let matchedTimes = null;
         timemapTask ||= startTimemap();
         const timemapResult = await timemapTask;
         if (timemapResult.error) {
             console.warn('[NMAP] Auto-update: build_map failed:', timemapResult.error.message);
         } else {
             timemap = timemapResult.value?.map ?? null;
+            matchedTimes = timemapResult.value?.matched_times ?? null;
         }
 
         // ── 3. Stage every source before mutating any live map layer ──
@@ -2569,6 +2833,7 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
             state: dominantState,
             data: dominantFields,
             apiKey: key,
+            validTime: newDate,
         }];
         const stagingStarted = performance.now();
 
@@ -2588,11 +2853,18 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
                             phen,
                             queryParams: secState.queryParams,
                         };
-                        if (frameMode === 'cycle') {
+                        if (secState.trackSource) {
+                            const trackRequest = cycloneFrameRequest(frameMode, newDate, secState.cycleTime, 'valid_time');
+                            if (!trackRequest) {
+                                data[slug] = {type: 'FeatureCollection', features: []};
+                                return;
+                            }
+                            Object.assign(fetchOpts, trackRequest);
+                        } else if (frameMode === 'cycle') {
                             fetchOpts.cycle = _dateToCycleStr(newDate);
                         } else if (frameMode === 'fhr' && secState.cycleTime instanceof Date) {
                             fetchOpts.cycle = _dateToCycleStr(secState.cycleTime);
-                            fetchOpts.fhr = Math.max(0, Math.round((newDate.getTime() - secState.cycleTime.getTime()) / 3_600_000));
+                            fetchOpts.fhr = Math.max(0, ((newDate.getTime() - secState.cycleTime.getTime()) / 3_600_000));
                         }
                         data[slug] = await DataClient.fetchGeometryFeatures(secState.srcId, key, fetchOpts);
                     }));
@@ -2679,6 +2951,15 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
             }
 
             try {
+                // An unchanged hourly analysis needs another display key, not
+                // another download, smoothing pass or contour allocation.
+                const sharedKey = secState.addFrameAlias && [...(secState.frameApiKeys || [])]
+                    .find(([frameKey, apiKey]) => apiKey === matchedApiKey && secState.controller.keys.includes(frameKey))?.[0];
+                if (sharedKey && await secState.controller.prepareKey(sharedKey)) {
+                    stagedFrames.push({state: secState, aliasOf: sharedKey, apiKey: matchedApiKey,
+                        validTime: secState.frameValidTimes?.get(sharedKey) ?? frameKeyValidTime(matchedApiKey)});
+                    continue;
+                }
                 // Profile sources are also observation sources, but they use a
                 // different endpoint and request signature than ordinary
                 // point observations. Test the more specific type first.
@@ -2691,6 +2972,8 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
                         state: secState,
                         data: {obs_json},
                         apiKey: matchedApiKey,
+                        validTime: matchedTimes?.[key]?.[secState.srcId]
+                            ? new Date(matchedTimes[key][secState.srcId]) : frameKeyValidTime(matchedApiKey),
                     });
                 } else {
                     const secResult = await fetchAnalysisFieldsAuto(
@@ -2702,6 +2985,8 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
                         state: secState,
                         data: secResult.fields,
                         apiKey: matchedApiKey,
+                        validTime: matchedTimes?.[key]?.[secState.srcId]
+                            ? new Date(matchedTimes[key][secState.srcId]) : frameKeyValidTime(matchedApiKey),
                     });
                 }
             } catch (err) {
@@ -2723,108 +3008,142 @@ async function _applyNewDominantFrame({ source_id, key, valid_time }) {
             message: `${stagedFrames.length}/${_sourceUpdateState.length} source frame(s) ready`,
         });
 
-        // ── 4. Commit the staged frame set in one short, synchronous-looking phase ──
+        // ── 4. Commit with playback suspended until all sources agree ──
         // addFrame may upload GPU resources, so no network request is allowed
         // between the first add and the purge below.
-        const commitStarted = performance.now();
-        const committedFrames = [];
+        const resumePlayback = _timelinePlayback.suspend();
         try {
+            _layerControllers.forEach(ctrl => ctrl.cancelPreparation?.());
+            const selectedTime = _frameTimes[_currentFrameIdx]?.getTime();
+            const selectedKey = _frameKeys[_currentFrameIdx];
+            const followNewest = !_timelinePlayback.active && _currentFrameIdx === _frameKeys.length - 1;
+            const commitStarted = performance.now();
+            const committedFrames = [];
+            try {
+                for (const frame of stagedFrames) {
+                    if (frame.aliasOf) await frame.state.addFrameAlias(key, frame.aliasOf);
+                    else await frame.state.addFrame(key, frame.data);
+                    committedFrames.push(frame);
+                }
+            } catch (err) {
+                // Restore the pre-commit map if any layer construction/upload fails.
+                // The old timeline frame has not been purged yet, so rollback only
+                // needs to remove resources created for the staged key.
+                for (const frame of committedFrames.reverse()) {
+                    await frame.state.removeFrame?.(key);
+                }
+                recordDiagnostic('auto-update-commit-error', {
+                    source: source_id, key,
+                    bytes: stagedBytes,
+                    durationMs: performance.now() - commitStarted,
+                    message: err.message,
+                });
+                throw err;
+            }
             for (const frame of stagedFrames) {
-                await frame.state.addFrame(key, frame.data);
-                committedFrames.push(frame);
+                if (frame.apiKey) frame.state.frameApiKeys?.set(key, frame.apiKey);
+                if (frame.validTime) frame.state.frameValidTimes?.set(key, frame.validTime);
+                if (frame.setLastNonEmptyData) frame.state.lastNonEmptyData = frame.data;
+                if (frame.setLastGeometryData) frame.state.lastGeometryData = frame.data;
             }
-        } catch (err) {
-            // Restore the pre-commit map if any layer construction/upload fails.
-            // The old timeline frame has not been purged yet, so rollback only
-            // needs to remove resources created for the staged key.
-            for (const frame of committedFrames.reverse()) {
-                await frame.state.removeFrame?.(key);
+
+            // A final SPC analysis replaces the displayed first guess at the same hour.
+            // Commit the new resources before removing the previous revision.
+            if (revision.index >= 0) {
+                const oldKey = _frameKeys[revision.index];
+                for (const state of _sourceUpdateState) {
+                    const oldApiKey = state.frameApiKeys?.get(oldKey);
+                    await state.removeFrame?.(oldKey);
+                    state.frameApiKeys?.delete(oldKey);
+                    state.frameValidTimes?.delete(oldKey);
+                    if (oldApiKey && ![...(state.frameApiKeys?.values() || [])].includes(oldApiKey)) {
+                        DataClient.evictSourceFrameCache(state.srcId, oldApiKey);
+                    }
+                }
+                _frameKeys.splice(revision.index, 1);
+                _frameTimes.splice(revision.index, 1);
+                if (_currentFrameIdx >= revision.index) _currentFrameIdx--;
             }
-            recordDiagnostic('auto-update-commit-error', {
+
+            // ── 5. Maintain frame count — drop the oldest frame and free its memory ──
+            const targetCount = _currentLoadConfig.numFrames;
+            while (_frameTimes.length >= targetCount) {
+                const oldestKey = _frameKeys.shift();
+                _frameTimes.shift();
+
+                // Free the field data held inside every MultiPlotLayer for this key
+                for (const state of _sourceUpdateState) {
+                    const apiKey = state.frameApiKeys?.get(oldestKey);
+                    await state.removeFrame?.(oldestKey);
+                    state.frameApiKeys?.delete(oldestKey);
+                    state.frameValidTimes?.delete(oldestKey);
+                    if (apiKey && ![...(state.frameApiKeys?.values() || [])].includes(apiKey)) {
+                        const reclaimed = DataClient.evictSourceFrameCache(state.srcId, apiKey);
+                        recordDiagnostic('cache-frame-evicted', {
+                            source: state.srcId, key: apiKey,
+                            reclaimedBytes: reclaimed.totalBytes,
+                            message: `display frame ${oldestKey} no longer references this source key`,
+                        });
+                    }
+                }
+
+                // Adjust current frame index to account for the removed oldest frame
+                if (_currentFrameIdx > 0) _currentFrameIdx--;
+            }
+            recordDiagnostic('auto-update-commit', {
                 source: source_id, key,
                 bytes: stagedBytes,
                 durationMs: performance.now() - commitStarted,
-                message: err.message,
+                message: `${stagedFrames.length} source frame(s) committed and displaced frame purged`,
             });
-            throw err;
-        }
-        for (const frame of stagedFrames) {
-            if (frame.apiKey) frame.state.frameApiKeys?.set(key, frame.apiKey);
-            if (frame.setLastNonEmptyData) frame.state.lastNonEmptyData = frame.data;
-            if (frame.setLastGeometryData) frame.state.lastGeometryData = frame.data;
-        }
 
-        // ── 5. Maintain frame count — drop the oldest frame and free its memory ──
-        const targetCount = _currentLoadConfig.numFrames;
-        while (_frameTimes.length >= targetCount) {
-            const oldestKey = _frameKeys.shift();
-            _frameTimes.shift();
-
-            // Free the field data held inside every MultiPlotLayer for this key
-            for (const state of _sourceUpdateState) {
-                const apiKey = state.frameApiKeys?.get(oldestKey);
-                await state.removeFrame?.(oldestKey);
-                state.frameApiKeys?.delete(oldestKey);
-                if (apiKey && ![...(state.frameApiKeys?.values() || [])].includes(apiKey)) {
-                    const reclaimed = DataClient.evictSourceFrameCache(state.srcId, apiKey);
-                    recordDiagnostic('cache-frame-evicted', {
-                        source: state.srcId, key: apiKey,
-                        reclaimedBytes: reclaimed.totalBytes,
-                        message: `display frame ${oldestKey} no longer references this source key`,
-                    });
+            // ── 6. Insert new frame at the correct chronological position ──
+            // Sorted insertion (oldest → newest) guards against out-of-order SSE
+            // completions when multiple async fetches race in parallel.
+            let insertIdx = _frameTimes.length; // default: append at end
+            for (let i = 0; i < _frameTimes.length; i++) {
+                if (newDate < _frameTimes[i]) {
+                    insertIdx = i;
+                    break;
                 }
             }
 
-            // Adjust current frame index to account for the removed oldest frame
-            if (_currentFrameIdx > 0) _currentFrameIdx--;
-        }
-        recordDiagnostic('auto-update-commit', {
-            source: source_id, key,
-            bytes: stagedBytes,
-            durationMs: performance.now() - commitStarted,
-            message: `${stagedFrames.length} source frame(s) committed and displaced frame purged`,
-        });
+            _frameTimes.splice(insertIdx, 0, newDate);
+            _frameKeys.splice(insertIdx, 0, key);
 
-        // ── 6. Insert new frame at the correct chronological position ──
-        // Sorted insertion (oldest → newest) guards against out-of-order SSE
-        // completions when multiple async fetches race in parallel.
-        let insertIdx = _frameTimes.length; // default: append at end
-        for (let i = 0; i < _frameTimes.length; i++) {
-            if (newDate < _frameTimes[i]) {
-                insertIdx = i;
-                break;
+            // If we inserted before (or at) the current frame, shift the index
+            // so the same frame stays displayed rather than jumping to the wrong one.
+            if (insertIdx <= _currentFrameIdx) {
+                _currentFrameIdx++;
             }
-        }
 
-        const wasAtNewest = (_currentFrameIdx === _frameTimes.length - 1);
-        _frameTimes.splice(insertIdx, 0, newDate);
-        _frameKeys.splice(insertIdx, 0, key);
+            if (revision.index >= 0 && selectedTime !== undefined) {
+                _currentFrameIdx = _frameTimes.findIndex(time => time.getTime() === selectedTime);
+            }
 
-        // If we inserted before (or at) the current frame, shift the index
-        // so the same frame stays displayed rather than jumping to the wrong one.
-        if (insertIdx <= _currentFrameIdx) {
-            _currentFrameIdx++;
-        }
+            // Rebase by identity after the complete edit. Indices captured before
+            // an await can refer to another time after a purge or sorted insertion.
+            const retainedIndex = _frameKeys.indexOf(selectedKey);
+            if (revision.index < 0 && retainedIndex >= 0) _currentFrameIdx = retainedIndex;
+            if (followNewest && insertIdx === _frameTimes.length - 1) {
+                _currentFrameIdx = _frameTimes.length - 1;
+            }
+            // Refresh every layer, including warning samplers, if its active frame
+            // was purged. Updating only the toolbar leaves controllers out of sync.
+            _setFrame(_currentFrameIdx);
 
-        // Advance to the new frame only if the user was already on the newest
-        // frame AND the new frame landed at the end (is the new newest).
-        if (wasAtNewest && insertIdx === _frameTimes.length - 1) {
-            _setFrame(_frameTimes.length - 1);
-        } else {
-            _updateFrameDisplay();
-        }
-
-        console.info(
-            `[NMAP] Auto-update complete: loop now ${_frameTimes.length} frames, ` +
-            `newest=${key}`
-        );
-        console.info('[NMAP memory] Rolling-frame diagnostics', _getFrameDiagnostics());
-        recordDiagnostic('auto-update-complete', {
-            source: source_id, key,
-            bytes: dominantFetchedBytes,
-            durationMs: performance.now() - updateStarted,
-            message: `${_frameTimes.length} retained timeline frame(s)`,
-        });
+            console.info(
+                `[NMAP] Auto-update complete: loop now ${_frameTimes.length} frames, ` +
+                `newest=${key}`
+            );
+            console.info('[NMAP memory] Rolling-frame diagnostics', _getFrameDiagnostics());
+            recordDiagnostic('auto-update-complete', {
+                source: source_id, key,
+                bytes: dominantFetchedBytes,
+                durationMs: performance.now() - updateStarted,
+                message: `${_frameTimes.length} retained timeline frame(s)`,
+            });
+        } finally {resumePlayback();}
 
     } finally {
         _autoUpdatePending.delete(key);
@@ -2854,7 +3173,7 @@ function _buildGroupedProducts(sources) {
     for (const [prodId, prod] of Object.entries(PRODUCT_SUITES)) {
         if (!Array.isArray(prod.available_for)) continue;
         for (const srcId of prod.available_for) {
-            if (!result[srcId]) continue;
+            if (!result[srcId] || !productAvailableForSource(prod, sources.find(source => source.source_id === srcId))) continue;
             const group = prod.group || 'misc';
             if (!result[srcId][group]) result[srcId][group] = [];
             result[srcId][group].push({ id: prodId, label: prod.label, group, ...prod });
@@ -2906,21 +3225,20 @@ function _getSourceQueryParams(src, productSuite) {
         ...(sourceParams || {}),
     };
 
+    if (src?.entry?.forecast_inventory && productSuite?.data_keys?.length) {
+        merged.variables = productSuite.data_keys.join(',');
+    }
     return Object.keys(merged).length ? merged : undefined;
 }
 
 /**
- * Convert a Date to the key format: "YYYYMMDD_HHMM"
+ * Convert a Date to a minute or second-resolution frame key.
  *
  * This matches the backend's _parse_key() which handles both
- * "YYYYMMDD_HHMM" and "YYYYMMDDHH" formats.
+ * minute and second-resolution analysis formats.
  */
 function _dateToKey(dt) {
-    const p = (n, w = 2) => String(n).padStart(w, '0');
-    return (
-        `${dt.getUTCFullYear()}${p(dt.getUTCMonth() + 1)}${p(dt.getUTCDate())}_` +
-        `${p(dt.getUTCHours())}${p(dt.getUTCMinutes())}`
-    );
+    return dateToFrameKey(dt);
 }
 
 /**

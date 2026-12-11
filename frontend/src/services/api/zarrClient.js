@@ -39,11 +39,20 @@
  */
 
 import { FetchStore, open, get, root } from 'zarrita';
+import {Float16Array} from '../decoding/float16.js';
+import {validatePreparationConcurrency} from '../framePreparation.js';
+import {normalizeZarrTransportOrigin} from '../zarrTransportOrigin.js';
+import {createZarrMetadataFetch} from '../zarrMetadataCache.js';
+import {instrumentZarrFetch} from '../zarrDeliveryDiagnostics.js';
+import {openZarrMetadataStore} from '../zarrConsolidatedStore.js';
+import {tagFieldTiming} from '../fieldTimingContext.js';
 import * as apgl from 'autumnplot-gl';
 import { makeApglGrid } from '../../domain/gridFactory.js';
 import { runRollingFramePipeline, yieldToBrowser } from '../rollingFramePipeline.js';
 import { decodeZarrFrameInWorker } from '../zarrDecodeWorkerClient.js';
 import { recordDiagnostic } from '../mapDiagnostics.js';
+import {decodeFloat16Grid, makeDecodedScalarField, fieldStorageBytes} from '../decoding/float16Grid.js';
+import { decodePackedZarr } from '../decoding/packedZarr.js';
 
 const ZARR_API_BASE = '/api/v1/zarr';
 
@@ -51,56 +60,14 @@ const ZARR_API_BASE = '/api/v1/zarr';
 // Keys: "sourceId|var1,var2|frameKey"
 /** @type {Map<string, object>} */
 const _cache = new Map();
-const _CACHE_MAX_BYTES = 192 * 1024 * 1024;
+const _CACHE_MAX_BYTES = 64 * 1024 * 1024;
 let _cacheBytes = 0;
 
 // Grid instances can be large (MRMS is 7000×3500) and are immutable for a
 // given geometry. Cache by the complete geometry descriptor so fixed grids are
 // shared while future moving grids naturally receive distinct instances.
 const _gridCache = new Map();
-const _forecastMetadataCache = new Map();
-const FORECAST_METADATA_CACHE_MAX = 256;
-
-function _isZarrMetadataUrl(url) {
-    return /\/(?:\.zarray|\.zattrs|\.zgroup|zarr\.json)$/.test(new URL(url).pathname);
-}
-
-function _forecastMetadataKey(url) {
-    // Forecast-hour proxy stores expose identical array metadata at a
-    // different virtual URL for every fhr. Collapse only that path segment;
-    // source, cycle, variable, and metadata filename remain in the key.
-    return String(url).replace(/\/fhr\/\d+\//, '/fhr/{fhr}/');
-}
-
-async function _fetchWithForecastMetadataCache(request) {
-    if (request.method !== 'GET' || !_isZarrMetadataUrl(request.url)) {
-        return fetch(request);
-    }
-    const key = _forecastMetadataKey(request.url);
-    let pending = _forecastMetadataCache.get(key);
-    if (!pending) {
-        pending = fetch(request).then(async response => {
-            if (!response.ok) return {status: response.status, headers: [...response.headers], bytes: null};
-            return {
-                status: response.status,
-                headers: [...response.headers],
-                bytes: await response.arrayBuffer(),
-            };
-        }).catch(error => {
-            _forecastMetadataCache.delete(key);
-            throw error;
-        });
-        _forecastMetadataCache.set(key, pending);
-        while (_forecastMetadataCache.size > FORECAST_METADATA_CACHE_MAX) {
-            _forecastMetadataCache.delete(_forecastMetadataCache.keys().next().value);
-        }
-    }
-    const cached = await pending;
-    return new Response(cached.bytes?.slice(0) ?? null, {
-        status: cached.status,
-        headers: cached.headers,
-    });
-}
+const _fetchWithForecastMetadataCache = createZarrMetadataFetch();
 
 function _gridCacheKey(gridInfo) {
     const projParams = Object.fromEntries(
@@ -143,11 +110,7 @@ function _resolveGrid(gridInfo, suppliedGrid) {
 }
 
 function _makeScalarField(grid, data, timing) {
-    const raw = new apgl.RawScalarField(grid, data);
-    const packing = timing?.packing;
-    return packing
-        ? raw.dequantize(packing.scaleFactor, packing.addOffset, packing.fillValue)
-        : raw;
+    return makeDecodedScalarField(apgl, grid, data, timing?.packing);
 }
 
 function _ck(sourceId, variables, key) {
@@ -166,7 +129,7 @@ function _cacheGet(ck) {
 function _cachePut(ck, result) {
     let bytes = 0;
     for (const field of Object.values(result?.fields || {})) {
-        if (field && ArrayBuffer.isView(field.data)) bytes += field.data.byteLength;
+        bytes += fieldStorageBytes(field);
     }
     if (!bytes) return;
     if (bytes > _CACHE_MAX_BYTES) return;
@@ -240,9 +203,9 @@ export function getZarrCacheStats() {
  * Open the HTTPStore for a given source + frame key.
  * The store base URL is the zarr_proxy endpoint for this source/key.
  */
-function _openStore(sourceId, key) {
+function _openStore(sourceId, key, requests) {
     const baseUrl = `${window.location.origin}${ZARR_API_BASE}/${sourceId}/${key}`;
-    return new FetchStore(baseUrl);
+    return openZarrMetadataStore(new FetchStore(baseUrl, {fetch: instrumentZarrFetch(_fetchWithForecastMetadataCache, requests)}), baseUrl);
 }
 
 const ARRAY_CONSTRUCTORS = {
@@ -256,7 +219,7 @@ const ARRAY_CONSTRUCTORS = {
     Int32Array,
 };
 
-async function _readVariablesInWorker(baseUrl, variables, zarrVarMap, tIdx, preserveNativeDtype = false, compressedChunkCache = null) {
+async function _readVariablesInWorker(baseUrl, variables, zarrVarMap, tIdx, preserveNativeDtype = false, compressedChunkCache = null, frameBundles = false) {
     const requestedAt = performance.now();
     const workerResult = await decodeZarrFrameInWorker({
         baseUrl,
@@ -264,6 +227,7 @@ async function _readVariablesInWorker(baseUrl, variables, zarrVarMap, tIdx, pres
         tIdx,
         preserveNativeDtype,
         compressedChunkCache,
+        frameBundles,
     });
     const deliveredAt = performance.now();
     const reconstructionStarted = performance.now();
@@ -286,6 +250,12 @@ async function _readVariablesInWorker(baseUrl, variables, zarrVarMap, tIdx, pres
         messageDeliveryMs: workerResult.messageDeliveryMs,
         reconstructionMs,
         requests: workerResult.requests ?? [],
+        metadataMode: workerResult.metadataMode,
+        metadataLoadMs: workerResult.metadataLoadMs,
+        metadataFallback: workerResult.metadataFallback,
+        deliveryMode: workerResult.deliveryMode ?? 'individual-chunks',
+        bundle: workerResult.bundle ?? null,
+        bundleFallback: workerResult.bundleFallback ?? null,
     };
 }
 
@@ -300,7 +270,7 @@ async function _readVariablesInWorker(baseUrl, variables, zarrVarMap, tIdx, pres
  * @param {number} [tIdx]  - time index for 3-D (t, nj, ni) stores; default 0
  * @returns {Promise<Float16Array>}
  */
-async function _readArray(store, varName, tIdx = 0, preserveNativeDtype = false) {
+async function _readArray(store, varName, tIdx = 0, preserveNativeDtype = false, normalizePressure = false) {
     const started = performance.now();
     const openStarted = performance.now();
     const arr = await open(root(store).resolve(varName), { kind: 'array' });
@@ -325,87 +295,59 @@ async function _readArray(store, varName, tIdx = 0, preserveNativeDtype = false)
         expectedTick = now + lagSampleMs;
     }, lagSampleMs);
 
-    let result;
     try {
-        result = await get(arr, selection);
+        const result = await get(arr, selection);
         // Promise continuations run as microtasks. Yield once so a timer delayed
         // by synchronous codec work can record that delay before it is cleared.
         await new Promise(resolve => setTimeout(resolve, 0));
+        const getFinished = performance.now();
+
+        // zarrita returns an ndarray-like object; .data is the flat TypedArray.
+        const flat = result.data;
+        if (preserveNativeDtype) {
+            const decoded = decodePackedZarr(flat, arr.attrs, arr.fillValue) ?? flat;
+            const postDecodeYieldMs = await yieldToBrowser();
+            return {
+                data: decoded,
+                timing: {
+                    openMetadataMs: openFinished - openStarted,
+                    fetchDecodeMs: getFinished - getStarted,
+                    convertMs: 0,
+                    maxEventLoopLagMs,
+                    postDecodeYieldMs,
+                    totalMs: performance.now() - started,
+                    elements: flat.length,
+                    decodedBytes: decoded.byteLength,
+                    sourceType: flat.constructor?.name,
+                    outputType: decoded.constructor?.name,
+                    preservedNativeDtype: decoded === flat,
+                },
+            };
+        }
+
+        const convertStarted = performance.now();
+        const {data: out, packing} = decodeFloat16Grid(flat, arr.attrs, normalizePressure, false, arr.fillValue);
+        const convertFinished = performance.now();
+        const postDecodeYieldMs = await yieldToBrowser();
+        return {
+            data: out,
+            timing: {
+                packing,
+                openMetadataMs: openFinished - openStarted,
+                fetchDecodeMs: getFinished - getStarted,
+                convertMs: convertFinished - convertStarted,
+                maxEventLoopLagMs,
+                postDecodeYieldMs,
+                totalMs: performance.now() - started,
+                elements: out.length,
+                decodedBytes: out.byteLength,
+                sourceType: flat.constructor?.name,
+                outputType: out.constructor?.name,
+            },
+        };
     } finally {
         clearInterval(lagTimer);
     }
-    const getFinished = performance.now();
-
-    // zarrita returns an ndarray-like object; .data is the flat TypedArray.
-    const flat = result.data;
-    const scaleFactor = Number(arr.attrs?.scale_factor);
-    const addOffset = Number(arr.attrs?.add_offset);
-    // Only native packed arrays are dequantized by the GPU. Once a field has
-    // entered the normal float16 path it must not be transformed again.
-    const packing = preserveNativeDtype && Number.isFinite(scaleFactor) ? {
-        scaleFactor,
-        addOffset: Number.isFinite(addOffset) ? addOffset : 0,
-        fillValue: arr.fillValue ?? null,
-    } : null;
-
-    if (preserveNativeDtype) {
-        const postDecodeYieldMs = await yieldToBrowser();
-        return {
-            data: flat,
-            timing: {
-                openMetadataMs: openFinished - openStarted,
-                fetchDecodeMs: getFinished - getStarted,
-                convertMs: 0,
-                maxEventLoopLagMs,
-                postDecodeYieldMs,
-                totalMs: performance.now() - started,
-                elements: flat.length,
-                decodedBytes: flat.byteLength,
-                sourceType: flat.constructor?.name,
-                preservedNativeDtype: true,
-                packing,
-            },
-        };
-    }
-
-    if (flat instanceof Float16Array) {
-        const postDecodeYieldMs = await yieldToBrowser();
-        return {
-            data: flat,
-            timing: {
-                openMetadataMs: openFinished - openStarted,
-                fetchDecodeMs: getFinished - getStarted,
-                convertMs: 0,
-                maxEventLoopLagMs,
-                postDecodeYieldMs,
-                totalMs: performance.now() - started,
-                elements: flat.length,
-                decodedBytes: flat.byteLength,
-            },
-        };
-    }
-
-    // Cast everything else (float32, uint8, uint16, …) to Float16Array so
-    // apgl.RawScalarField gets a consistent input type.
-    const out = new Float16Array(flat.length);
-    const convertStarted = performance.now();
-    out.set(flat);
-    const convertFinished = performance.now();
-    const postDecodeYieldMs = await yieldToBrowser();
-    return {
-        data: out,
-        timing: {
-            openMetadataMs: openFinished - openStarted,
-            fetchDecodeMs: getFinished - getStarted,
-            convertMs: convertFinished - convertStarted,
-            maxEventLoopLagMs,
-            postDecodeYieldMs,
-            totalMs: performance.now() - started,
-            elements: out.length,
-            decodedBytes: out.byteLength,
-            sourceType: flat.constructor?.name,
-        },
-    };
 }
 
 // ─── Public API ────────────────────────────────────────────────────────────
@@ -439,7 +381,8 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
     }
 
     const { zarrVarMap = {}, tIdx = 0, apglGrid: suppliedGrid = null, decodeWorker = false, preserveNativeDtype = false, compressedChunkCache = null } = opts;
-    const store = _openStore(sourceId, key);
+    const mainThreadRequests = [];
+    let metadata = null;
     const gridResult = _resolveGrid(gridInfo, suppliedGrid);
     const apglGrid = gridResult.grid;
 
@@ -457,12 +400,13 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
         }
     }
     if (decodedEntries) workerTiming = decodedEntries;
+    if (!decodedEntries) metadata = await _openStore(sourceId, key, mainThreadRequests);
     const fieldConstructionStarted = performance.now();
     const entries = decodedEntries ? decodedEntries.entries.map(([name, data, timing]) => [name, _makeScalarField(apglGrid, data, timing), timing]) : await Promise.all(
         variables.map(async (varName) => {
             const zarrName = zarrVarMap[varName] ?? varName;
             try {
-                const { data, timing } = await _readArray(store, zarrName, tIdx, preserveNativeDtype);
+                const { data, timing } = await _readArray(metadata.store, zarrName, tIdx, preserveNativeDtype, sourceId === 'SPC_SFCOA_HRRR');
                 return [varName, _makeScalarField(apglGrid, data, timing), timing];
             } catch (err) {
                 console.warn(
@@ -478,6 +422,7 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
     // Drop variables that failed to load (null) so make_layers() sees the same
     // shape as it would from the protobuf path (missing keys simply absent).
     const fields = Object.fromEntries(entries.filter(([, v]) => v !== null).map(([k, v]) => [k, v]));
+    for (const [field, value] of Object.entries(fields)) tagFieldTiming(value, {source: sourceId, frameKey: key, field});
 
     const result = { fields, grid: apglGrid, gridInfo, key };
     const cacheInsertStarted = performance.now();
@@ -485,7 +430,8 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
     const cacheInsertMs = performance.now() - cacheInsertStarted;
     _logVariableTimings(sourceId, key, entries);
     const frameReadyMs = performance.now() - frameStarted;
-    const attributedClientMs = gridResult.buildMs + (workerTiming?.totalMs || 0) + fieldConstructionMs + cacheInsertMs;
+    const attributedClientMs = gridResult.buildMs + (workerTiming?.totalMs || 0) +
+        (metadata?.metadataLoadMs || 0) + fieldConstructionMs + cacheInsertMs;
     recordDiagnostic('zarr-frame-ready', {
         source: sourceId, key,
         durationMs: frameReadyMs,
@@ -497,6 +443,10 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
         workerMessageDeliveryMs: workerTiming?.messageDeliveryMs,
         transferredArrayReconstructionMs: workerTiming?.reconstructionMs,
         workerRequests: workerTiming?.requests,
+        mainThreadRequests,
+        metadataMode: workerTiming?.metadataMode ?? metadata?.metadataMode,
+        metadataLoadMs: workerTiming?.metadataLoadMs ?? metadata?.metadataLoadMs,
+        metadataFallback: workerTiming?.metadataFallback ?? metadata?.metadataFallback,
         workerTransportOrigin: decodeWorker ? window.location.origin : null,
         slowestWorkerRequestMs: workerTiming?.requests?.length
             ? Math.max(...workerTiming.requests.map(request => request.durationMs || 0)) : null,
@@ -507,7 +457,7 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
         gridBuildMs: gridResult.buildMs,
         unattributedClientMs: Math.max(0, frameReadyMs - attributedClientMs),
         variables: entries.filter(([, field]) => field).map(([name, , timing]) => ({name, ...timing})),
-        bytes: entries.reduce((sum, [, field]) => sum + (field?.data?.byteLength || 0), 0),
+        bytes: entries.reduce((sum, [, field]) => sum + fieldStorageBytes(field), 0),
         message: decodeWorker && !workerFallback ? 'worker decode' : workerFallback ? 'main-thread fallback' : 'main-thread decode',
     });
     console.info(`[NMAP Zarr timing] ${sourceId}/${key}: frame ready`, {
@@ -549,9 +499,9 @@ export async function fetchZarrFields(sourceId, key, variables, gridInfo, opts =
  * @param {string} cycle    - e.g. "2026050700"
  * @param {number} fhr      - e.g. 24
  */
-function _openForecastStore(sourceId, cycle, fhr) {
-    const baseUrl = `${window.location.origin}${ZARR_API_BASE}/${sourceId}/${cycle}/fhr/${fhr}`;
-    return new FetchStore(baseUrl, {fetch: _fetchWithForecastMetadataCache});
+function _openForecastStore(sourceId, cycle, fhr, transportOrigin, requests) {
+    const baseUrl = `${transportOrigin}${ZARR_API_BASE}/${sourceId}/${cycle}/fhr/${fhr}`;
+    return openZarrMetadataStore(new FetchStore(baseUrl, {fetch: instrumentZarrFetch(_fetchWithForecastMetadataCache, requests)}), baseUrl);
 }
 
 /**
@@ -571,6 +521,8 @@ function _openForecastStore(sourceId, cycle, fhr) {
  */
 export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, gridInfo, opts = {}) {
     const frameStarted = performance.now();
+    const transportOrigin = normalizeZarrTransportOrigin(opts.zarrTransportOrigin, window.location.origin) ?? window.location.origin;
+    const frontendProxyBypassed = transportOrigin !== window.location.origin;
     const fcKey = `${cycle}_f${String(fhr).padStart(3, '0')}`;
     const ck = _ck(sourceId, variables, fcKey);
     const cacheResult = opts.cacheResult !== false;
@@ -582,8 +534,9 @@ export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, g
         return cached;
     }
 
-    const { zarrVarMap = {}, apglGrid: suppliedGrid = null, decodeWorker = false } = opts;
-    const store = _openForecastStore(sourceId, cycle, fhr);
+    const { zarrVarMap = {}, apglGrid: suppliedGrid = null, decodeWorker = false, preserveNativeDtype = false, compressedChunkCache = null, frameBundles = false } = opts;
+    const mainThreadRequests = [];
+    let metadata = null;
     const gridResult = _resolveGrid(gridInfo, suppliedGrid);
     const apglGrid = gridResult.grid;
 
@@ -592,21 +545,31 @@ export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, g
     let workerFallback = false;
     if (decodeWorker) {
         try {
-            decodedEntries = await _readVariablesInWorker(`${window.location.origin}${ZARR_API_BASE}/${sourceId}/${cycle}/fhr/${fhr}`, variables, zarrVarMap, 0);
+            decodedEntries = await _readVariablesInWorker(`${transportOrigin}${ZARR_API_BASE}/${sourceId}/${cycle}/fhr/${fhr}`, variables, zarrVarMap, 0, preserveNativeDtype, compressedChunkCache, frameBundles);
         } catch (error) {
+            if (error.noFallback || frontendProxyBypassed) {
+                recordDiagnostic(frameBundles ? 'zarr-frame-bundle-error' : 'zarr-transport-error', {
+                    source: sourceId, key: fcKey, transportOrigin, frontendProxyBypassed,
+                    message: error.message, workerRequests: error.requests});
+                throw error;
+            }
             workerFallback = true;
             console.warn(`[NMAP] Zarr worker failed for ${sourceId}/${fcKey}; using main-thread decode:`, error.message);
             recordDiagnostic('zarr-worker-fallback', {source: sourceId, key: fcKey, message: error.message});
         }
     }
     if (decodedEntries) workerTiming = decodedEntries;
+    if (workerTiming?.bundleFallback) recordDiagnostic('zarr-frame-bundle-fallback', {
+        source: sourceId, key: fcKey, ...workerTiming.bundleFallback,
+    });
+    if (!decodedEntries) metadata = await _openForecastStore(sourceId, cycle, fhr, transportOrigin, mainThreadRequests);
     const fieldConstructionStarted = performance.now();
     const entries = decodedEntries ? decodedEntries.entries.map(([name, data, timing]) => [name, _makeScalarField(apglGrid, data, timing), timing]) : await Promise.all(
         variables.map(async (varName) => {
             const zarrName = zarrVarMap[varName] ?? varName;
             try {
                 // The virtual store is already 2-D — no tIdx needed.
-                const { data, timing } = await _readArray(store, zarrName, 0);
+                const { data, timing } = await _readArray(metadata.store, zarrName, 0, preserveNativeDtype);
                 return [varName, _makeScalarField(apglGrid, data, timing), timing];
             } catch (err) {
                 console.warn(
@@ -620,13 +583,15 @@ export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, g
     const fieldConstructionMs = performance.now() - fieldConstructionStarted;
 
     const fields = Object.fromEntries(entries.filter(([, v]) => v !== null).map(([k, v]) => [k, v]));
+    for (const [field, value] of Object.entries(fields)) tagFieldTiming(value, {source: sourceId, frameKey: fcKey, field});
     const result = { fields, grid: apglGrid, gridInfo, key: fcKey, fhr };
     const cacheInsertStarted = performance.now();
     if (cacheResult) _cachePut(ck, result);
     const cacheInsertMs = performance.now() - cacheInsertStarted;
     _logVariableTimings(sourceId, fcKey, entries);
     const frameReadyMs = performance.now() - frameStarted;
-    const attributedClientMs = gridResult.buildMs + (workerTiming?.totalMs || 0) + fieldConstructionMs + cacheInsertMs;
+    const attributedClientMs = gridResult.buildMs + (workerTiming?.totalMs || 0) +
+        (metadata?.metadataLoadMs || 0) + fieldConstructionMs + cacheInsertMs;
     recordDiagnostic('zarr-frame-ready', {
         source: sourceId, key: fcKey,
         durationMs: frameReadyMs,
@@ -637,12 +602,23 @@ export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, g
         workerStartupAndQueueMs: workerTiming?.workerStartupAndQueueMs,
         workerMessageDeliveryMs: workerTiming?.messageDeliveryMs,
         transferredArrayReconstructionMs: workerTiming?.reconstructionMs,
+        workerRequests: workerTiming?.requests,
+        mainThreadRequests,
+        metadataMode: workerTiming?.metadataMode ?? metadata?.metadataMode,
+        metadataLoadMs: workerTiming?.metadataLoadMs ?? metadata?.metadataLoadMs,
+        metadataFallback: workerTiming?.metadataFallback ?? metadata?.metadataFallback,
+        frameBundlesRequested: frameBundles,
+        deliveryMode: workerTiming?.deliveryMode ?? 'individual-chunks',
+        frameBundle: workerTiming?.bundle ?? null,
+        frameBundleFallback: workerTiming?.bundleFallback ?? null,
+        workerTransportOrigin: decodeWorker ? transportOrigin : null,
+        frontendOrigin: window.location.origin, transportOrigin, frontendProxyBypassed,
         fieldConstructionMs,
         cacheInsertMs,
         gridBuildMs: gridResult.buildMs,
         unattributedClientMs: Math.max(0, frameReadyMs - attributedClientMs),
         variables: entries.filter(([, field]) => field).map(([name, , timing]) => ({name, ...timing})),
-        bytes: entries.reduce((sum, [, field]) => sum + (field?.data?.byteLength || 0), 0),
+        bytes: entries.reduce((sum, [, field]) => sum + fieldStorageBytes(field), 0),
         message: decodeWorker && !workerFallback ? 'worker decode' : workerFallback ? 'main-thread fallback' : 'main-thread decode',
     });
     console.info(`[NMAP Zarr timing] ${sourceId}/${fcKey}: frame ready`, {
@@ -673,7 +649,7 @@ export async function fetchZarrForecastFields(sourceId, cycle, fhr, variables, g
  *
  * Analogous to dataClient.streamForecastFrames. Fetches frames through a
  * rolling, backpressured pool and prepares them in order. Already-cached frames are
- * delivered synchronously before any network requests.
+ * delivered with awaited preparation before any network requests.
  *
  * @param {string}   sourceId    - e.g. "HREF"
  * @param {string}   cycle       - model init time key, e.g. "2026050700"
@@ -691,65 +667,50 @@ export async function streamZarrForecastFrames(
     let fetchedFrames = 0;
     const {
         concurrency: requestedConcurrency,
+        preparationConcurrency: requestedPreparationConcurrency = 1,
         maxBufferedItems = 3,
         maxBufferedBytes = 128 * 1024 * 1024,
         ...fetchOpts
     } = opts;
     const concurrency = requestedConcurrency ?? (fetchOpts.decodeWorker ? 2 : 4);
+    const preparationConcurrency = validatePreparationConcurrency(requestedPreparationConcurrency);
 
-    // Serve cached frames first (synchronously, in order).
-    const uncachedFhrs = [];
-    for (const fhr of fhrs) {
-        const fcKey = `${cycle}_f${String(fhr).padStart(3, '0')}`;
-        const ck = _ck(sourceId, variables, fcKey);
-        const cached = _cacheGet(ck);
-        if (cached) {
-            cachedFrames++;
-            onFrame({ ...cached, key: fcKey, fhr });
-            await new Promise(r => setTimeout(r, 0));
-        } else {
-            uncachedFhrs.push(fhr);
-        }
-    }
-    if (!uncachedFhrs.length) {
-        const streamTotalMs = performance.now() - streamStarted;
-        recordDiagnostic('forecast-stream-complete', {
-            source: sourceId,
-            durationMs: streamTotalMs,
-            message: `${fhrs.length} frame(s) · ${cachedFrames} cached · concurrency ${concurrency}`,
-        });
-        console.info(`[NMAP Zarr timing] ${sourceId}: forecast stream complete`, {
-            frames: fhrs.length, cachedFrames, fetchedFrames,
-            streamTotalMs: +streamTotalMs.toFixed(1),
-        });
-        return;
-    }
-
-    await runRollingFramePipeline(
-        uncachedFhrs,
-        fhr => fetchZarrForecastFields(sourceId, cycle, fhr, variables, gridInfo, fetchOpts),
-        async (result, fhr) => {
+    // One ordered pipeline for cached and fetched frames. Preparation may
+    // overlap, but callbacks are invoked in request order and the progressive
+    // layer builder publishes staged frames in that same order.
+    recordDiagnostic('forecast-stream-start', {
+        source: sourceId, frames: fhrs.length, networkConcurrency: concurrency,
+        preparationConcurrency, maxBufferedItems, maxBufferedBytes,
+        message: `prepare window ${preparationConcurrency}`,
+    });
+    const pipelineStats = await runRollingFramePipeline(
+        fhrs,
+        async fhr => {
+            const fcKey = `${cycle}_f${String(fhr).padStart(3, '0')}`;
+            const cached = fetchOpts.cacheResult !== false ? _cacheGet(_ck(sourceId, variables, fcKey)) : null;
+            if (cached) {cachedFrames++; return {...cached, key: fcKey, fhr};}
+            const result = await fetchZarrForecastFields(sourceId, cycle, fhr, variables, gridInfo, fetchOpts);
             fetchedFrames++;
-            await onFrame({ ...result, fhr });
+            return {...result, fhr};
         },
+        (result, fhr) => onFrame({...result, fhr}),
         {
             networkConcurrency: concurrency,
-            maxBufferedItems,
-            maxBufferedBytes,
+            prepareConcurrency: preparationConcurrency,
+            maxBufferedItems, maxBufferedBytes,
             onError: (err, fhr) => console.warn(
-                `[zarrClient] streamZarrForecastFrames: fhr=${fhr} for ` +
-                `"${sourceId}/${cycle}" failed:`, err?.message
+                `[zarrClient] streamZarrForecastFrames: fhr=${fhr} for ${sourceId}/${cycle} failed:`, err?.message,
             ),
         },
     );
     const streamTotalMs = performance.now() - streamStarted;
     recordDiagnostic('forecast-stream-complete', {
-        source: sourceId,
-        durationMs: streamTotalMs,
-        message: `${fhrs.length} frame(s) · ${fetchedFrames} fetched · ${cachedFrames} cached · concurrency ${concurrency}`,
+        source: sourceId, durationMs: streamTotalMs, preparationConcurrency,
+        pipelineStats,
+        message: `${fhrs.length} frame(s) · ${fetchedFrames} fetched · ${cachedFrames} cached · concurrency ${concurrency} · prepare window ${preparationConcurrency}`,
     });
     console.info(`[NMAP Zarr timing] ${sourceId}: forecast stream complete`, {
-        frames: fhrs.length, cachedFrames, fetchedFrames,
+        frames: fhrs.length, cachedFrames, fetchedFrames, preparationConcurrency,
         streamTotalMs: +streamTotalMs.toFixed(1),
     });
 }
@@ -788,10 +749,10 @@ export async function streamZarrAnalysisFrames(
     const uncachedKeys = [];
     for (const key of keys) {
         const ck = _ck(sourceId, variables, key);
-        const cached = _cacheGet(ck);
+        const cached = fetchOpts.cacheResult !== false ? _cacheGet(ck) : null;
         if (cached) {
             cachedFrames++;
-            onFrame({ ...cached, key });
+            await onFrame({ ...cached, key });
             await new Promise(r => setTimeout(r, 0));
         } else {
             uncachedKeys.push(key);

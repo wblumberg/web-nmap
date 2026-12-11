@@ -47,7 +47,7 @@ export default {
             //console.timeEnd('Barbs');
             //const hght_lbls  = new apgl.ContourLabels(hght_cntr, {
             //    text_color: '#ecec5e', halo: true, halo_color: '#000000',
-            //    font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+            //    font_url_template: '/static/font/{fontstack}/{range}.pbf',
             //});
 
             const shear_cbar = apgl.makeColorBar(shear_cmap, {
@@ -98,7 +98,7 @@ export default {
             });
             const hght_lbls  = new apgl.ContourLabels(shear_mag, {
                 text_color: '#d6d6d6', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const shear_cbar = apgl.makeColorBar(shear_cmap, {
@@ -151,7 +151,7 @@ export default {
             });
             const hght_lbls  = new apgl.ContourLabels(shear_mag, {
                 text_color: '#d6d6d6', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const shear_cbar = apgl.makeColorBar(shear_cmap, {
@@ -204,7 +204,7 @@ export default {
             });
             const hght_lbls  = new apgl.ContourLabels(shear_mag, {
                 text_color: '#d6d6d6', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const shear_cbar = apgl.makeColorBar(shear_cmap, {
@@ -269,7 +269,7 @@ export default {
 
             const hght_lbls  = new apgl.ContourLabels(shear_mag, {
                 text_color: '#d6d6d6', halo: true, halo_color: '#000000',
-                font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+                font_url_template: '/static/font/{fontstack}/{range}.pbf',
             });
 
             const shear_cbar = apgl.makeColorBar(shear_cmap, {

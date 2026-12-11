@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule WebNMAP recon ingest
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=10s
+AccuracySec=1s
+Unit=webnmap-ingest@recon.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-25",
+  "dataset": "noaa-gefs-forecast-16-day-0-5-degree-virtual",
+  "cycle": "2026-11-25T00:00:00Z",
+  "product": "precipitation_run_total",
+  "members": [0, 1],
+  "forecast_hours": [6, 12, 18, 24],
+  "bbox": [-130, 20, -60, 55],
+  "dask_workers": 2,
+  "comparison": [
+    {"cache_mib": 0, "wall_seconds": 0.848, "cpu_seconds": 0.519},
+    {"cache_mib": 512, "wall_seconds": 0.279, "cpu_seconds": 0.174,
+      "regional_reads": 4, "regional_hits": 6, "cache_peak_mib": 0.611}
+  ],
+  "values_and_coverage_identical": true,
+  "local_fixture_reads": {"without_cache": 10, "with_cache": 4},
+  "production_gefs_graph": {
+    "forecast_hours": 105,
+    "run_total_contributing_frames": 2900,
+    "distinct_contributing_frames": 104,
+    "decoded_regional_precipitation_mib": 246.242,
+    "members": 31,
+    "grid": [71, 141],
+    "dtype": "float64"
+  },
+  "limitations": [
+    "Sequential uncached-then-cached runs share a pinned provider store and warm connections/backend caches.",
+    "Regional read counts are input frame loads, not measured HTTP request counts.",
+    "This is a small read/compute check, not a full-cycle publication benchmark.",
+    "No published output stores were modified."
+  ]
+}

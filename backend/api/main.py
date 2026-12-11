@@ -2,6 +2,8 @@
 
 import time
 import asyncio
+import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
@@ -13,11 +15,16 @@ from pathlib import Path
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 from .metrics import REQUEST_COUNT, REQUEST_LATENCY, RESPONSE_SIZE
-from .routers import catalog, lightning, timematch, events, gridded, geometries, points_db, profiles_db, zarr_proxy
-from .watcher import start_watching, start_db_polling
+from .routers import catalog, timematch, events, gridded, geometries, points_db, profiles_db, zarr_proxy
+from .routers import zarr_frame_bundle
+from .routers import accounts
+from .routers import forecasts
+from .access_identity import AccountPrivacyMiddleware, get_access_verifier
+from .watcher import start_db_polling
 from .services.dataset_status import status_refresh_loop
 from .services.backend_diagnostics import backend_diagnostics
 
+LOG = logging.getLogger(__name__)
 _observer = None
 _TRACKED_QUERY_PARAMS = (
     "center", "window_minutes", "level", "bbox", "cycle", "fhr",
@@ -102,16 +109,36 @@ async def lifespan(app: FastAPI):
     Code before `yield` runs on startup; code after runs on shutdown.
     """
     global _observer
-    _observer = start_watching()
+    get_access_verifier()  # Reject incomplete authentication configuration before serving.
+    from .services.source_startup import start_source_services
+    _observer = None
+    async def prepare_sources():
+        global _observer
+        try:
+            _observer = await start_source_services()
+        except Exception:
+            LOG.exception('Source services failed to start; request inventories remain available')
+    _source_task = asyncio.create_task(prepare_sources())
     _db_tasks = start_db_polling(interval_seconds=30)
     _status_task = asyncio.create_task(status_refresh_loop())
-    yield
-    if _observer:
-        _observer.stop()
-        _observer.join()
-    for task in _db_tasks:
-        task.cancel()
-    _status_task.cancel()
+    _lag_task = asyncio.create_task(backend_diagnostics.monitor_event_loop())
+    from .services.forecast_draft_retention import draft_retention_loop
+    _draft_tasks = [] if get_access_verifier().settings.mode == 'off' else [asyncio.create_task(draft_retention_loop())]
+    try:
+        yield
+    finally:
+        _source_task.cancel()
+        await asyncio.gather(_source_task, return_exceptions=True)
+        if _observer:
+            _observer.stop()
+            await asyncio.to_thread(_observer.join)
+            for source in getattr(_observer, 'inventory_sources', ()):
+                source._inventory_watch_active = False
+        for task in [*_db_tasks, _status_task, _lag_task, *_draft_tasks]:
+            task.cancel()
+        await asyncio.gather(*_db_tasks, _status_task, _lag_task, *_draft_tasks, return_exceptions=True)
+        from .sources.types.inventory_snapshot import stop_inventory_refreshes
+        await stop_inventory_refreshes()
 
 
 _openapi_tags = [
@@ -140,14 +167,6 @@ _openapi_tags = [
             "Query vertical profile observations stored in the TimescaleDB `profiles` hypertable "
             "(for example VAD wind profiles). Returns GeoJSON point features with profile arrays "
             "in properties."
-        ),
-    },
-    {
-        "name": "Lightning",
-        "description": (
-            "Lightning strike data. Defaults to the TimescaleDB source; "
-            "pass `?source=file` to fall back to file-based ingestion.  This endpoint is depreciated"
-            "and you should use the DB Points endpoint instead to access the lightning data."
         ),
     },
     {
@@ -183,9 +202,15 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:5173"],
-    allow_methods = ["GET"],
+    allow_origins = ["http://localhost:5173", "http://127.0.0.1:5173", *(
+        origin.strip().rstrip('/') for origin in os.environ.get("WEBNMAP_CORS_ORIGINS", "").split(',')
+        if origin.strip()
+    )],
+    allow_methods = ["GET", "POST", "PUT", "DELETE"],
     allow_headers = ["*"],
+    expose_headers = ["Server-Timing", "X-WebNMAP-Request-ID", "Content-Encoding",
+                      "X-WebNMAP-Bundle-Version", "X-WebNMAP-Bundle-Fields",
+                      "CF-Cache-Status", "Age", "Cache-Control"],
 )
 app.add_middleware(
     BrotliMiddleware,
@@ -193,12 +218,14 @@ app.add_middleware(
     minimum_size=1000,
     gzip_fallback=True,       # fall back to gzip if client doesn't accept br
     excluded_handlers=[       # don't compress the protobuf stream — it adds
+        r"/api/v1/geometries/.*/contours",  # pre-encoded off-loop at interactive compression quality
         r"/api/v1/gridded/.*/forecast_stream",  # latency between frames
         r"/api/v1/gridded/.*/analysis_stream",
         r"/api/v1/events/.*",  # SSE — compression middleware buffers the stream
         r"/api/v1/zarr/.*",    # zarr chunks are already Blosc-compressed; re-compressing wastes CPU
     ],
 )
+app.add_middleware(AccountPrivacyMiddleware)
 
 
 @app.middleware("http")
@@ -241,9 +268,15 @@ async def metrics_middleware(request: Request, call_next):
     variable_group = _extract_variable_group(request)
     query_group = _build_query_group(request)
 
+    # Public Zarr delivery also supports a separate transport origin. CORS
+    # alone does not expose detailed Resource Timing to that frontend.
+    if request.url.path.startswith('/api/v1/zarr/'):
+        response.headers['Timing-Allow-Origin'] = '*'
+
     if diagnostic_token:
         response.headers["X-WebNMAP-Request-ID"] = diagnostic_token.request_id
-        response.headers["Server-Timing"] = f"app;dur={duration * 1000:.3f}"
+        timings = response.headers.get("Server-Timing")
+        response.headers["Server-Timing"] = ", ".join(filter(None, [timings, f"app;dur={duration * 1000:.3f}"]))
 
     # Avoid polluting metrics with Prometheus self-scrapes.
     if endpoint not in ("/metrics", "/api/v1/diagnostics/backend"):
@@ -317,13 +350,15 @@ async def metrics_middleware(request: Request, call_next):
 
 # ── Routers ───────────────────────────────────────────────────────────────────
 app.include_router(catalog.router,      prefix="/api/v1/catalog")
-app.include_router(lightning.router,    prefix="/api/v1/lightning")
+app.include_router(accounts.router,     prefix="/api/v1")
+app.include_router(forecasts.router,    prefix="/api/v1/forecasts")
 app.include_router(timematch.router,    prefix="/api/v1/timematch")
 app.include_router(events.router,       prefix="/api/v1/events")
 app.include_router(gridded.router,      prefix="/api/v1/gridded")
 app.include_router(geometries.router,   prefix="/api/v1/geometries")
 app.include_router(points_db.router,    prefix="/api/v1/db-points")
 app.include_router(profiles_db.router,  prefix="/api/v1/db-profiles")
+app.include_router(zarr_frame_bundle.router, prefix="/api/v1/zarr")
 app.include_router(zarr_proxy.router,   prefix="/api/v1/zarr")
 
 PUBLIC_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public"

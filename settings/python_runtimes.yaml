@@ -1,0 +1,13 @@
+backend:
+  variable: WEBNMAP_BACKEND_PYTHON
+  candidates:
+  - /opt/miniforge3/envs/webnmap/bin/python
+  environment: environments/python/backend.yaml
+dynamical:
+  variable: WEBNMAP_MODEL_INGEST_PYTHON
+  candidates:
+  - /opt/miniforge3/envs/webnmap-model-ingest/bin/python
+  - /opt/miniforge3/envs/webnmap-dynamical/bin/python
+  environment: environments/python/model_ingest.yaml
+  aliases:
+  - WEBNMAP_DYNAMICAL_PYTHON

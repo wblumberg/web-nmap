@@ -20,7 +20,7 @@ function buildObsLayer(layerId, obsJson, spConfig, opts = {}) {
         font_face = 'Trebuchet MS',
         // If you have a local glyph server, set this; otherwise apgl uses
         // the map style's glyphs URL automatically
-        font_url_template = 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+        font_url_template = '/static/font/{fontstack}/{range}.pbf',
     } = opts;
 
     const grid = new apgl.UnstructuredGrid(obsJson.map(o => o.coord));

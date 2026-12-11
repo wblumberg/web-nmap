@@ -1,0 +1,152 @@
+{
+  "fields": [
+    {
+      "name": "geopotential_height_500hpa",
+      "metadata": {
+        "zarr_format": 2,
+        "shape": [
+          2,
+          3
+        ],
+        "chunks": [
+          2,
+          3
+        ],
+        "dtype": "<f4",
+        "compressor": {
+          "id": "blosc",
+          "cname": "zstd",
+          "clevel": 9,
+          "shuffle": 1,
+          "blocksize": 0
+        },
+        "fill_value": "NaN",
+        "filters": null,
+        "order": "C"
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "time",
+          "y",
+          "x"
+        ],
+        "units": "meter",
+        "coordinates": "time",
+        "spc_variable": "z500_mean"
+      },
+      "chunkBase64": "AgGTBBgAAAAYAAAAKAAAAADAqEUAwKhFAMCoRQDAqEUAwKhFAMCoRQ==",
+      "expected": 5400
+    },
+    {
+      "name": "temperature_500hpa",
+      "metadata": {
+        "zarr_format": 2,
+        "shape": [
+          2,
+          3
+        ],
+        "chunks": [
+          2,
+          3
+        ],
+        "dtype": "<f2",
+        "compressor": {
+          "id": "blosc",
+          "cname": "zstd",
+          "clevel": 9,
+          "shuffle": 1,
+          "blocksize": 0
+        },
+        "fill_value": "NaN",
+        "filters": null,
+        "order": "C"
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "time",
+          "y",
+          "x"
+        ],
+        "units": "degree_Celsius",
+        "coordinates": "time",
+        "spc_variable": "t500_mean"
+      },
+      "chunkBase64": "AgGTAgwAAAAMAAAAHAAAAABNAE0ATQBNAE0ATQ==",
+      "expected": 20
+    },
+    {
+      "name": "wind_u_500hpa",
+      "metadata": {
+        "zarr_format": 2,
+        "shape": [
+          2,
+          3
+        ],
+        "chunks": [
+          2,
+          3
+        ],
+        "dtype": "<f2",
+        "compressor": {
+          "id": "blosc",
+          "cname": "zstd",
+          "clevel": 9,
+          "shuffle": 1,
+          "blocksize": 0
+        },
+        "fill_value": "NaN",
+        "filters": null,
+        "order": "C"
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "time",
+          "y",
+          "x"
+        ],
+        "units": "knot",
+        "coordinates": "time",
+        "spc_variable": "u500_mean"
+      },
+      "chunkBase64": "AgGTAgwAAAAMAAAAHAAAAABNAE0ATQBNAE0ATQ==",
+      "expected": 20
+    },
+    {
+      "name": "wind_v_500hpa",
+      "metadata": {
+        "zarr_format": 2,
+        "shape": [
+          2,
+          3
+        ],
+        "chunks": [
+          2,
+          3
+        ],
+        "dtype": "<f2",
+        "compressor": {
+          "id": "blosc",
+          "cname": "zstd",
+          "clevel": 9,
+          "shuffle": 1,
+          "blocksize": 0
+        },
+        "fill_value": "NaN",
+        "filters": null,
+        "order": "C"
+      },
+      "attrs": {
+        "_ARRAY_DIMENSIONS": [
+          "time",
+          "y",
+          "x"
+        ],
+        "units": "knot",
+        "coordinates": "time",
+        "spc_variable": "v500_mean"
+      },
+      "chunkBase64": "AgGTAgwAAAAMAAAAHAAAAABNAE0ATQBNAE0ATQ==",
+      "expected": 20
+    }
+  ]
+}

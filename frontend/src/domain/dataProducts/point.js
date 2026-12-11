@@ -70,6 +70,7 @@
 // ─── Shared formatter helpers ─────────────────────────────────────────────────
 
 import { colormaps } from 'autumnplot-gl';
+import { GeometryComponent, ScalarColoredStationPlot } from 'autumnplot-gl-extensions';
 import COLORMAPS from '../../config/colormaps.js';
 
 // Temperature: round to integer, blank if missing
@@ -183,13 +184,15 @@ function buildObsLayer(layerId, obsJson, spConfig, opts = {}) {
         font_face = 'Trebuchet MS',
         // If you have a local glyph server, set this; otherwise apgl uses
         // the map style's glyphs URL automatically
-        font_url_template = 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+        font_url_template = '/static/font/{fontstack}/{range}.pbf',
     } = opts;
 
     const grid = new apgl.UnstructuredGrid(obsJson.map(o => o.coord));
     const field = new apgl.RawObsField(grid, obsJson.map(o => o.data));
     // console.log(field);
-    const plot = new apgl.StationPlot(field, {
+    const StationPlot = Object.values(spConfig).some(spec => spec.type === 'barb' && spec.color_by && spec.cmap)
+        ? ScalarColoredStationPlot : apgl.StationPlot;
+    const plot = new StationPlot(field, {
         config: spConfig,
         thin_fac,
         font_size,
@@ -203,6 +206,18 @@ function buildObsLayer(layerId, obsJson, spConfig, opts = {}) {
 // ─── Product definitions ──────────────────────────────────────────────────────
 
 export default {
+    surface_obs_weather_only: {
+        label: 'METAR Present Weather Symbols', group: 'point', available_for: ['SAO'],
+        data_keys: ['wnum'],
+        make_layers(data) {
+            const observations = (data.obs_json || []).map(observation => ({
+                ...observation, data: {preswx: wnumToSymbol(observation.data?.wnum)},
+            })).filter(observation => observation.data.preswx);
+            return {layers: [buildObsLayer('metar_present_weather', observations, {
+                preswx: {type: 'symbol', pos: 'c', color: '#ff00ff', halo: false},
+            }, {font_size: 16, thin_fac: 8})], colorbar: [], sampler: null};
+        },
+    },
 
     // ════════════════════════════════════════════════════════════════════════
     // Standard surface model
@@ -761,7 +776,7 @@ export default {
                 for (const k of KEYS) {
                     if (!(k in d)) d[k] = null;
                 }
-                const drct = d.wind_dir_deg === 180 ? 180.1 : d.wind_dir_deg;
+                const drct = d.wind_dir_deg;
                 d.wind = (d.wind_speed_kt != null && drct != null)
                     ? [d.wind_speed_kt, drct]
                     : [null, null];
@@ -940,6 +955,7 @@ export default {
         // has its complete trailing 60-minute strike history.
         point_range_page_size: 100000,
         point_range_paginate: true,
+        point_range_minute_resolution: true,
         // Live ranges advance every update and overlap heavily, so retaining
         // each decoded 60-minute pool provides no useful cache hits.
         cache_live_point_ranges: false,
@@ -950,6 +966,26 @@ export default {
         // secondaries, so it is safe to fetch concurrently with them.
         auto_update_prefetch: true,
         live_point_worker: 'lightning-age',
+
+        diagnostic_data_keys(data) {
+            const packed = data?.lightning_columns;
+            if (packed) {
+                const keys = [];
+                if (packed.ages != null) keys.push('age_minutes');
+                if (packed.polarityCodes != null) keys.push('peak_current', 'polarity');
+                return keys;
+            }
+            const observations = data?.obs_json;
+            if (!observations?.length) return [];
+            const keys = [];
+            if (Number.isFinite(data.age_reference_ms) && observations.some((obs, index) =>
+                Number.isFinite(data.obs_time_ms?.[index] ?? obs.valid_time_ms ?? Date.parse(obs.valid_time))
+            )) keys.push('age_minutes');
+            if (observations.some(obs => obs.data?.peak_current != null || obs.data?.polarity != null)) {
+                keys.push('peak_current', 'polarity');
+            }
+            return keys;
+        },
 
         make_layers(data, _grid) {
             const strike_age_levels = [0, 5, 10, 15, 20, 30, 45, 60];
@@ -970,7 +1006,7 @@ export default {
                         text_font_size: 18,
                     },
                 };
-                const geometry = new apgl.GeometryComponent([strike_feature]);
+                const geometry = new GeometryComponent([strike_feature]);
                 const geom_layer = new apgl.PlotLayer('lightning-strikes', geometry);
                 const cbar = apgl.makeColorBar(strike_age_cmap, {
                     label: 'Strike Age (min)', fontface: 'Trebuchet MS', ticks: strike_age_levels,
@@ -1030,7 +1066,7 @@ export default {
                 }
             };
 
-            const geometry = new apgl.GeometryComponent([strike_feature]);
+            const geometry = new GeometryComponent([strike_feature]);
             const geom_layer = new apgl.PlotLayer('lightning-strikes', geometry);
 
             const cbar = apgl.makeColorBar(strike_age_cmap, {
@@ -1110,7 +1146,7 @@ export default {
                     data: hailPoints.map(s => s.mag),
                     style: { text_cmap: hail_cmap, text_halo: true, text_halo_color: '#000000', text_font_size: 18 },
                 };
-                layers.push(new apgl.PlotLayer('lsr-hail', new apgl.GeometryComponent([hail_feature])));
+                layers.push(new apgl.PlotLayer('lsr-hail', new GeometryComponent([hail_feature])));
                 colorbars.push(apgl.makeColorBar(hail_cmap, {
                     label: 'Hail Size (in)', fontface: 'Trebuchet MS',
                     ticks: hail_levels, orientation: 'horizontal', tick_direction: 'bottom',
@@ -1135,7 +1171,7 @@ export default {
                     data: windPoints.map(s => s.mag),
                     style: { text_cmap: wind_cmap, text_halo: true, text_halo_color: '#000000', text_font_size: 18 },
                 };
-                layers.push(new apgl.PlotLayer('lsr-wind', new apgl.GeometryComponent([wind_feature])));
+                layers.push(new apgl.PlotLayer('lsr-wind', new GeometryComponent([wind_feature])));
                 colorbars.push(apgl.makeColorBar(wind_cmap, {
                     label: 'Wind Speed (mph)', fontface: 'Trebuchet MS',
                     ticks: wind_levels, orientation: 'horizontal', tick_direction: 'bottom',
@@ -1160,7 +1196,7 @@ export default {
                     data: tornadoPoints.map(s => s.mag),
                     style: { text_cmap: tornado_cmap, text_halo: true, text_halo_color: '#000000', text_font_size: 18 },
                 };
-                layers.push(new apgl.PlotLayer('lsr-tornado', new apgl.GeometryComponent([tornado_feature])));
+                layers.push(new apgl.PlotLayer('lsr-tornado', new GeometryComponent([tornado_feature])));
                 colorbars.push(apgl.makeColorBar(tornado_cmap, {
                     label: 'Tornado (EF Scale)', fontface: 'Trebuchet MS',
                     ticks: tornado_levels, orientation: 'horizontal', tick_direction: 'bottom',

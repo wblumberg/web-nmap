@@ -1,0 +1,39 @@
+# Operator settings. Exported overrides and local overlays retain their documented precedence.
+# This file contains configuration, not credentials, runtime state or published weather data.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+pipelines:
+  hrrr:
+    processed:
+      # Controls this retention policy; this setting alone does not execute deletion.
+      enabled: false
+      # Age eligibility threshold, not a guarantee of deletion; use null to leave unset.
+      max_age: null
+      # Protect newest eligible-layout stores even if they exceed the age threshold.
+      keep_latest: 2
+  rrfs:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+  mrms:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      root: null
+      # Candidate patterns within the configured root; review scope before applying cleanup.
+      patterns: []
+  goes:
+    processed:
+      enabled: false
+      max_age: null
+      keep_latest: 2
+    inputs:
+      enabled: false
+      max_age: null
+      root: null
+      patterns: []

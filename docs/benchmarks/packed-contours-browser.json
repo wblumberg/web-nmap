@@ -1,0 +1,20 @@
+{
+  "runtime": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "cases": 192,
+  "exactMatches": 192,
+  "timings": [
+    {
+      "upstreamMs": 148,
+      "packedMs": 97
+    },
+    {
+      "upstreamMs": 145,
+      "packedMs": 102
+    },
+    {
+      "upstreamMs": 149,
+      "packedMs": 103
+    }
+  ],
+  "scope": "Actual browser worker, installed upstream 4.1.1 vs vendored packed 4.1.0 kernel: geometry delivery and transform only, synthetic inputs, excludes downloads and GPU rendering; not a full 85-frame loop benchmark"
+}

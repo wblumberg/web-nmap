@@ -1,24 +1,10 @@
 import * as apgl from 'autumnplot-gl';
 
-const MS_TO_KT = 1.94384449;
+import {MS_TO_KT, windFromUV as _windFromUV, normalizeProfileAltitudeKm,
+    interpolateProfileWind as _interpolateAtHeight} from '../vadWinds.js';
 
 function _isNum(v) {
     return typeof v === 'number' && Number.isFinite(v);
-}
-
-function _windFromUV(u, v) {
-    if (!_isNum(u) || !_isNum(v)) return [null, null];
-    const speedKt = Math.sqrt((u * u) + (v * v)) * MS_TO_KT;
-    const dirDeg = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
-    return [speedKt, dirDeg];
-}
-
-function _normalizeAltitudeKm(altVals) {
-    const valid = (altVals || []).filter(_isNum);
-    if (!valid.length) return [];
-    const maxAbs = Math.max(...valid.map((v) => Math.abs(v)));
-    const metersLike = maxAbs > 80;
-    return valid.map((z) => (metersLike ? z / 1000.0 : z));
 }
 
 function _firstValidWind(profileVars) {
@@ -33,53 +19,12 @@ function _firstValidWind(profileVars) {
     return [null, null];
 }
 
-function _interpolateAtHeight(profileVars, targetKmMsl) {
-    const altVals = profileVars?.altitude?.values || [];
-    const altKmVals = _normalizeAltitudeKm(altVals);
-    const uVals = profileVars?.u_wind?.values || [];
-    const vVals = profileVars?.v_wind?.values || [];
-    const n = Math.min(altKmVals.length, uVals.length, vVals.length);
-    if (n < 1) return [null, null];
-
-    const points = [];
-    for (let i = 0; i < n; i++) {
-        const z = altKmVals[i];
-        const u = uVals[i];
-        const v = vVals[i];
-        if (!_isNum(z) || !_isNum(u) || !_isNum(v)) continue;
-        points.push({ z, u, v });
-    }
-    if (!points.length) return [null, null];
-
-    points.sort((a, b) => a.z - b.z);
-
-    if (targetKmMsl <= points[0].z) return [points[0].u, points[0].v];
-    if (targetKmMsl >= points[points.length - 1].z) {
-        const p = points[points.length - 1];
-        return [p.u, p.v];
-    }
-
-    for (let i = 0; i < points.length - 1; i++) {
-        const p0 = points[i];
-        const p1 = points[i + 1];
-        if (targetKmMsl < p0.z || targetKmMsl > p1.z) continue;
-        const dz = p1.z - p0.z;
-        if (dz <= 0) return [p0.u, p0.v];
-        const t = (targetKmMsl - p0.z) / dz;
-        const u = p0.u + t * (p1.u - p0.u);
-        const v = p0.v + t * (p1.v - p0.v);
-        return [u, v];
-    }
-
-    return [null, null];
-}
-
 function _buildObsLayer(layerId, obsJson, spConfig, opts = {}) {
     const {
         thin_fac = 8,
         font_size = 14,
         font_face = 'Trebuchet MS',
-        font_url_template = 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf',
+        font_url_template = '/static/font/{fontstack}/{range}.pbf',
     } = opts;
 
     const grid = new apgl.UnstructuredGrid(obsJson.map((o) => o.coord));
@@ -113,9 +58,8 @@ function _toObsJsonAtLevel(data, targetMetersAgl) {
     return (data?.obs_json || []).map((o) => {
         const d = { ...(o.data || {}) };
         const profileVars = d?.profile?.variables || {};
-        const stationElevM = _isNum(d?.station_elevation_m) ? d.station_elevation_m : 0;
-        const stationElevKm = stationElevM / 1000.0;
-        const targetKmMsl = stationElevKm + targetKmAgl;
+        const stationElevM = d.station_elevation_m;
+        const targetKmMsl = _isNum(stationElevM) ? stationElevM / 1000.0 + targetKmAgl : NaN;
         const [u, v] = _interpolateAtHeight(profileVars, targetKmMsl);
         d.wind = _windFromUV(u, v);
         d.vad_level_m_agl = targetMetersAgl;
@@ -128,7 +72,9 @@ function _toObsJsonAtLevel(data, targetMetersAgl) {
 }
 
 function _toHodographField(data, opts = {}) {
-    const maxLevels = Number.isFinite(opts.maxLevels) ? Math.max(2, opts.maxLevels) : 30;
+    const maxLevels = Number.isFinite(opts.maxLevels)
+        ? Math.max(2, opts.maxLevels)
+        : Number.MAX_SAFE_INTEGER;
     const obs = data?.obs_json || [];
     const coords = [];
     const profiles = [];
@@ -139,8 +85,7 @@ function _toHodographField(data, opts = {}) {
         const profileVars = o?.data?.profile?.variables || {};
         if (!_isNum(lon) || !_isNum(lat)) continue;
 
-        const zVals = profileVars?.altitude?.values || [];
-        const zKmVals = _normalizeAltitudeKm(zVals);
+        const zKmVals = normalizeProfileAltitudeKm(profileVars?.altitude);
         const uVals = profileVars?.u_wind?.values || [];
         const vVals = profileVars?.v_wind?.values || [];
         const n = Math.min(zKmVals.length, uVals.length, vVals.length, maxLevels);
@@ -161,6 +106,10 @@ function _toHodographField(data, opts = {}) {
         profiles.push({
             ilon: profiles.length,
             jlat: 0,
+            station_id: o?.data?.station_id || null,
+            valid_time: o?.valid_time || null,
+            profile_id: o?.data?.profile_id || o?.data?.vertical_profile?.identity?.profile_id || null,
+            revision: o?.data?.revision || o?.data?.vertical_profile?.identity?.revision || null,
             z: new Float32Array(zipped.map((p) => p.z)),
             u: new Float32Array(zipped.map((p) => p.u * MS_TO_KT)),
             v: new Float32Array(zipped.map((p) => p.v * MS_TO_KT)),
@@ -288,7 +237,7 @@ export default {
         data_keys: ['profile', 'station_id'],
 
         make_layers(data, _grid) {
-            const profileField = _toHodographField(data, { maxLevels: 30 });
+            const profileField = _toHodographField(data);
             if (!profileField) return { layers: [], colorbar: [], sampler: null };
 
             const heightCmap = new apgl.ColorMap(

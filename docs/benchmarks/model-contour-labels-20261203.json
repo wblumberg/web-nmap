@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-03",
+  "fixture": {
+    "source": "DYNAMICAL_GEFS050",
+    "cycle": "2026120312",
+    "fhr": 0,
+    "origin": "Local TimescaleDB contour geometry"
+  },
+  "browser": {
+    "afterRemoval": [
+      {
+        "activeKey": "F000",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti-0",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      },
+      {
+        "activeKey": "F000",
+        "cpuBytes": 0,
+        "cpuReleasedBytes": 0,
+        "frameCount": 0,
+        "gpuBufferBytes": 0,
+        "gpuBuffers": 0,
+        "gpuBytes": 0,
+        "gpuResources": 0,
+        "gpuTextureBytes": 0,
+        "gpuTextures": 0,
+        "layerId": "spaghetti-1",
+        "readyFrameCount": 0,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      }
+    ],
+    "beforeRemoval": [
+      {
+        "activeKey": "F000",
+        "cpuBytes": 6,
+        "cpuReleasedBytes": 0,
+        "frameCount": 1,
+        "gpuBufferBytes": 1257680,
+        "gpuBuffers": 12,
+        "gpuBytes": 1257686,
+        "gpuResources": 18,
+        "gpuTextureBytes": 6,
+        "gpuTextures": 6,
+        "layerId": "spaghetti-0",
+        "readyFrameCount": 1,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      },
+      {
+        "activeKey": "F000",
+        "cpuBytes": 79240,
+        "cpuReleasedBytes": 0,
+        "frameCount": 1,
+        "gpuBufferBytes": 83808,
+        "gpuBuffers": 12,
+        "gpuBytes": 321528,
+        "gpuResources": 15,
+        "gpuTextureBytes": 237720,
+        "gpuTextures": 3,
+        "layerId": "spaghetti-1",
+        "readyFrameCount": 1,
+        "stagedFrameCount": 0,
+        "unmeasuredGpuResources": 0
+      }
+    ],
+    "bluePixels": 6933,
+    "done": true,
+    "errors": [],
+    "features": 96,
+    "glError": 0,
+    "greenPixels": 6044,
+    "linePaths": 116,
+    "members": 31,
+    "redPixels": 5968,
+    "rotatedLabelsRendered": true,
+    "textBatches": 3,
+    "textPixels": 13753
+  },
+  "checks": {
+    "backend_passed": 55,
+    "backend_subtests_passed": 4,
+    "frontend_passed": 12,
+    "frontend_scope": [
+      "modelContours",
+      "pathContourLabels",
+      "styledContour"
+    ],
+    "timescaledb_round_trip": "passed in isolated schema",
+    "production_build": "passed with existing asset-size warnings"
+  },
+  "production_snapshot": {
+    "scheduled_models": [
+      "DYNAMICAL_GEFS050",
+      "DYNAMICAL_GFS",
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "automatic_contour_publication_confirmed": [
+      "DYNAMICAL_IFS_ENS"
+    ],
+    "gefs_gfs_frames_at_check": "Backfilled frames; legacy immutable stores require explicit backfill"
+  },
+  "scope": "Focused local regression checks and Firefox WebGL rendering with actual glyphs, including a rotated projection and tracked-resource cleanup. Not Safari or a full production map session."
+}

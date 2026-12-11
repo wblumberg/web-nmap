@@ -46,6 +46,7 @@ import {
     getZarrCacheStats,
 } from './zarrClient.js';
 import { estimateValueBytes } from '../mapDiagnostics.js';
+import {fieldStorageBytes} from '../decoding/float16Grid.js';
 
 const API_BASE = '/api/v1';
 
@@ -100,7 +101,7 @@ function _queryParamsCacheSuffix(queryParams) {
 //   analysis  → "sourceId|var1,var2|apiKey"
 //   forecast  → "sourceId|var1,var2|cycle_fFFF"
 
-const CACHE_MAX_BYTES = 512 * 1024 * 1024;  // 512 MiB
+const CACHE_MAX_BYTES = 96 * 1024 * 1024;
 let _cacheBytes = 0;
 
 /** @type {Map<string, { result: object, bytes: number }>} */
@@ -119,7 +120,7 @@ const _fieldCache = new Map();
 const _gridCache = new Map();
 
 function _getOrMakeGrid(gridInfo) {
-    const ck = `${gridInfo.grid_type}|${gridInfo.ni}|${gridInfo.nj}|${gridInfo.lat_min}|${gridInfo.lon_min}|${gridInfo.lat_max}|${gridInfo.lon_max}`;
+    const ck = _stableStringify(gridInfo);
     if (_gridCache.has(ck)) return _gridCache.get(ck);
     const grid = makeApglGrid(gridInfo);
     _gridCache.set(ck, grid);
@@ -145,9 +146,9 @@ function _cachePut(ck, result) {
     // products commonly materialize as Float16Array rather than Float32Array.
     let bytes = 0;
     for (const field of Object.values(result.fields || {})) {
-        if (field && ArrayBuffer.isView(field.data)) bytes += field.data.byteLength;
+        bytes += fieldStorageBytes(field);
     }
-    if (bytes === 0) return;
+    if (bytes === 0 || bytes > CACHE_MAX_BYTES) return;
 
     // If this key is already cached, remove it first so we don't double-count
     const existing = _fieldCache.get(ck);
@@ -244,18 +245,18 @@ function _dequantize(fieldDesc, apglGrid) {
     const { rawData, scale_factor, add_offset, data_type } = fieldDesc;
 
     if (data_type === 'int16') {
-        // Materialize directly into Float16Array so APgL binds the GPU texture as
+        // Materialize physical values as floating point so APgL binds the GPU texture as
         // sampler2D / highp float, not isampler2D / int.
         // (renderCPU() on ComputedScalarField<Int16Array> would call
         //  `new Int16Array([...floatValues])`, truncating the floats and causing
         //  a "cannot convert from mediump int to highp float" shader error.)
         const n   = rawData.length;
-        const f16 = new Float16Array(n);
+        const physical = new Float32Array(n);
         for (let i = 0; i < n; i++) {
             const v = rawData[i];
-            f16[i] = v === -32768 ? NaN : v * scale_factor + add_offset;
+            physical[i] = v === -32768 ? NaN : v * scale_factor + add_offset;
         }
-        return new apgl.RawScalarField(apglGrid, f16);
+        return new apgl.RawScalarField(apglGrid, physical);
     }
 
     // float32 / float16 (already decoded to Float32Array in protobufGrid.js)
@@ -482,7 +483,7 @@ export async function streamForecastFrames(sourceId, variables, cycle, fhrs, onF
         const ck = _ck(sourceId, variables, serverKey) + qpSuffix;
         const cached = _cacheGet(ck);
         if (cached) {
-            onFrame({ ...cached, key: serverKey, fhr });
+            await onFrame({ ...cached, key: serverKey, fhr });
             await new Promise(r => setTimeout(r, 0));
         } else {
             uncachedFhrs.push(fhr);
@@ -528,7 +529,7 @@ export async function streamForecastFrames(sourceId, variables, cycle, fhrs, onF
             const serverKey = decoded.key || `${cycle}_f${String(decoded.fhr >= 0 ? decoded.fhr : 0).padStart(3, '0')}`;
             const result    = _buildResult(decoded, serverKey);
             _cachePut(_ck(sourceId, variables, serverKey) + qpSuffix, result);
-            onFrame({ ...result, fhr: decoded.fhr });
+            await onFrame({ ...result, fhr: decoded.fhr });
 
             await new Promise(r => setTimeout(r, 0));
         }
@@ -631,7 +632,7 @@ export async function streamAnalysisFrames(sourceId, variables, keys, onFrame, o
 // Eviction: LRU via Map insertion order, capped by both entries and bytes.
 
 const POINT_CACHE_MAX = 60;   // frames; large enough for a typical loop
-const POINT_CACHE_MAX_BYTES = 128 * 1024 * 1024;
+const POINT_CACHE_MAX_BYTES = 32 * 1024 * 1024;
 let _pointCacheBytes = 0;
 /** @type {Map<string, object>} */
 const _pointCache = new Map();
@@ -980,7 +981,7 @@ export async function fetchDbProfiles(sourceId, centerKey, opts = {}) {
  * @returns {Promise<object>}         GeoJSON FeatureCollection
  */
 export async function fetchGeometryFeatures(sourceId, key, opts = {}) {
-    const endpoint = opts.phen ? 'by_type' : 'features';
+    const endpoint = opts.queryParams?.contour_product ? 'contours' : opts.phen ? 'by_type' : 'features';
     const url = new URL(
         `${API_BASE}/geometries/${sourceId}/${endpoint}`,
         window.location.origin
@@ -1170,7 +1171,7 @@ export async function fetchForecastFieldsAuto(
     if (srcEntry?.zarr_transport) {
         return fetchZarrForecastFields(
             sourceId, cycle, fhr, variables, gridInfo,
-            { zarrVarMap: srcEntry.variable_map ?? {}, decodeWorker: srcEntry.zarr_decode_worker === true, cacheResult: srcEntry.zarr_cache_decoded !== false, ...opts }
+            { zarrVarMap: srcEntry.variable_map ?? {}, decodeWorker: srcEntry.zarr_decode_worker === true, preserveNativeDtype: srcEntry.zarr_preserve_native_dtype === true, cacheResult: srcEntry.zarr_cache_decoded !== false, compressedChunkCache: srcEntry.zarr_chunk_cache_enabled ? {enabled: true, maxBytes: srcEntry.zarr_chunk_cache_max_bytes, ttlMs: srcEntry.zarr_chunk_cache_ttl_ms} : null, concurrency: srcEntry.zarr_stream_concurrency ?? undefined, ...opts }
         );
     }
     return fetchForecastFields(sourceId, variables, cycle, fhr, opts);
@@ -1198,7 +1199,7 @@ export async function streamForecastFramesAuto(
     if (srcEntry?.zarr_transport) {
         return streamZarrForecastFrames(
             sourceId, cycle, fhrs, variables, gridInfo, onFrame,
-            { zarrVarMap: srcEntry.variable_map ?? {}, decodeWorker: srcEntry.zarr_decode_worker === true, cacheResult: srcEntry.zarr_cache_decoded !== false, ...opts }
+            { zarrVarMap: srcEntry.variable_map ?? {}, decodeWorker: srcEntry.zarr_decode_worker === true, preserveNativeDtype: srcEntry.zarr_preserve_native_dtype === true, cacheResult: srcEntry.zarr_cache_decoded !== false, compressedChunkCache: srcEntry.zarr_chunk_cache_enabled ? {enabled: true, maxBytes: srcEntry.zarr_chunk_cache_max_bytes, ttlMs: srcEntry.zarr_chunk_cache_ttl_ms} : null, concurrency: srcEntry.zarr_stream_concurrency ?? undefined, ...opts }
         );
     }
     return streamForecastFrames(sourceId, variables, cycle, fhrs, onFrame, opts);

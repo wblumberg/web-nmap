@@ -154,8 +154,14 @@ export const FORECAST_SUITE_DEFINITIONS = {
     },
 };
 
+const runtimeSuites = new Map();
+
+export function registerRuntimeForecastSuite(suite) {
+    runtimeSuites.set(suite.id, suite);
+}
+
 export function getForecastSuite(suiteId) {
-    return FORECAST_SUITE_DEFINITIONS[suiteId] || null;
+    return runtimeSuites.get(suiteId) || FORECAST_SUITE_DEFINITIONS[suiteId] || null;
 }
 
 export function getForecastProduct(suiteId, productId) {

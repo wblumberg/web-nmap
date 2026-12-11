@@ -1,0 +1,136 @@
+{
+  "comparison": "RRFS 500 hPa renderer optimizations; one baseline/optimized pair",
+  "cycle": "2026111812",
+  "frames": 85,
+  "runs": [
+    {
+      "kind": "baseline",
+      "inputFile": "web-nmap-diagnostics-2026-11-19T01-09-35-516Z.json",
+      "inputSha256": "3cf27b53a5df5ebcf82b9c3f9fa16fb9b7ed8a859fb22d3d79424a58225cbedc",
+      "config": {
+        "id": "1795050505176-0e3e53e2d0d19",
+        "timestamp": "2026-11-19T01:08:25.176Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "enabled": false,
+        "sharedBarbs": false,
+        "geometryWorkers": 0,
+        "gpuCacheBytes": 0,
+        "gpuCacheFrames": 0,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": false,
+        "visibility": "visible",
+        "hardwareConcurrency": 14,
+        "rendererReadinessAwaited": true
+      },
+      "metrics": {
+        "mapLoadMs": 65397.10000002384,
+        "firstFrameFromLoadStartMs": 3798.0,
+        "remainingAfterFirstMs": 61598.0,
+        "compressedChunkBytes": 302820701,
+        "chunks": 425,
+        "contourVertices": 5213567,
+        "gpuBytesAtExport": 1377164243,
+        "cpuTypedArrayBytesAtExport": 1680278825,
+        "residentTimeFrames": 85,
+        "localInputFrames": 0,
+        "chunkRequestMedianMs": 1041.800000011921,
+        "frameFetchMedianMs": 1341.5,
+        "minimumTwoSlotFetchOccupancyMs": 61326.90000009537,
+        "contour-prepared.computeMs.median": 150.44999998807907,
+        "contour-prepared.workerRoundTripMs.median": 163.2000000178814,
+        "line-geometry-worker.computeMs.median": null,
+        "line-geometry-worker.queueMs.median": null,
+        "line-geometry-worker.roundTripMs.median": null,
+        "line-geometry-upload.gpuSetupMs.median": null,
+        "barbsSetupMedianMs": 78.0,
+        "height_contoursSetupMedianMs": 214.55000001192093,
+        "temperature_contoursSetupMedianMs": 179.0
+      },
+      "barbCache": {},
+      "localRestores": [],
+      "visibilityChanges": [],
+      "errors": []
+    },
+    {
+      "kind": "optimized",
+      "inputFile": "web-nmap-diagnostics-2026-11-19T01-12-07-659Z.json",
+      "inputSha256": "1a6e5af65c8a980fa9c72b00f06dd10e733ce5636dc16df30035b8cb1cf2d97a",
+      "config": {
+        "id": "1795050627131-e63bf1f1226a98",
+        "timestamp": "2026-11-19T01:10:27.131Z",
+        "type": "renderer-optimization-config",
+        "phase": "load",
+        "source": "DYNAMICAL_RRFS",
+        "product": "dynamical_suite_upper_air_500hpa_grid",
+        "enabled": true,
+        "sharedBarbs": true,
+        "geometryWorkers": 2,
+        "gpuCacheBytes": 201326592,
+        "gpuCacheFrames": 8,
+        "contourWorkers": 2,
+        "packedContours": true,
+        "gpuCacheEnabled": true,
+        "visibility": "visible",
+        "hardwareConcurrency": 14,
+        "rendererReadinessAwaited": true
+      },
+      "metrics": {
+        "mapLoadMs": 66718.20000004768,
+        "firstFrameFromLoadStartMs": 5158.0,
+        "remainingAfterFirstMs": 61560.0,
+        "compressedChunkBytes": 302820701,
+        "chunks": 425,
+        "contourVertices": 5213567,
+        "gpuBytesAtExport": 86588444,
+        "cpuTypedArrayBytesAtExport": 1623499732,
+        "residentTimeFrames": 8,
+        "localInputFrames": 85,
+        "chunkRequestMedianMs": 1064.699999988079,
+        "frameFetchMedianMs": 1434.0999999642372,
+        "minimumTwoSlotFetchOccupancyMs": 64001.7499999702,
+        "contour-prepared.computeMs.median": 151.44999998807907,
+        "contour-prepared.workerRoundTripMs.median": 164.40000000596046,
+        "line-geometry-worker.computeMs.median": 3.5,
+        "line-geometry-worker.queueMs.median": 0.0,
+        "line-geometry-worker.roundTripMs.median": 10.100000023841858,
+        "line-geometry-upload.gpuSetupMs.median": 1.0,
+        "barbsSetupMedianMs": 3.199999988079071,
+        "height_contoursSetupMedianMs": 193.59999999403954,
+        "temperature_contoursSetupMedianMs": 167.69999998807907
+      },
+      "barbCache": {
+        "build": 1,
+        "hit": 84
+      },
+      "localRestores": [
+        {
+          "durationMs": 75.40000003576279,
+          "local": true,
+          "key": "20261118_1300"
+        },
+        {
+          "durationMs": 86.10000002384186,
+          "local": true,
+          "key": "20261118_1400"
+        },
+        {
+          "durationMs": 94.30000001192093,
+          "local": true,
+          "key": "20261118_1500"
+        }
+      ],
+      "visibilityChanges": [],
+      "errors": []
+    }
+  ],
+  "observedChanges": {
+    "loadDeltaMs": 1321.1000000238419,
+    "loadDeltaPercent": 2.0201201582690453,
+    "gpuByteReductionPercent": 93.71255502456435,
+    "barbSetupReductionPercent": 95.89743591271915
+  }
+}

@@ -1,4 +1,5 @@
 import * as apgl from 'autumnplot-gl';
+import { GeometryComponent } from 'autumnplot-gl-extensions';
 
 const ALTITUDE_LEVELS = [0, 5000, 10000, 18000, 25000, 32000, 38000, 45000];
 const ALTITUDE_COLORS = [
@@ -207,7 +208,7 @@ function _buildTracks(layerId, data, {
     // layers. An empty FeatureCollection is a valid no-op GeometryComponent;
     // returning zero layers here would make a later non-empty frame address a
     // MultiPlotLayer that was never created from the first frame.
-    const component = new apgl.GeometryComponent(lineFeatures);
+    const component = new GeometryComponent(lineFeatures);
     return {
         layers: [new apgl.PlotLayer(layerId, component)],
         colorbar: [apgl.makeColorBar(cmap, {

@@ -1,0 +1,186 @@
+# Numeric display-storage profile. Read dtype, units, scaling and missing-value rules together.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+fields:
+  hght_700mb:
+    # Stored numeric type; Float16 is lossy unless the field is exactly representable.
+    dtype: float16
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    # Compression choices are separate from numeric precision and packing.
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    # Keep the established display interpretation while applying storage encoding.
+    preserve_display: true
+  tmpk_700mb:
+    dtype: float16
+    units: K
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  uwin_700mb:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  vwin_700mb:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  tmpk_2m:
+    dtype: float16
+    units: K
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  dwpk_2m:
+    dtype: float16
+    units: K
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  pres_msl:
+    dtype: float16
+    units: Pa
+    # Physical value = stored value * scale_factor + add_offset.
+    scale_factor: 100.0
+    # Physical offset applied after scaling.
+    add_offset: 0.0
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  pres_sfc:
+    dtype: float16
+    units: Pa
+    scale_factor: 100.0
+    add_offset: 0.0
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: bit
+    preserve_display: true
+  sb_cape:
+    dtype: float16
+    units: J kg-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  ml_cape:
+    dtype: float16
+    units: J kg-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  srh_0_1km:
+    dtype: float16
+    units: m2 s-2
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  stp_eff:
+    dtype: float16
+    units: '1'
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  scp:
+    dtype: float16
+    units: '1'
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  lapse_rate_700_500hPa:
+    dtype: float16
+    units: K km-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: bit
+    preserve_display: true
+  pwat:
+    dtype: float16
+    units: kg m-2
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: bit
+    preserve_display: true
+  hght_pbl:
+    dtype: float16
+    units: m
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  ml_lcl_pres:
+    dtype: float16
+    units: Pa
+    scale_factor: 100.0
+    add_offset: 0.0
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: bit
+    preserve_display: true
+  uwin_10m:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  vwin_10m:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  thetae_2m:
+    dtype: float16
+    units: K
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  vpd:
+    dtype: float16
+    units: Pa
+    scale_factor: 100.0
+    add_offset: 0.0
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true

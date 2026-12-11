@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-03",
+  "scope": "Local Firefox, DB-derived ECMWF ENS 2026120312, first 42 available forecast hours. Baseline and revised renderer/controller runs use identical geometry and a fixed projection, actual glyphs, two geometry workers, and synchronous GPU completion for step timings. Separate revised MapLibre 5.1.0 run verifies the real map including globe/Mercator, bearing, pitch and color output. Local fixture transfer excludes production API/DB query and remote network latency; not Safari or total browser RSS measurements.",
+  "baseline": {
+    "source": "DYNAMICAL_IFS_ENS",
+    "cycle": "2026120312",
+    "frames": 42,
+    "jsonBytes": 46401936,
+    "coordinates": 2349707,
+    "firstFrameMs": 642,
+    "loadMs": 17750,
+    "loadFetches": 42,
+    "fetches": 117,
+    "afterLoad": {
+      "cpuBytes": 0,
+      "cpuBytesLimit": null,
+      "frameCount": 0,
+      "frameLimit": 8,
+      "gpuBytesLimit": 201326592,
+      "localEvictedFrames": 0,
+      "pendingRestores": 0,
+      "residentFrames": 8
+    },
+    "afterLoadGpuBytes": 36452216,
+    "maxMainThreadLagMs": 401,
+    "errors": [],
+    "stepping_fetches": 75,
+    "steps": {
+      "forward": {
+        "count": 42,
+        "median_ms": 267.0,
+        "p95_ms": 397,
+        "maximum_ms": 486
+      },
+      "reverse": {
+        "count": 42,
+        "median_ms": 329.0,
+        "p95_ms": 437,
+        "maximum_ms": 563
+      }
+    },
+    "cleanup": {
+      "layers": 2,
+      "remaining_frames": 0,
+      "remaining_tracked_gpu_bytes": 0
+    }
+  },
+  "revised": {
+    "source": "DYNAMICAL_IFS_ENS",
+    "cycle": "2026120312",
+    "frames": 42,
+    "jsonBytes": 46401936,
+    "coordinates": 2349707,
+    "realMap": false,
+    "firstFrameMs": 254,
+    "loadMs": 7631,
+    "loadFetches": 42,
+    "fetches": 42,
+    "afterLoad": {
+      "cpuBytes": 37595312,
+      "cpuBytesLimit": 67108864,
+      "frameCount": 42,
+      "frameLimit": null,
+      "gpuBytesLimit": 201326592,
+      "localEvictedFrames": 0,
+      "pendingRestores": 0,
+      "residentFrames": 42
+    },
+    "afterLoadGpuBytes": 191508692,
+    "maxMainThreadLagMs": 325,
+    "evictionRestore": {
+      "additionalFetches": 0,
+      "cache": {
+        "cpuBytes": 37595312,
+        "cpuBytesLimit": 67108864,
+        "frameCount": 42,
+        "frameLimit": 2,
+        "gpuBytesLimit": 8388608,
+        "localEvictedFrames": 0,
+        "pendingRestores": 0,
+        "residentFrames": 2
+      }
+    },
+    "errors": [],
+    "stepping_fetches": 0,
+    "steps": {
+      "forward": {
+        "count": 42,
+        "median_ms": 25.0,
+        "p95_ms": 46,
+        "maximum_ms": 55
+      },
+      "reverse": {
+        "count": 42,
+        "median_ms": 19.5,
+        "p95_ms": 31,
+        "maximum_ms": 43
+      }
+    },
+    "cleanup": {
+      "layers": 2,
+      "remaining_frames": 0,
+      "remaining_tracked_gpu_bytes": 0
+    }
+  },
+  "revised_maplibre": {
+    "source": "DYNAMICAL_IFS_ENS",
+    "cycle": "2026120312",
+    "frames": 42,
+    "jsonBytes": 46401936,
+    "coordinates": 2349707,
+    "realMap": true,
+    "firstFrameMs": 546,
+    "loadMs": 9136,
+    "loadFetches": 42,
+    "fetches": 42,
+    "afterLoad": {
+      "cpuBytes": 37595312,
+      "cpuBytesLimit": 67108864,
+      "frameCount": 42,
+      "frameLimit": null,
+      "gpuBytesLimit": 201326592,
+      "localEvictedFrames": 0,
+      "pendingRestores": 0,
+      "residentFrames": 42
+    },
+    "afterLoadGpuBytes": 191508692,
+    "maxMainThreadLagMs": 356,
+    "projections": [
+      {
+        "colors": [
+          6376,
+          5045,
+          3760
+        ],
+        "type": "globe"
+      },
+      {
+        "colors": [
+          6604,
+          5476,
+          4082
+        ],
+        "type": "mercator"
+      }
+    ],
+    "evictionRestore": {
+      "additionalFetches": 0,
+      "cache": {
+        "cpuBytes": 37595312,
+        "cpuBytesLimit": 67108864,
+        "frameCount": 42,
+        "frameLimit": 2,
+        "gpuBytesLimit": 8388608,
+        "localEvictedFrames": 0,
+        "pendingRestores": 0,
+        "residentFrames": 2
+      }
+    },
+    "errors": [],
+    "stepping_fetches": 0,
+    "steps": {
+      "forward": {
+        "count": 42,
+        "median_ms": 17.0,
+        "p95_ms": 28,
+        "maximum_ms": 31
+      },
+      "reverse": {
+        "count": 42,
+        "median_ms": 22.5,
+        "p95_ms": 36,
+        "maximum_ms": 46
+      }
+    },
+    "cleanup": {
+      "layers": 2,
+      "remaining_frames": 0,
+      "remaining_tracked_gpu_bytes": 0
+    }
+  },
+  "validation": {
+    "focused_frontend_tests_passed": 63,
+    "production_build": "passed with existing asset-size warnings",
+    "forced_eviction_local_restore": "passed without additional fetches",
+    "tracked_resource_cleanup": "zero remaining frames and GPU bytes after removal"
+  }
+}

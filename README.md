@@ -22,6 +22,9 @@ The exact datasets shown by a running instance come from [`backend/api/sources/r
 
 ## Architecture
 
+See [Backend architecture and navigation](backend/ARCHITECTURE.md) for the
+directory map, catalog ownership, ingest-to-display walkthroughs and editing guide.
+
 ```text
 Meteorological files             Point/profile/vector feeds
 (GRIB2, NetCDF, GEMPAK, etc.)    (obs, alerts, ATCF, FAA, ...)
@@ -83,6 +86,7 @@ WebNMAP includes a browser-side authoring workflow for manually drawn meteorolog
 
 - ProductGen supports contour, front, and text products with map-based drawing/editing, undo/redo, and GeoJSON export.
 - Forecast-suite mode provides predefined suites, products, and level defaults (color, pattern, width) for faster and more consistent forecast graphics.
+- The **PKGS** toolbar opens [Forecast Package Submission](docs/forecast-packages.md): server-managed forecast suites, colored task lists, task-specific drawing palettes, account-owned drafts, immutable submissions, and publisher collection downloads. Use `webnmap packages` to add, edit, or remove packages on the server. Server-side [forecast validity checks](docs/forecast-validation.md) enforce topology and declared event/probability rules before submission; observational verification and scoring remain separate.
 - Validation checks enforce suite geometry rules (for example, mutually exclusive categorical areas and nested threshold rules where configured).
 - Procedure Manager stores full map configurations (sources, timeline, map view, basemap settings, and auto-update state) in browser localStorage.
 - Procedures can be saved, updated, loaded, exported to JSON, and imported back into another browser session.
@@ -133,13 +137,11 @@ All commands below start at the repository root.
 
 ### 1. Install the backend
 
-Create and activate an environment using your preferred tool, then install the API requirements:
+Create and activate the backend Conda environment:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r backend/api/requirements.txt
+conda env create -f environments/python/backend.yaml
+conda activate webnmap
 ```
 
 Some ingestion scripts integrate with external packages or services and may need additional source-specific dependencies and credentials.
@@ -150,7 +152,7 @@ Some ingestion scripts integrate with external packages or services and may need
 cp .env.example .env
 ```
 
-Edit `.env` as appropriate. Shells and Uvicorn do not automatically load this file, so export it before starting processes:
+Edit `.env` as appropriate. Database services, ingest scripts, and `inspect_db.py` automatically load this file from the project root, regardless of the working directory. Exported environment values take precedence. For shell commands such as `psql` and settings needed before database configuration is imported, export it first:
 
 ```bash
 set -a
@@ -162,12 +164,10 @@ set +a
 
 ### 3. Install the frontend
 
-`autumnplot-gl` is a local file dependency at `frontend/external/autumnplot-gl`. This repository tracks that directory as a Git submodule, so initialize it if your clone did not include its contents:
-
-```bash
-git submodule update --init --recursive
-```
-
+The frontend installs the published `autumnplot-gl` package from npm. The
+project's geometry and frame extensions live in
+[`frontend/external/autumnplot-gl-extensions`](frontend/external/autumnplot-gl-extensions).
+No local autumnplot-gl checkout or submodule initialization is needed.
 The active npm project is inside `frontend/`:
 
 ```bash
@@ -181,7 +181,7 @@ cd ..
 From the repository root, with the Python environment and configuration active:
 
 ```bash
-uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --reload
+bash tools/launchers/run_api.sh --reload --reload-dir backend
 ```
 
 Use `--host 0.0.0.0` when Prometheus in Docker must scrape the host API. For a production-style launch, remove `--reload` and select an appropriate worker/process supervisor configuration.
@@ -205,7 +205,7 @@ Create a PostgreSQL database with the TimescaleDB and PostGIS extensions availab
 export TIMESCALE_CONN='postgresql+asyncpg://webnmap:password@localhost:5432/wxdata'
 export PSQL_CONN="${TIMESCALE_CONN/postgresql+asyncpg/postgresql}"
 
-for migration in backend/api/db/migrations/*.sql; do
+for migration in backend/data_access/postgres/migrations/*.sql; do
   psql "$PSQL_CONN" -v ON_ERROR_STOP=1 -f "$migration"
 done
 ```
@@ -217,7 +217,7 @@ Review migrations before applying them to an existing deployment: they include r
 Convert one GRIB2 file to a Zarr store:
 
 ```bash
-python backend/processing/grib2_to_zarr.py \
+python backend/ingest_pipelines/forecasts/grib/run.py \
   --input /path/to/model.grib2 \
   --output /data/store/grid/model/model.zarr \
   --chunk-y 256 \
@@ -229,7 +229,7 @@ python backend/processing/grib2_to_zarr.py \
 Convert a directory recursively:
 
 ```bash
-python backend/processing/grib2_to_zarr.py \
+python backend/ingest_pipelines/forecasts/grib/run.py \
   --input /path/to/grib/files \
   --output /data/store/grid/model \
   --pattern '*.grib2,*.grb2,*.grib,*.grb' \
@@ -241,7 +241,7 @@ The converter reads GRIB2 messages one at a time, writes chunked variables and o
 To inspect or optimize an existing forecast store for direct frame serving:
 
 ```bash
-python -m backend.api.ingest.rechunk_forecast_zarr \
+python -m tools.zarr.rechunk \
   --store /data/store/grid/model/example.zarr \
   --dry-run
 ```
@@ -273,16 +273,30 @@ To add a conventional product, add it to the appropriate family module and ensur
 
 ## Ingestion and processing
 
-The repository includes adapters under [`backend/api/ingest`](backend/api/ingest) for AirNow, ASCAT, ATCF, FAA ASDI, GEMPAK surface data, lightning, local storm reports, reconnaissance, Synoptic observations, VAD data, and NWS alerts. These scripts typically:
+Use `./webnmap ingest list`, `describe <pipeline>`, `run <pipeline>`, and `status`
+for the supported pipeline inventory and commands. Start with
+[the pipeline guide](docs/pipelines.md) for the reorganized layout, runtime
+selection, and consolidated HRRR/RRFS model sources.
+See [ingest operations](docs/ingest-operations.md) for systemd installation,
+status, debugging, and retention policies (disabled until you choose ages).
+
+```sh
+./webnmap ingest describe hrrr
+./webnmap ingest run hrrr --preview --plan
+./webnmap ingest status
+```
+
+
+The repository includes adapters under [`backend/ingest_pipelines`](backend/ingest_pipelines) for AirNow, ASCAT, ATCF, FAA ASDI, GEMPAK surface data, lightning, local storm reports, reconnaissance, Synoptic observations, VAD data, and NWS alerts. These scripts typically:
 
 1. Download, stream, or read the upstream format.
 2. Normalize times, identifiers, coordinates, and meteorological properties.
 3. Insert deduplicated rows into the appropriate TimescaleDB hypertable, or generate a filesystem product.
 4. Let the API's polling/watching layer detect the new inventory and notify connected clients.
 
-Run a module with `--help` and inspect its docstring before using it; inputs, credentials, and destructive replacement behavior differ by feed. The example environment file documents KNMI ASCAT FTP and FAA SWIM settings. FAA-specific setup is in [`backend/api/ingest/README_faa_asdi.md`](backend/api/ingest/README_faa_asdi.md).
+Run a module with `--help` and inspect its docstring before using it; inputs, credentials, and destructive replacement behavior differ by feed. The example environment file documents KNMI ASCAT FTP and FAA SWIM settings. FAA-specific setup is in [`backend/ingest_pipelines/observations/aircraft/README.md`](backend/ingest_pipelines/observations/aircraft/README.md).
 
-Additional processing utilities in [`backend/processing`](backend/processing) cover GRIB2-to-Zarr conversion, ensemble diagnostics/post-processing, contour extraction, and observation conversion.
+Shared processing utilities in [`backend/ingest_pipelines/common`](backend/ingest_pipelines/common) cover GRIB2-to-Zarr conversion, ensemble diagnostics/post-processing, contour extraction, and observation conversion.
 
 ## Building and testing
 
@@ -308,7 +322,7 @@ Run backend tests from the repository root:
 python -m pytest backend/api/tests
 ```
 
-`pytest` is a development dependency and is not currently listed in the runtime requirements file.
+`pytest` is included in the backend Conda environment.
 
 ## Monitoring
 
@@ -348,10 +362,16 @@ Never commit `.env`, credentials, or provider configuration containing secrets.
 
 | Path | Contents |
 | --- | --- |
-| `backend/api/` | FastAPI app, routes, source registry, readers, database services, watchers, and metrics |
-| `backend/api/db/migrations/` | Ordered TimescaleDB/PostGIS schema migrations |
-| `backend/api/ingest/` | Feed-specific ingestion programs |
-| `backend/processing/` | Offline conversion and derived-product tools |
+| `backend/api/` | FastAPI app, routes, source registry, readers, watchers, and metrics |
+| `backend/data_access/postgres/` | Shared database access and ordered schema migrations |
+| `backend/ingest_pipelines/` | Named feed pipelines and shared processing helpers |
+| `settings/` | Ingest job settings, field recipes, encoding profiles and interpreter selection |
+| `backend/weather_definitions/` | Shared weather field meanings and provider mappings |
+| `environments/python/` | Backend, processor and feed-specific runtime requirements |
+| `reference_data/` | Static processing inputs, including county boundaries |
+| `tools/` | Inspection, maintenance, asset-generation and compatibility launchers |
+| `deploy/systemd/` | Optional deployment examples |
+| `docs/pipelines.md` | Operational guide and pipeline inventory |
 | `frontend/src/controllers/` | Application orchestration and UI control flow |
 | `frontend/src/config/forecastSuites.js` | Declarative forecast-suite product/level definitions for ProductGen |
 | `frontend/src/domain/forecastValidation.js` | Forecast-suite geometry validation rules and polygon overlap/containment logic |
@@ -360,7 +380,7 @@ Never commit `.env`, credentials, or provider configuration containing secrets.
 | `frontend/src/services/procedureStore.js` | Local persistence and schema validation for saved procedures |
 | `frontend/src/views/panels/procedureManager.js` | Procedure save/load/import/export user interface |
 | `frontend/public/` | Static styles, map configuration, fonts, and WASM assets |
-| `frontend/external/autumnplot-gl/` | Local autumnplot-gl dependency/submodule |
+| `frontend/external/autumnplot-gl-extensions/` | Geometry and animation extensions for upstream autumnplot-gl |
 | `proto/` | Shared Protocol Buffer schemas and generated Python bindings |
 | `monitoring/` | Prometheus rules/configuration and provisioned Grafana dashboards |
 | `docs/` | Architecture, data layout, product, and operational notes |

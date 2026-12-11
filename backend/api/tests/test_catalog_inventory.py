@@ -3,7 +3,7 @@
 import asyncio
 import unittest
 
-from api.services import catalog_inventory
+from backend.api.services import catalog_inventory
 
 
 class _FakeSource:
@@ -55,3 +55,14 @@ class CatalogInventoryCacheTests(unittest.IsolatedAsyncioTestCase):
         await catalog_inventory.list_times_cached(source, limit=20)
 
         self.assertEqual(source.calls, 2)
+
+    async def test_cancelled_first_caller_preserves_shared_request_and_cache(self):
+        source = _FakeSource()
+        first = asyncio.create_task(catalog_inventory.list_times_cached(source, limit=50))
+        await asyncio.sleep(.002)
+        second = asyncio.create_task(catalog_inventory.list_times_cached(source, limit=50))
+        first.cancel()
+        await asyncio.gather(first, return_exceptions=True)
+        self.assertEqual(await second, [50])
+        self.assertEqual(await catalog_inventory.list_times_cached(source, limit=50), [50])
+        self.assertEqual(source.calls, 1)

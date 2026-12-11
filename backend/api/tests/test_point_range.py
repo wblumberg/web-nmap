@@ -9,13 +9,13 @@ os.environ.setdefault(
     "postgresql+asyncpg://webnmap:test@localhost:5432/wxdata",
 )
 
-from api.routers.points_db import (
+from backend.api.routers.points_db import (
     _decode_cursor,
     _encode_cursor,
     _rows_to_geojson,
     _rows_to_protobuf,
 )
-from api.utils.time_helper import _parse_key_to_dt
+from backend.api.utils.time_helper import _parse_key_to_dt
 from wxdata_pb2 import PointResponse
 
 

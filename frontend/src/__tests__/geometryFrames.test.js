@@ -14,6 +14,13 @@ function feature(id, coordinates = [[[-100, 35], [-99, 35], [-100, 35]]]) {
 }
 
 describe('adjacent geometry frame sharing', () => {
+    it('counts compact line coordinates and bytes without expanding their tuples', () => {
+        const coordinates=new Float64Array([-100,35,-99,36,-98,37]);
+        const data={height_500hpa:{features:[{geometry:{type:'PackedLineString',coordinates},properties:{level:5760}}]}};
+        const stats=ensureGeometryDiagnostics(data);
+        expect(stats.coordinateCount).toBe(3);expect(stats.logicalBytes).toBeGreaterThanOrEqual(coordinates.byteLength);
+        expect(data.height_500hpa.features[0].geometry.coordinates).toBe(coordinates);
+    });
     it('reuses identical features while preserving separate frame collections', () => {
         const first = {_all: {type: 'FeatureCollection', features: [feature('a')]}};
         const second = {_all: {type: 'FeatureCollection', features: [feature('a'), feature('b')]}};

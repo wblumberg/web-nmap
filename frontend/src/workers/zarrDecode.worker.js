@@ -1,8 +1,12 @@
 import { FetchStore, open, get, root } from 'zarrita';
-import { Float16Array } from '@petamoriken/float16';
+import {decodeFloat16Grid} from '../services/decoding/float16Grid.js';
+import { decodePackedZarr } from '../services/decoding/packedZarr.js';
+import {fetchFrameBundle, FrameBundleUnavailable} from '../services/decoding/frameBundle.js';
+import {createZarrMetadataFetch, isZarrMetadataUrl} from '../services/zarrMetadataCache.js';
+import {captureZarrResponse, completeZarrResponse} from '../services/zarrDeliveryDiagnostics.js';
+import {openZarrMetadataStore} from '../services/zarrConsolidatedStore.js';
 
-const metadataCache = new Map();
-const METADATA_CACHE_MAX = 128;
+const fetchWithMetadataCache = createZarrMetadataFetch({maxEntries: 128});
 const CHUNK_CACHE_DB = 'web-nmap-zarr-chunks-v1';
 const CHUNK_CACHE_STORE = 'chunks';
 const CHUNK_CACHE_META_STORE = 'chunkMeta';
@@ -140,40 +144,7 @@ async function writeCachedChunk(url, bytes, headers, policy) {
     await trimChunkCache(db, policy.maxBytes);
 }
 
-function isMetadataUrl(url) {
-    return /\/(?:\.zarray|\.zattrs|\.zgroup|zarr\.json)$/.test(new URL(url).pathname);
-}
-
-function metadataCacheKey(url) {
-    // Do not collapse analysis-frame metadata. During a rolling deployment,
-    // legacy float16/uint16 and packed uint8 GOES stores coexist and their
-    // dtype, fill value, scale, and offset legitimately differ by frame.
-    return url.replace(/\/fhr\/\d+\//, '/fhr/{fhr}/');
-}
-
-async function fetchWithMetadataCache(request) {
-    if (request.method !== 'GET' || !isMetadataUrl(request.url)) return fetch(request);
-    const key = metadataCacheKey(request.url);
-    let cached = metadataCache.get(key);
-    if (!cached) {
-        const response = await fetch(request);
-        cached = {
-            status: response.status,
-            headers: [...response.headers],
-            bytes: response.ok ? await response.arrayBuffer() : null,
-        };
-        metadataCache.set(key, cached);
-        while (metadataCache.size > METADATA_CACHE_MAX) {
-            metadataCache.delete(metadataCache.keys().next().value);
-        }
-    }
-    return new Response(cached.bytes?.slice(0) ?? null, {
-        status: cached.status,
-        headers: cached.headers,
-    });
-}
-
-async function readVariable(store, name, tIdx, preserveNativeDtype) {
+async function readVariable(store, name, tIdx, preserveNativeDtype, normalizePressure, requestMetrics) {
     const started = performance.now();
     const openStarted = performance.now();
     const array = await open(root(store).resolve(name), {kind: 'array'});
@@ -181,38 +152,38 @@ async function readVariable(store, name, tIdx, preserveNativeDtype) {
     const selection = array.shape.length === 3 ? [tIdx, null, null] : [null, null];
     const fetchStarted = performance.now();
     const result = await get(array, selection);
-    const fetchDecodeMs = performance.now() - fetchStarted;
+    const fetchFinished = performance.now();
+    const fetchDecodeMs = fetchFinished - fetchStarted;
+    const chunkRequests = requestMetrics.filter(metric => metric.isChunk);
+    const completedChunks = chunkRequests.filter(metric => metric.bodyCompletedAtMs != null);
+    const lastBodyCompletedAtMs = completedChunks.length
+        ? Math.max(...completedChunks.map(metric => metric.bodyCompletedAtMs)) : null;
     const source = result.data;
-    const scaleFactor = Number(array.attrs?.scale_factor);
-    const addOffset = Number(array.attrs?.add_offset);
-    // GPU dequantization is only valid when the packed integer dtype survives
-    // transport. Ordinary forecast fields converted to float16 must retain
-    // their established rendering path even if incidental CF attrs exist.
-    const packing = preserveNativeDtype && Number.isFinite(scaleFactor) ? {
-        scaleFactor,
-        addOffset: Number.isFinite(addOffset) ? addOffset : 0,
-        fillValue: array.fillValue ?? null,
-    } : null;
     const convertStarted = performance.now();
     const copyStarted = performance.now();
     // Never transfer Zarrita/codec-owned buffers directly. postMessage would
     // detach that buffer and can force the codec to rebuild or corrupt its
     // reusable memory on the next frame. slice() preserves the native dtype
     // while creating an independently transferable backing store.
-    const output = preserveNativeDtype
-        ? source.slice()
-        : source instanceof Float16Array ? source : new Float16Array(source);
+    const unpacked = preserveNativeDtype
+        ? decodePackedZarr(source, array.attrs, array.fillValue)
+        : null;
+    const decoded = preserveNativeDtype ? null : decodeFloat16Grid(source, array.attrs, normalizePressure, true, array.fillValue);
+    const output = preserveNativeDtype ? unpacked ?? source.slice() : decoded.data;
     const transferCopyMs = preserveNativeDtype ? performance.now() - copyStarted : 0;
     return {
         name,
+        packing: decoded?.packing ?? null,
         buffer: output.buffer,
         byteOffset: output.byteOffset,
         length: output.length,
         arrayType: output.constructor?.name,
-        packing,
         timing: {
             openMetadataMs,
             fetchDecodeMs,
+            postLastChunkBodyMs: lastBodyCompletedAtMs == null ? null
+                : Math.max(0, fetchFinished - lastBodyCompletedAtMs),
+            chunkRequestCount: chunkRequests.length,
             convertMs: performance.now() - convertStarted,
             maxEventLoopLagMs: 0,
             postDecodeYieldMs: 0,
@@ -220,7 +191,8 @@ async function readVariable(store, name, tIdx, preserveNativeDtype) {
             elements: output.length,
             decodedBytes: output.byteLength,
             sourceType: source.constructor?.name,
-            preservedNativeDtype: preserveNativeDtype === true,
+            outputType: output.constructor?.name,
+            preservedNativeDtype: preserveNativeDtype === true && unpacked === null,
             transferCopyMs,
         },
     };
@@ -230,12 +202,39 @@ self.onmessage = async event => {
     const {id, request, requestPostedEpochMs} = event.data;
     const requestReceivedEpochMs = Date.now();
     const started = performance.now();
+    if (request.operation === 'warmup') {
+        try {
+            const {default: Blosc} = await import('numcodecs/blosc');
+            const codec = Blosc.fromConfig({cname: 'lz4', clevel: 1, shuffle: 0});
+            const input = Uint8Array.from({length: 16}, (_, i) => i);
+            const decoded = await codec.decode(await codec.encode(input));
+            if (!input.every((value, i) => decoded[i] === value)) throw Error('Blosc warmup roundtrip failed');
+            self.postMessage({id, result: {warmed: true, codec: 'blosc', codecWarmMs: performance.now() - started,
+                requestReceivedEpochMs, requestPostedEpochMs, returnReadyEpochMs: Date.now()}});
+        } catch (error) {
+            self.postMessage({id, result: {warmed: false, error: error.message,
+                requestReceivedEpochMs, requestPostedEpochMs, returnReadyEpochMs: Date.now()}});
+        }
+        return;
+    }
+    const requests = [];
     try {
-        const requests = [];
-        const instrumentedFetch = async fetchRequest => {
+        let bundle = null, bundleFallback = null;
+        if (request.frameBundles) {
+            try {
+                bundle = await fetchFrameBundle(request, requests);
+            } catch (error) {
+                if (!(error instanceof FrameBundleUnavailable)) {
+                    error.noFallback = true;
+                    throw error;
+                }
+                bundleFallback = {status: error.status, message: error.message};
+            }
+        }
+        const instrumentedFetch = async (fetchRequest, fieldRequests) => {
             const requestStarted = performance.now();
             const cachePolicy = request.compressedChunkCache;
-            const isChunk = fetchRequest.method === 'GET' && !isMetadataUrl(fetchRequest.url);
+            const isChunk = fetchRequest.method === 'GET' && !isZarrMetadataUrl(fetchRequest.url);
             const cachedChunk = cachePolicy?.enabled && isChunk
                 ? await readCachedChunk(fetchRequest.url, cachePolicy.ttlMs)
                 : null;
@@ -247,6 +246,8 @@ self.onmessage = async event => {
                 : await fetchWithMetadataCache(fetchRequest);
             const metric = {
                 path: new URL(fetchRequest.url).pathname,
+                origin: new URL(fetchRequest.url).origin,
+                isChunk,
                 durationMs: performance.now() - requestStarted,
                 headersMs: performance.now() - requestStarted,
                 bodyMs: null,
@@ -257,7 +258,9 @@ self.onmessage = async event => {
                 backendRequestId: response.headers.get('x-webnmap-request-id'),
                 indexedDbHit: Boolean(cachedChunk),
             };
+            captureZarrResponse(metric, response);
             requests.push(metric);
+            fieldRequests.push(metric);
             return new Proxy(response, {
                 get(target, property) {
                     if (property === 'arrayBuffer') {
@@ -265,6 +268,7 @@ self.onmessage = async event => {
                             const bodyStarted = performance.now();
                             try {
                                 const bytes = await target.arrayBuffer();
+                                metric.responseBytes = bytes.byteLength;
                                 if (cachePolicy?.enabled && isChunk && !cachedChunk && target.ok) {
                                     // The decoder can proceed immediately; persistence and
                                     // budget trimming happen off its critical path.
@@ -274,6 +278,8 @@ self.onmessage = async event => {
                             } finally {
                                 metric.bodyMs = performance.now() - bodyStarted;
                                 metric.totalMs = performance.now() - requestStarted;
+                                metric.bodyCompletedAtMs = performance.now();
+                                completeZarrResponse(metric, fetchRequest.url, requestStarted);
                                 metric.bodyThroughputMbps = metric.responseBytes && metric.bodyMs > 0
                                     ? (metric.responseBytes * 8) / (metric.bodyMs * 1000)
                                     : null;
@@ -285,11 +291,31 @@ self.onmessage = async event => {
                 },
             });
         };
-        const store = new FetchStore(request.baseUrl, {fetch: instrumentedFetch});
-        const fields = await Promise.all(request.variables.map(variable =>
-            readVariable(store, variable.zarrName, request.tIdx || 0, request.preserveNativeDtype === true)
-                .then(result => ({...result, name: variable.name})),
-        ));
+        const fieldRequestsByName = new Map(request.variables.map(variable => [variable.zarrName, []]));
+        const nativeStore = bundle ? null : new FetchStore(request.baseUrl, {
+            fetch: fetchRequest => {
+                const relative = new URL(fetchRequest.url).pathname.slice(new URL(request.baseUrl).pathname.replace(/\/$/, '').length + 1);
+                return instrumentedFetch(fetchRequest, fieldRequestsByName.get(relative.slice(0, relative.lastIndexOf('/'))) ?? []);
+            },
+        });
+        const metadata = bundle ? {store: bundle.store, metadataMode: 'frame-bundle', metadataLoadMs: 0}
+            : await openZarrMetadataStore(nativeStore, request.baseUrl);
+        const decodeStarted = performance.now();
+        let fields;
+        try {
+            fields = await Promise.all(request.variables.map(async variable => {
+                const fieldRequests = fieldRequestsByName.get(variable.zarrName);
+                const result = await readVariable(metadata.store, variable.zarrName, request.tIdx || 0,
+                    request.preserveNativeDtype === true, request.baseUrl.includes('/SPC_SFCOA_HRRR/'),
+                    fieldRequests);
+                return {...result, name: variable.name,
+                    ...(bundle ? {timing: {...result.timing, bundleChunkCount: 1,
+                        postBundleBodyMs: performance.now() - bundle.bodyCompletedAtMs}} : {})};
+            }));
+        } catch (error) {
+            if (bundle) error.noFallback = true;
+            throw error;
+        }
         self.postMessage(
             {id, result: {
                 fields,
@@ -298,10 +324,16 @@ self.onmessage = async event => {
                 requestReceivedEpochMs,
                 returnReadyEpochMs: Date.now(),
                 requests,
+                metadataMode: metadata.metadataMode,
+                metadataLoadMs: metadata.metadataLoadMs,
+                metadataFallback: metadata.metadataFallback,
+                deliveryMode: bundle ? 'frame-bundle' : 'individual-chunks',
+                bundle: bundle ? {...bundle.info, decodeMs: performance.now() - decodeStarted} : null,
+                bundleFallback,
             }},
             fields.map(field => field.buffer),
         );
     } catch (error) {
-        self.postMessage({id, error: error?.message || String(error)});
+        self.postMessage({id, error: error?.message || String(error), noFallback: error?.noFallback === true, requests});
     }
 };

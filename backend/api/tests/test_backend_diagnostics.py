@@ -2,7 +2,7 @@
 
 import unittest
 
-from api.services.backend_diagnostics import BackendDiagnostics
+from backend.api.services.backend_diagnostics import BackendDiagnostics
 
 
 class BackendDiagnosticsTests(unittest.TestCase):
@@ -34,3 +34,26 @@ class BackendDiagnosticsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EventLoopStackTests(unittest.IsolatedAsyncioTestCase):
+    async def test_watchdog_captures_blocked_loop_and_shuts_down(self):
+        import asyncio
+        import time
+        diagnostics = BackendDiagnostics()
+        task = asyncio.create_task(diagnostics.monitor_event_loop(.01, stack_threshold=.02))
+        try:
+            await asyncio.sleep(.02)
+            time.sleep(.15)
+            await asyncio.sleep(.02)
+            samples = diagnostics.snapshot()['event_loop']['stack_samples']
+            self.assertTrue(samples)
+            loop_thread = samples[-1]['threads'][0]
+            self.assertEqual(loop_thread['name'], 'event-loop')
+            self.assertTrue(any(frame['function'] == 'test_watchdog_captures_blocked_loop_and_shuts_down'
+                for frame in loop_thread['stack']))
+            self.assertTrue(all(set(frame) == {'file','line','function'} for frame in loop_thread['stack']))
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        self.assertFalse(diagnostics._stack_sampler.thread.is_alive())

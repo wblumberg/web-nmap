@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-10",
+  "target_origin": "http://localhost:5173",
+  "delivery_mode": "origin",
+  "serving_stack": "webpack development proxy to the existing API",
+  "workload": {
+    "source_id": "DYNAMICAL_RRFS",
+    "cycle": "2026121016",
+    "forecast_hours": [
+      1,
+      2,
+      3
+    ],
+    "fields": [
+      "composite_reflectivity",
+      "pressure_msl",
+      "temperature_2m"
+    ],
+    "distinct_requests_per_journey": 33,
+    "chunk_requests_per_journey": 9,
+    "max_concurrency_per_user": 6,
+    "think_seconds": [
+      10,
+      20
+    ],
+    "workload_sha256": "7cc84e29f71e99e4969cd4c6dc75e29fde0905edc8e19a7c9a58e08f463c3b5c",
+    "load_profile_sha256": "70302cd7dc9b9796cb7102d2df8687ef70a3897f8ee0402731ca15bb4f932c75"
+  },
+  "profile": {
+    "duration_seconds": 50,
+    "seconds_at_30_users": 20,
+    "observed_load_levels": [
+      {
+        "elapsed_seconds": 0.0,
+        "users": 5
+      },
+      {
+        "elapsed_seconds": 10.013,
+        "users": 10
+      },
+      {
+        "elapsed_seconds": 20.04,
+        "users": 20
+      },
+      {
+        "elapsed_seconds": 30.063,
+        "users": 30
+      }
+    ]
+  },
+  "results": {
+    "http_requests": 2640,
+    "http_failures": 0,
+    "http_requests_per_second": 52.6857046760855,
+    "consumed_response_body_bytes": 534054080,
+    "completed_journeys": 80,
+    "journey_failures": 0,
+    "journey_average_ms": 127.13289866806008,
+    "journey_p50_ms": 55.0,
+    "journey_p95_ms": 450.0,
+    "journey_p99_ms": 460.0,
+    "chunks": [
+      {
+        "group": "DYNAMICAL_RRFS/composite_reflectivity/chunks",
+        "requests": 240,
+        "p95_ms": 30.0,
+        "p99_ms": 39.0
+      },
+      {
+        "group": "DYNAMICAL_RRFS/pressure_msl/chunks",
+        "requests": 240,
+        "p95_ms": 31.0,
+        "p99_ms": 34.0
+      },
+      {
+        "group": "DYNAMICAL_RRFS/temperature_2m/chunks",
+        "requests": 240,
+        "p95_ms": 30.0,
+        "p99_ms": 38.0
+      }
+    ]
+  },
+  "limitations": [
+    "One short run; only 20 seconds at 30 users. Percentiles summarize the entire ramp.",
+    "Load generator and target ran on the same host; excludes internet latency and CDN.",
+    "Preflight warmed origin/application/filesystem caches; no origin cold-cache reset.",
+    "No browser decoding, WebGL rendering, forecast submissions, CPU/DB profiling, or saturation test.",
+    "Consumed response body bytes are not exact network egress.",
+    "Radar and satellite inventories were empty; selected an available RRFS cycle."
+  ],
+  "artifacts": {
+    "manifest": ".cache/load_testing/rrfs-shared-2026121016.json",
+    "delivery": ".cache/load_testing/rrfs-30users-origin-delivery.json",
+    "html": ".cache/load_testing/rrfs-30users-origin.html",
+    "csv": ".cache/load_testing/rrfs-30users-origin_stats.csv"
+  },
+  "commands": [
+    "/tmp/webnmap-load-testing-20261210/bin/python -m tools.load_testing prepare-zarr --source DYNAMICAL_RRFS --cycle 2026121016 --fhrs 1 2 3 --fields composite_reflectivity pressure_msl temperature_2m --host http://localhost:5173 --confirm-target http://localhost:5173 --output .cache/load_testing/rrfs-shared-2026121016.json",
+    "/tmp/webnmap-load-testing-20261210/bin/python -m tools.load_testing preflight .cache/load_testing/rrfs-shared-2026121016.json --host http://localhost:5173 --confirm-target http://localhost:5173 --output .cache/load_testing/rrfs-shared-preflight.json",
+    "/tmp/webnmap-load-testing-20261210/bin/python -m locust -f tools/load_testing/locustfile.py,tools/load_testing/shaped_load.py --workload .cache/load_testing/rrfs-shared-2026121016.json --load-profile settings/load_testing/30_users.yaml --host http://localhost:5173 --confirm-target http://localhost:5173 --delivery-mode origin --delivery-report .cache/load_testing/rrfs-30users-origin-delivery.json --headless --stop-timeout 10 --csv .cache/load_testing/rrfs-30users-origin --csv-full-history --html .cache/load_testing/rrfs-30users-origin.html --only-summary"
+  ]
+}

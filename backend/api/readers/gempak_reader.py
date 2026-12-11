@@ -170,7 +170,7 @@ class GempakReader(Reader):
         except ImportError:
             raise ImportError(
                 "MetPy is required for GEMPAK reading.\n"
-                "Install with: conda install -c conda-forge metpy"
+                "Install with: conda env update -f environments/python/backend.yaml"
             )
 
         gf = GempakGrid(str(path))
@@ -286,7 +286,7 @@ class GempakReader(Reader):
         try:
             from metpy.io import GempakSurface, GempakSounding
         except ImportError:
-            raise ImportError("MetPy is required: conda install -c conda-forge metpy")
+            raise ImportError("MetPy is required: conda env update -f environments/python/backend.yaml")
 
         # ── Detect file type ─────────────────────────────────────────────────
         file_type = _detect_gempak_type(path)

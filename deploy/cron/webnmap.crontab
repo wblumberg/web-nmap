@@ -1,0 +1,31 @@
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+CRON_TZ=UTC
+WN=/home/gblumberg/dev/web-nmap
+LOG=/home/gblumberg/.local/state/webnmap/log
+
+# HRRR and RRFS: poll every 15 minutes
+3,18,33,48 * * * * "$WN/webnmap" ingest run hrrr >>"$LOG/hrrr.log" 2>&1
+10,25,40,55 * * * * "$WN/webnmap" ingest run rrfs >>"$LOG/rrfs.log" 2>&1
+
+# Global models: hourly polling
+17 * * * * "$WN/webnmap" ingest run gfs >>"$LOG/gfs.log" 2>&1
+27 * * * * "$WN/webnmap" ingest run gefs050 >>"$LOG/gefs050.log" 2>&1
+37 * * * * "$WN/webnmap" ingest run ifs_ens >>"$LOG/ifs_ens.log" 2>&1
+
+# SPC REFS: wake every 15m; persistent gates defer each cycle until >=3h40,
+# wait for settled/full metadata, resume partials, and skip completed snapshots.
+*/15 * * * * "$WN/webnmap" ingest run spc-refs -- --cycle latest --scheduled --incremental --workers 2 --request-interval 0.25 >>"$LOG/spc-refs.log" 2>&1
+
+# METAR and BUOY: poll growing LDM hourly archives once per minute
+# Recognized unsupported bulletins are logged; malformed reports are saved for review.
+* * * * * "$WN/webnmap" ingest run surface -- archives --input-root /data/surface --state-dir /home/gblumberg/.local/state/webnmap/surface-archives --stations "$WN/reference_data/surface-stations.csv" --skip-unsupported --quarantine-dir /home/gblumberg/.local/state/webnmap/surface-quarantine >>"$LOG/surface.log" 2>&1
+
+# Active alerts: every two minutes
+*/2 * * * * "$WN/webnmap" ingest run alerts -- --fetch >>"$LOG/alerts.log" 2>&1
+
+# SFCOA-HRRR: preserve the supplied four polls per hour
+15,30,40,55 * * * * "$WN/webnmap" ingest run sfcoa-hrrr -- --fetch >>"$LOG/sfcoa-hrrr.log" 2>&1
+
+# Cleanup old stores
+17 * * * * /opt/miniforge3/envs/webnmap/bin/python /home/gblumberg/dev/web-nmap/tools/zarr/cleanup_old_stores.py --delete >> /home/gblumberg/webnmap-zarr-cleanup.log 2>&1

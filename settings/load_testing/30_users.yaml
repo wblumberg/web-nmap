@@ -1,0 +1,16 @@
+# Initial 50-second read-only baseline, including ramp time in each stage.
+# Shared workload URLs deliberately create overlap between participants.
+version: 1
+stages:
+  - duration_seconds: 10
+    users: 5
+    spawn_rate: 5
+  - duration_seconds: 10
+    users: 10
+    spawn_rate: 5
+  - duration_seconds: 10
+    users: 20
+    spawn_rate: 10
+  - duration_seconds: 20
+    users: 30
+    spawn_rate: 10

@@ -2,12 +2,19 @@ const path = require('path');
 
 module.exports = {
     entry: './src/index.js',
-    devtool: 'source-map',
+    // Much faster rebuilds in dev while keeping line numbers
+    devtool: 'eval-cheap-module-source-map',
     module: {
         rules: [
             {
                 test: /\.[tj]s$/,
-                use: 'ts-loader',
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        // Prevents ts-loader from blocking the event loop on type-checks
+                        transpileOnly: true,
+                    },
+                },
                 exclude: /node_modules/,
             },
             // GLSL Shaders
@@ -42,25 +49,30 @@ module.exports = {
         },
     },
 
+    watchOptions: {
+        // Ignore node_modules and large data directories to prevent watcher lockups
+        ignored: ['**/node_modules/**', '**/public/data/**'],
+        aggregateTimeout: 300,
+    },
+
     devServer: {
         static: {
             directory: path.join(__dirname, 'public'),
+            // Set to false if edits to public/ data files shouldn't trigger full page reloads
+            watch: true,
         },
         compress: true,
-        port: 9000,
+        port: 9000, // Note: pass --port 5173 in your CLI script if cloudflared expects 5173
         proxy: [
             {
                 context: ['/api'],
                 target: 'http://localhost:8000',
-                changeOrigin: true, // Helps prevent host-header mismatches
-                secure: false,      // Useful if you switch to local HTTPS later
-                timeout: 600000,      // 10 minutes: Timeout for incoming requests to dev-server
-                proxyTimeout: 600000, // 10 minutes: Timeout for dev-server requests to FastAPI
+                changeOrigin: true,
+                secure: false,
+                timeout: 60000,       // 60 seconds instead of 10 minutes
+                proxyTimeout: 60000,
             }
         ]
     },
 };
 
-// Add this inside devServer: {}
-devServer: {
-}

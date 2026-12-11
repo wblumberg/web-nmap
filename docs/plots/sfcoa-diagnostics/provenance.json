@@ -1,0 +1,148 @@
+{
+  "store": "/data/store/grid/spc/sfcoa-hrrr/sfcoa_hrrr_20261116_2100_final_90ffaef868ba9b52.zarr",
+  "valid_time": "2026-11-16T21:00:00Z",
+  "revision": "final",
+  "grid": {
+    "grid_type": "lambert",
+    "ni": 1799,
+    "nj": 1059,
+    "proj_params": {
+      "a": 6371229.0,
+      "b": 6371229.0,
+      "lat_0": 38.5,
+      "lat_1": 38.5,
+      "lat_2": 38.5,
+      "lon_0": -97.5,
+      "proj": "lcc",
+      "x_first": -2697515.25,
+      "x_last": 2696497.75,
+      "y_first": -1587306.625,
+      "y_last": 1586694.75
+    }
+  },
+  "source_sha256": "de030696183e11b2cfb3152a81d0166b72974383ba80480f8ce35eb0d30408fd",
+  "source_coordinate_max_residual_m": {
+    "x": 27.86985539458692,
+    "y": 6.2937145554460585
+  },
+  "geometry": "Regular grid between API/Autumnplot endpoints, matching production diagnostic geometry",
+  "smoothing": {
+    "sigma_projected_km": 15,
+    "sigma_cells_yx": [
+      4.999997833964267,
+      4.9999879496027875
+    ],
+    "method": "Gaussian normalized over valid neighbors; original missing mask retained; applied to physical input fields before differentiation"
+  },
+  "divergence_display_smoothing_sigma_km": 30,
+  "wasm": {
+    "250": {
+      "backend": "wasm",
+      "timing": {
+        "gridBuildMs": 0,
+        "inputCopyMs": 19.715586999999914,
+        "computeMs": 105.60180700000001,
+        "totalMs": 127.120631,
+        "wasmBytes": 137232384
+      },
+      "fields": {
+        "divergence": {
+          "units": "s-1",
+          "basis": "invariant"
+        }
+      }
+    },
+    "850": {
+      "backend": "wasm",
+      "timing": {
+        "gridBuildMs": 239.12669100000002,
+        "inputCopyMs": 30.32050399999997,
+        "computeMs": 195.13831400000004,
+        "totalMs": 472.834961,
+        "wasmBytes": 137232384
+      },
+      "fields": {
+        "advection": {
+          "units": "K s-1",
+          "basis": "invariant"
+        },
+        "totalDeformation": {
+          "units": "s-1",
+          "basis": "invariant"
+        },
+        "dilatationAxis": {
+          "units": "rad",
+          "basis": "earth"
+        },
+        "contractionAxis": {
+          "units": "rad",
+          "basis": "earth"
+        }
+      }
+    }
+  },
+  "metpy_patch_verification": {
+    "advection": {
+      "max_absolute_error": 1.4388625599152938e-11,
+      "samples": 5929,
+      "tolerance": 2e-09
+    },
+    "totalDeformation": {
+      "max_absolute_error": 3.637584835127286e-12,
+      "samples": 5929,
+      "tolerance": 2e-09
+    },
+    "dilatationAxis": {
+      "max_absolute_error": 1.1935339472302076e-07,
+      "samples": 5929,
+      "tolerance": 2e-06
+    },
+    "divergence": {
+      "max_absolute_error": 1.8217005459458466e-12,
+      "samples": 5929,
+      "tolerance": 2e-09
+    }
+  },
+  "statistics": {
+    "advection": {
+      "finite_fraction": 0.8784677879485036,
+      "percentiles_1_50_99": [
+        -0.0002999042137525976,
+        -8.988245099317282e-06,
+        0.00022826785978395428
+      ]
+    },
+    "divergence": {
+      "finite_fraction": 1.0,
+      "percentiles_1_50_99": [
+        -0.00011004663538187741,
+        8.5355594592329e-07,
+        8.974994852906101e-05
+      ]
+    },
+    "totalDeformation": {
+      "finite_fraction": 0.8784677879485036,
+      "percentiles_1_50_99": [
+        3.966965250583598e-06,
+        3.46946508216206e-05,
+        0.00013952281908132135
+      ]
+    },
+    "dilatationAxis": {
+      "finite_fraction": 0.8784677879485036,
+      "percentiles_1_50_99": [
+        0.030458328649401664,
+        1.3230862617492676,
+        3.1110667610168456
+      ]
+    },
+    "contractionAxis": {
+      "finite_fraction": 0.8784677879485036,
+      "percentiles_1_50_99": [
+        0.027695979848504068,
+        1.8327505588531494,
+        3.11478328704834
+      ]
+    }
+  }
+}

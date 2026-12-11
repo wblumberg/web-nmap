@@ -8,6 +8,78 @@ To run this webapp, use the following command to start the web server:
 
 The app will be served over port 5173(4) using Webpack.
 
+Product previews are generated on the first compilation and when the contents of
+their actual dependencies change. The generator reports the product, palette,
+metadata-helper, and weather-definition files it reads; unrelated edits and
+file timestamp changes do not regenerate previews. Generation runs in a child
+process so its module conversion and sandbox execution do not block the dev
+server's event loop. JavaScript uses Sucrase for module conversion; TypeScript
+inputs retain the TypeScript transpiler.
+
+Webpack ignores `public/` and `src/config/productPreviews.generated.json` in
+its compiler watcher, and the dev server's separate static-file watcher is
+disabled. Public assets are still served, but editing them requires a manual
+browser refresh; assets imported into the bundle require a rebuild or dev-server
+restart. Edit preview source files rather than the generated JSON. Restart
+`npm run dev` after changing Webpack configuration.
+
+The top bar displays the verified account email when Cloudflare Access is enabled.
+Product Generation exports are attributed and archived by the API. See
+[user accounts](../docs/user-accounts.md) for configuration; saved procedures
+continue to use browser storage.
+
+## Editing model runs and spaced loops
+
+The model-cycle lock uses the other configured products from the same model.
+Editing a lone GEFS product therefore permits selecting another run, while
+adding or editing a product alongside another GEFS product keeps their runs
+aligned unless the cycle lock is disabled.
+
+Frame skip means every Nth available scan. A loaded scan anchors the selection,
+so new intervening MRMS/GOES scans do not shift the whole loop when the manager
+refreshes. Auto-update uses the same anchored selection and minimum-minute
+interval as the manager, querying actual available scans to account for gaps
+and missed notifications. Reopening uses the live map's loaded times; if they
+are newer than the manager inventory, it refreshes that inventory first.
+
+Changing the source/run, skip setting, or range, dragging the window, and
+pressing Current Time explicitly choose a new selection anchor. If an anchor
+has expired from the archive, another available previously selected scan is
+used; if none remain, selection starts from the newest available scan.
+
+`scripts/loop-spacing-smoke.browser.js` exercises the actual dialogs with a
+synthetic catalog, including a freshly advanced live loop and single/shared
+model-run editing. Build it with the adjacent Webpack configuration; browser
+results appear in `window.loopSpacingReport`.
+
+## Editing dynamical.org and SPC SfcOA plots
+
+Each product is a hand-maintained entry in an `export default {}` dictionary.
+Search for the product label or ID in `src/domain/dataProducts/`:
+
+| File | Products |
+| --- | --- |
+| `dynamicalUpperAir.js` | Pressure-level heights, humidity/wind composites and pressure-level barbs |
+| `dynamicalSurface.js` | Surface fields, diagnostics, smoke, aerosols and surface winds |
+| `dynamicalPrecipitation.js` | Rain, snow, reflectivity, precipitation type and hail |
+| `dynamicalEnsemble.js` | Probabilities and remaining mean/spread products |
+| `dynamical.js` | Legacy CONUS temperature products |
+| `sfcoaHrrr.js` | Native SPC SfcOA-HRRR analysis products |
+
+Each entry lists its `data_keys`, `available_for` sources and `make_layers()`.
+Edit conversions, colormap levels, contour intervals, labels, wind barb options,
+colorbar and sampler directly inside that entry. Wind conversion uses lazy
+`ComputedVectorField` expressions so thinning happens before GPU upload; avoid
+`renderCPU()` for wind barbs. Line contours still require CPU fields.
+
+`dynamicalRequested.js` only merges the four dynamical dictionaries. Backend
+processing recipes under `settings/field_recipes/` determine which fields are computed;
+they do not configure frontend drawing. Backend catalogs under `backend/weather_definitions/`
+supply ingestion metadata and the generated validation inventory used by tests.
+Regenerating backend catalogs does not overwrite plotting JavaScript. New backend
+products need an explicit frontend entry, including their source availability.
+`modelSources.generated.json` remains generated source-alias metadata.
+
 ## What all is contained in the frontend:
 
 Within the `public/` folder are the static assets for the webapp such as:
@@ -47,7 +119,7 @@ Below describes the `frontend` directory structure:
 |       |-- style.json
 |       `-- tiles.json
 |
-|-- external/                                                   <-- External libraries for frontend (custom autumnplot-gl)
+|-- external/                                                   <-- WebNMAP extensions for upstream autumnplot-gl
 |-- public/                                                     <-- Code for the actual web app setup like main()
 |   |-- assets/                                                 <-- NOT SURE WHY MARCHING SQUARES IS HERE.
 |   |   `-- marchingsquares.wasm*
@@ -190,3 +262,10 @@ Procedure Manager behavior:
     - Example: Let the frontend calculate the "age" of lightning strikes.
 - Have gridFactory and app support moving grids (e.g., MIMIC-TP, HWRF, GOES-Mesoscale Domains)
 - Create an APGL Extensions package that will keep the wrapper drawing stuff Tim didn't want in the main APGL package separate.
+
+
+County selection uses the generated `/assets/counties_select.geojson` file.
+If it is missing, run the backend Python from the repository root with
+`-m tools.assets.build_county_reference`, then reload the app. The production
+build includes the generated file. See `tools/assets/README.md` for the source,
+regeneration options, and geometry handling.

@@ -1,0 +1,184 @@
+# Numeric display-storage profile. Read dtype, units, scaling and missing-value rules together.
+# Settings schema version; independent of package and weather-data versions.
+version: 1
+fields:
+  geopotential_height_700hpa:
+    # Stored numeric type; Float16 is lossy unless the field is exactly representable.
+    dtype: float16
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: m
+    # Compression choices are separate from numeric precision and packing.
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    # Keep the established display interpretation while applying storage encoding.
+    preserve_display: true
+  temperature_700hpa:
+    dtype: float16
+    units: degree_Celsius
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  wind_u_700hpa:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  wind_v_700hpa:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  relative_humidity_700hpa:
+    dtype: float16
+    units: percent
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  temperature_2m:
+    dtype: float16
+    units: degree_Celsius
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  dewpoint_2m:
+    dtype: float16
+    units: degree_Celsius
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  pressure_msl:
+    dtype: float16
+    units: hPa
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  relative_humidity_2m:
+    dtype: float16
+    units: percent
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  composite_reflectivity:
+    dtype: float16
+    units: dBZ
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  surface_cape:
+    dtype: float16
+    units: J kg-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  effective_layer_srh:
+    dtype: float16
+    units: m2 s-2
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  precipitation_rate:
+    dtype: float16
+    units: mm h-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  precipitation_run_total:
+    dtype: float16
+    units: mm
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  precipitation_type:
+    dtype: float16
+    units: '1'
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  snow_depth:
+    dtype: float16
+    units: m
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  snow_water_equivalent:
+    dtype: float16
+    units: m
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  aerosol_optical_thickness:
+    dtype: float16
+    units: '1'
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  smoke_mass_density_8m:
+    dtype: float16
+    units: µg m-3
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  pbl_height:
+    dtype: float16
+    units: m
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  shear_0_6km_u:
+    dtype: float16
+    units: m s-1
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true
+  geopotential_height_500hpa:
+    dtype: float16
+    units: m
+    compressor:
+      cname: zstd
+      clevel: 6
+      shuffle: byte
+    preserve_display: true

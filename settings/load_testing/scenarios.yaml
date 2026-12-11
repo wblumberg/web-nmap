@@ -1,0 +1,22 @@
+# Safe starter workload for wiring checks. This does not model weather bandwidth.
+# Replace with a reviewed HAR-derived manifest before measuring CDN savings.
+version: 1
+concurrency: 6 # Maximum simultaneous GETs per virtual user within one stage.
+timeout_seconds: 30
+think_seconds: [1, 3] # Delay between fresh journeys; not between individual chunks.
+scenarios:
+  - name: catalog-smoke
+    weight: 1
+    stages:
+      - name: process-health
+        requests:
+          - name: health
+            path: /api/v1/health
+            kind: json
+            json_keys: [status]
+      - name: discovery
+        requests:
+          - name: catalog/sources
+            path: /api/v1/catalog/sources
+            kind: json
+            json_keys: [sources]

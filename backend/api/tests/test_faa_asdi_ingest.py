@@ -3,7 +3,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from api.ingest.faa_asdi_ingest import (
+from backend.ingest_pipelines.observations.aircraft.run import (
     CORE30_AIRPORTS,
     _carrier_code,
     _matches_airports,
@@ -105,7 +105,7 @@ class FaaPositionParsingTests(unittest.TestCase):
 
     def test_parses_direct_and_nested_reported_altitude(self):
         """Verify direct and nested reported-altitude values are parsed."""
-        from api.ingest.faa_asdi_ingest import (
+        from backend.ingest_pipelines.observations.aircraft.run import (
             _reported_altitude,
             _reported_altitude_ft,
         )
@@ -126,7 +126,7 @@ class FaaPositionParsingTests(unittest.TestCase):
 
     def test_preserves_bct_suffix_and_excludes_interim_altitude(self):
         """Verify B/C/T suffixes are preserved and interim altitudes excluded."""
-        from api.ingest.faa_asdi_ingest import _reported_altitude
+        from backend.ingest_pipelines.observations.aircraft.run import _reported_altitude
 
         self.assertEqual(_reported_altitude({
             "nxcm:reportedAltitude": {

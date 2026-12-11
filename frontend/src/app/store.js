@@ -7,6 +7,8 @@
 
 const state = {
   sources: null,  // the catalog of available data, as returned by the backend
+  catalogStatus: 'loading',
+  catalogError: null,
   grouped_products: null, 
   map: null, // the MapLibre GL map with a custom style and initial view settings referenced everywhere.
 

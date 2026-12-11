@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-04",
+  "scenario": "Actual MapLibre at 1000x650, 10-ms production timeline dwell, localhost RRFS reflectivity plus MSLP; normal 192-MiB GPU / 96-MiB decoded-input budgets. Basemap tiles excluded.",
+  "captures": [
+    {
+      "file": "web-nmap-diagnostics-2026-12-04T19-45-00-569Z.json",
+      "frames": 85,
+      "load": {
+        "startedAt": "2026-12-04T19:44:09.186Z",
+        "completedAt": "2026-12-04T19:44:28.266Z",
+        "eventCount": 929,
+        "truncated": false
+      },
+      "products": [
+        "dynamical_suite_composite_reflectivity",
+        "pressure_centers_grey_forecast"
+      ],
+      "restores": {
+        "1/part-3": {
+          "count": 99,
+          "meanMs": 74.32323232323232,
+          "maximumMs": 264,
+          "localCount": 0
+        },
+        "3/part-4": {
+          "count": 102,
+          "meanMs": 446.3333333333333,
+          "maximumMs": 704,
+          "localCount": 0
+        }
+      }
+    },
+    {
+      "file": "web-nmap-diagnostics-2026-12-04T19-45-50-261Z.json",
+      "frames": 85,
+      "load": {
+        "startedAt": "2026-12-04T19:44:09.186Z",
+        "completedAt": "2026-12-04T19:44:28.266Z",
+        "eventCount": 929,
+        "truncated": false
+      },
+      "products": [
+        "dynamical_suite_composite_reflectivity",
+        "pressure_centers_grey_forecast"
+      ],
+      "restores": {
+        "1/part-3": {
+          "count": 119,
+          "meanMs": 73.67226890756302,
+          "maximumMs": 201,
+          "localCount": 0
+        },
+        "3/part-4": {
+          "count": 141,
+          "meanMs": 463.45390070921985,
+          "maximumMs": 861,
+          "localCount": 0
+        }
+      }
+    }
+  ],
+  "runs": {
+    "plain_mslp_before": {
+      "cycle": "2026120417",
+      "frames": 72,
+      "dwellMs": 10,
+      "errors": [],
+      "packedPressureFrames": null,
+      "layers": [
+        {
+          "layerId": "refl/dynamical_suite_composite_reflectivity",
+          "frameCount": 52,
+          "gpuBytes": 198299616
+        },
+        {
+          "layerId": "mslp/dynamical_suite_pressure_msl_contours",
+          "frameCount": 52,
+          "gpuBytes": 170149092
+        },
+        {
+          "layerId": "mslp/dynamical_suite_pressure_msl_labels",
+          "frameCount": 52,
+          "gpuBytes": 29381632
+        }
+      ],
+      "pressureRestores": 214,
+      "phases": [
+        {
+          "name": "reflectivity",
+          "distinctPaintsPerSecond": 59.25,
+          "updatesPerSecond": 89.25,
+          "meanPreparationMs": 0.226890756302521,
+          "maximumPreparationMs": 11
+        },
+        {
+          "name": "both",
+          "distinctPaintsPerSecond": 34.0,
+          "updatesPerSecond": 45.5,
+          "meanPreparationMs": 7.642857142857143,
+          "maximumPreparationMs": 161
+        },
+        {
+          "name": "lines-only",
+          "distinctPaintsPerSecond": 27.5,
+          "updatesPerSecond": 36.75,
+          "meanPreparationMs": 13.993197278911564,
+          "maximumPreparationMs": 206
+        },
+        {
+          "name": "labels-only",
+          "distinctPaintsPerSecond": 31.992001999500125,
+          "updatesPerSecond": 42.989252686828294,
+          "meanPreparationMs": 9.767441860465116,
+          "maximumPreparationMs": 227
+        },
+        {
+          "name": "hidden-again",
+          "distinctPaintsPerSecond": 52.26306576644161,
+          "updatesPerSecond": 75.01875468867217,
+          "meanPreparationMs": 0.9133333333333333,
+          "maximumPreparationMs": 94
+        }
+      ]
+    },
+    "grey_centers_unpacked": {
+      "cycle": "2026120412",
+      "frames": 85,
+      "dwellMs": 10,
+      "errors": [],
+      "packedPressureFrames": 0,
+      "layers": [
+        {
+          "layerId": "refl/dynamical_suite_composite_reflectivity",
+          "frameCount": 52,
+          "gpuBytes": 198299616
+        },
+        {
+          "layerId": "mslp/pressure_centers_contours",
+          "frameCount": 49,
+          "gpuBytes": 191645728
+        },
+        {
+          "layerId": "mslp/pressure_centers",
+          "frameCount": 49,
+          "gpuBytes": 8565200
+        }
+      ],
+      "pressureRestores": 86,
+      "phases": [
+        {
+          "name": "reflectivity",
+          "distinctPaintsPerSecond": 52.985074626865675,
+          "updatesPerSecond": 72.88557213930348,
+          "meanPreparationMs": 2.279863481228669,
+          "maximumPreparationMs": 54
+        },
+        {
+          "name": "both",
+          "distinctPaintsPerSecond": 5.5,
+          "updatesPerSecond": 5.5,
+          "meanPreparationMs": 166.9090909090909,
+          "maximumPreparationMs": 199
+        },
+        {
+          "name": "lines-only",
+          "distinctPaintsPerSecond": 5.498625343664084,
+          "updatesPerSecond": 5.248687828042989,
+          "meanPreparationMs": 175.95238095238096,
+          "maximumPreparationMs": 280
+        },
+        {
+          "name": "labels-only",
+          "distinctPaintsPerSecond": 13.5,
+          "updatesPerSecond": 16.0,
+          "meanPreparationMs": 51.46875,
+          "maximumPreparationMs": 262
+        },
+        {
+          "name": "hidden-again",
+          "distinctPaintsPerSecond": 48.25,
+          "updatesPerSecond": 68.25,
+          "meanPreparationMs": 2.5274725274725274,
+          "maximumPreparationMs": 65
+        }
+      ]
+    },
+    "grey_centers_packed": {
+      "cycle": "2026120412",
+      "frames": 85,
+      "dwellMs": 10,
+      "errors": [],
+      "packedPressureFrames": 85,
+      "layers": [
+        {
+          "layerId": "refl/dynamical_suite_composite_reflectivity",
+          "frameCount": 52,
+          "gpuBytes": 198299616
+        },
+        {
+          "layerId": "mslp/pressure_centers_contours",
+          "frameCount": 85,
+          "gpuBytes": 170426407
+        },
+        {
+          "layerId": "mslp/pressure_centers",
+          "frameCount": 85,
+          "gpuBytes": 14984480
+        }
+      ],
+      "pressureRestores": 0,
+      "phases": [
+        {
+          "name": "reflectivity",
+          "distinctPaintsPerSecond": 52.670993509735396,
+          "updatesPerSecond": 73.38991512730904,
+          "meanPreparationMs": 1.9251700680272108,
+          "maximumPreparationMs": 37
+        },
+        {
+          "name": "both",
+          "distinctPaintsPerSecond": 52.25,
+          "updatesPerSecond": 70.75,
+          "meanPreparationMs": 1.7102473498233215,
+          "maximumPreparationMs": 41
+        },
+        {
+          "name": "lines-only",
+          "distinctPaintsPerSecond": 54.0,
+          "updatesPerSecond": 75.75,
+          "meanPreparationMs": 0.9834983498349835,
+          "maximumPreparationMs": 25
+        },
+        {
+          "name": "labels-only",
+          "distinctPaintsPerSecond": 48.987753061734566,
+          "updatesPerSecond": 69.98250437390652,
+          "meanPreparationMs": 1.9607142857142856,
+          "maximumPreparationMs": 55
+        },
+        {
+          "name": "hidden-again",
+          "distinctPaintsPerSecond": 49.487628092976756,
+          "updatesPerSecond": 71.48212946763309,
+          "meanPreparationMs": 0.6888111888111889,
+          "maximumPreparationMs": 54
+        }
+      ]
+    },
+    "grey_centers_final": {
+      "cycle": "2026120412",
+      "frames": 85,
+      "dwellMs": 10,
+      "errors": [],
+      "packedPressureFrames": 85,
+      "layers": [
+        {
+          "layerId": "refl/dynamical_suite_composite_reflectivity",
+          "frameCount": 52,
+          "gpuBytes": 198299616
+        },
+        {
+          "layerId": "mslp/pressure_centers_contours",
+          "frameCount": 85,
+          "gpuBytes": 170426407
+        },
+        {
+          "layerId": "mslp/pressure_centers",
+          "frameCount": 85,
+          "gpuBytes": 14984480
+        }
+      ],
+      "pressureRestores": 0,
+      "phases": [
+        {
+          "name": "reflectivity",
+          "distinctPaintsPerSecond": 51.48712821794551,
+          "updatesPerSecond": 72.23194201449638,
+          "meanPreparationMs": 2.640138408304498,
+          "maximumPreparationMs": 51
+        },
+        {
+          "name": "both",
+          "distinctPaintsPerSecond": 51.5,
+          "updatesPerSecond": 68.25,
+          "meanPreparationMs": 1.4761904761904763,
+          "maximumPreparationMs": 26
+        },
+        {
+          "name": "lines-only",
+          "distinctPaintsPerSecond": 48.246704799801044,
+          "updatesPerSecond": 67.89355881621488,
+          "meanPreparationMs": 1.3992673992673992,
+          "maximumPreparationMs": 39
+        },
+        {
+          "name": "labels-only",
+          "distinctPaintsPerSecond": 40.23994001499625,
+          "updatesPerSecond": 58.23544113971507,
+          "meanPreparationMs": 2.227467811158798,
+          "maximumPreparationMs": 75
+        },
+        {
+          "name": "hidden-again",
+          "distinctPaintsPerSecond": 46.40718562874252,
+          "updatesPerSecond": 69.36127744510978,
+          "meanPreparationMs": 1.118705035971223,
+          "maximumPreparationMs": 53
+        }
+      ]
+    }
+  },
+  "notes": [
+    "The two supplied exports extend the same load/session; they are not independent before/after runs.",
+    "Distinct paints count actual displayed frame changes, not 100 requested updates per second.",
+    "The grey pressure-centers product uses bicubic GPU contours; the plain pressure product uses vector contours.",
+    "Component-only phases still restore the complete pressure product.",
+    "Pressure packing is lossless when eligible, otherwise the original texture remains. CPU values, interpolation, labels, extrema and samplers are unchanged."
+  ],
+  "pixelParity": {
+    "checks": [
+      {
+        "changedChannels": 0,
+        "name": "gradient",
+        "visiblePixels": 10502
+      },
+      {
+        "changedChannels": 0,
+        "name": "missing",
+        "visiblePixels": 9867
+      },
+      {
+        "changedChannels": 0,
+        "name": "plateau",
+        "visiblePixels": 0
+      }
+    ],
+    "done": true,
+    "errors": []
+  },
+  "validation": {
+    "focusedTests": 49,
+    "testFiles": 12,
+    "productionBuild": "passed; asset/entrypoint size warnings",
+    "float16Conversion": "all 65536 IEEE half bit patterns match native conversion, including nonfinite and signed-zero values",
+    "conversionMicrobenchmark": {
+      "runtime": "Node 22 on this machine",
+      "samples": 1905204,
+      "proxyMs": [
+        133.109384,
+        116.282169,
+        116.707442
+      ],
+      "backingStoreMs": [
+        3.318165,
+        5.862805,
+        1.84688
+      ]
+    }
+  }
+}

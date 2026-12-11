@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-10",
+  "target": "disposable forecast-only FastAPI and PostgreSQL 17 cluster on the local host",
+  "participants": 30,
+  "completed_receipts": 30,
+  "submit_start_skew_ms": 10.319,
+  "database_counts": {
+    "distinct_submission_keys": 30,
+    "distinct_users": 30,
+    "drafts": 30,
+    "submissions": 30
+  },
+  "geometry": {
+    "contours_per_task": 3,
+    "responses_json_bytes": 30308,
+    "tasks": 3,
+    "vertices_per_contour": 129
+  },
+  "operation_latency": {
+    "forecast/assignment": {
+      "p50_ms": 27.996,
+      "p95_ms": 38.159,
+      "p99_ms": 39.195,
+      "samples": 30
+    },
+    "forecast/idempotent-retry": {
+      "p50_ms": 58.797,
+      "p95_ms": 110.191,
+      "p99_ms": 111.835,
+      "samples": 30
+    },
+    "forecast/identity": {
+      "p50_ms": 36.642,
+      "p95_ms": 47.864,
+      "p99_ms": 51.121,
+      "samples": 30
+    },
+    "forecast/read-draft": {
+      "p50_ms": 40.433,
+      "p95_ms": 50.622,
+      "p99_ms": 52.839,
+      "samples": 30
+    },
+    "forecast/save-draft": {
+      "p50_ms": 218.745,
+      "p95_ms": 299.348,
+      "p99_ms": 299.746,
+      "samples": 30
+    },
+    "forecast/submit": {
+      "p50_ms": 221.641,
+      "p95_ms": 243.967,
+      "p99_ms": 244.684,
+      "samples": 30
+    },
+    "forecast/validate": {
+      "p50_ms": 148.005,
+      "p95_ms": 184.747,
+      "p99_ms": 185.146,
+      "samples": 30
+    },
+    "forecast/verify-receipt": {
+      "p50_ms": 45.426,
+      "p95_ms": 51.893,
+      "p99_ms": 52.106,
+      "samples": 30
+    }
+  },
+  "http_requests": 240,
+  "http_failures": 0,
+  "authentication": "Generated RS256 human application JWTs; actual claim/signature checks and account resolution with a local key source in the isolated API process only",
+  "integrity_checks": [
+    "Distinct users and submission keys",
+    "Draft revision ownership",
+    "Same-key retries return the same immutable receipt",
+    "Downloaded receipt ownership and canonical-payload SHA-256",
+    "Independent SQL counts after the burst"
+  ],
+  "cleanup": "API process terminated and private PostgreSQL instance stopped; private temporary files retained for inspection",
+  "limitations": [
+    "Forecast router only; no simultaneous weather reads or CDN.",
+    "Local generated human JWTs with real signature/claim validation, not Cloudflare login/network.",
+    "One short burst with synthetic nested polygons and a rectangular region; no capacity guarantee.",
+    "No profiling of CPU, SQL pool waits, or filesystem cache effects; not a saturation test."
+  ],
+  "artifacts": {
+    "report": ".cache/load_testing/forecast-isolated-30users.json"
+  },
+  "commands": [
+    "/opt/miniforge3/envs/webnmap/bin/python -m tools.load_testing.isolated_forecasts --participants 30 --vertices 128 --report .cache/load_testing/forecast-isolated-30users.json"
+  ]
+}

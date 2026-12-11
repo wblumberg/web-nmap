@@ -1,3 +1,4 @@
+import {createCatalogInventoryCache, restrictCycles} from './catalogInventoryCache.js';
 /**
  * CatalogClient.js
  *
@@ -7,7 +8,42 @@
  * 
  */
 
+import {fetchCatalog} from './catalogRequestDiagnostics.js';
+
 const API_BASE = '/api/v1/catalog';
+
+export async function listTrackOptions(sourceId, cycle, {queryParams} = {}) {
+    const url = new URL(`${API_BASE}/${sourceId}/track_options`, window.location.origin);
+    url.searchParams.set('cycle', cycle);
+    _appendQueryParams(url, queryParams);
+    const response = await fetchCatalog(url.toString());
+    if (!response.ok) throw new Error(`Track inventory failed: ${response.status}`);
+    return response.json();
+}
+const inventoryCache = createCatalogInventoryCache();
+export function invalidateTimeInventory(sourceId) {
+    const path = `${API_BASE}/${sourceId}/times`;
+    inventoryCache.invalidate(url => new URL(url).pathname === path);
+}
+async function inventoryJSON(url) {
+    return inventoryCache.read(url.toString(), async () => {
+        const response = await fetchCatalog(url.toString());
+        if (!response.ok) throw new Error(`Catalog inventory failed: ${response.status}`);
+        return response.json();
+    });
+}
+function fhrsURL(sourceId, cycle, queryParams) {
+    const url = new URL(`${API_BASE}/${sourceId}/cycles/${cycle}/fhrs`, window.location.origin);
+    _appendQueryParams(url, queryParams);
+    return url;
+}
+function seedForecastHours(sourceId, cycles, queryParams, expires) {
+    for (const cycle of cycles) {
+        if (!Array.isArray(cycle.keys) || cycle.keys.length !== cycle.fhrs.length) continue;
+        inventoryCache.put(fhrsURL(sourceId, cycle.cycle, queryParams), {...cycle, source_id: sourceId}, expires);
+    }
+}
+
 
 function _appendQueryParams(url, queryParams = {}) {
     Object.entries(queryParams || {}).forEach(([k, v]) => {
@@ -58,18 +94,27 @@ const DataCategoryLabel = Object.freeze({
  * List all configured data sources.
  * @returns {Promise<Array<{source_id, label, data_category, has_cycles, has_fhrs}>>}
  */
-export async function listSources() {
-    const resp = await fetch(`${API_BASE}/sources`);
-    if (!resp.ok) throw new Error(`listSources failed: ${resp.status}`);
-    const json = await resp.json();
-    return json.sources;
+export async function listSources({timeoutMs = 10_000} = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const resp = await fetchCatalog(`${API_BASE}/sources`, {signal: controller.signal});
+        if (!resp.ok) throw new Error(`listSources failed: ${resp.status}`);
+        const json = await resp.json();
+        return json.sources;
+    } catch (error) {
+        if (controller.signal.aborted) throw new Error('Data source catalog request timed out');
+        throw error;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /** Return the latest availability/freshness snapshot for every source. */
 export async function getDatasetStatus({ refresh = false } = {}) {
     const url = new URL(`${API_BASE}/status`, window.location.origin);
     if (refresh) url.searchParams.set('refresh', 'true');
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`getDatasetStatus failed: ${resp.status}`);
     return resp.json();
 }
@@ -97,7 +142,7 @@ export async function listTimes(sourceId, opts = {}) {
     if (opts.before) url.searchParams.set('before', opts.before);
     if (opts.limit)  url.searchParams.set('limit',  opts.limit);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`listTimes(${sourceId}) failed: ${resp.status}`);
     const json = await resp.json();
     return json.times.map(t => t.key);
@@ -120,10 +165,28 @@ export async function listTimesDetailed(sourceId, opts = {}) {
     if (opts.before) url.searchParams.set('before', opts.before);
     if (opts.limit)  url.searchParams.set('limit',  opts.limit);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
-    if (!resp.ok) throw new Error(`listTimesDetailed(${sourceId}) failed: ${resp.status}`);
-    const json = await resp.json();
-    return json.times;  // full objects: [{ key, valid_time, cycle, fhr, path, size_bytes }, ...]
+    return (await inventoryJSON(url)).times;
+}
+
+/** Read a time window without silently truncating dense imagery inventories. */
+export async function listTimesInRange(sourceId, opts = {}) {
+    const limit = 2000;
+    const times = new Map();
+    let before = opts.before;
+    while (true) {
+        const page = await listTimesDetailed(sourceId, {...opts, before, limit});
+        if (opts.isCurrent && !opts.isCurrent()) return [];
+        for (const time of page) times.set(time.key, time);
+        if (page.length < limit) break;
+        const oldest = Math.min(...page.map(time => new Date(time.valid_time).getTime()));
+        const nextBefore = oldest - 1; // API bounds are inclusive.
+        if (!Number.isFinite(nextBefore) || (before && nextBefore >= new Date(before).getTime())) {
+            throw new Error(`Time inventory for ${sourceId} did not advance`);
+        }
+        if (opts.after && nextBefore < new Date(opts.after).getTime()) break;
+        before = new Date(nextBefore).toISOString();
+    }
+    return [...times.values()].sort((a, b) => new Date(b.valid_time) - new Date(a.valid_time));
 }
 
 /**
@@ -134,7 +197,7 @@ export async function listTimesDetailed(sourceId, opts = {}) {
 export async function latestTime(sourceId, opts = {}) {
     const url = new URL(`${API_BASE}/${sourceId}/times/latest`, window.location.origin);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`latestTime(${sourceId}) failed: ${resp.status}`);
     const json = await resp.json();
     return json.latest.key;
@@ -158,7 +221,7 @@ export async function nearestTime(sourceId, targetKey, windowHours = 3, opts = {
     url.searchParams.set('target', targetKey);
     url.searchParams.set('window_hours', windowHours);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`nearestTime(${sourceId}/${targetKey}) failed`);
     const json = await resp.json();
     return json.matched_key;
@@ -187,9 +250,21 @@ export async function listCycles(sourceId, opts = {}) {
     if (opts.before) url.searchParams.set('before', opts.before);
     if (opts.limit)  url.searchParams.set('limit',  opts.limit ?? 10);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
-    if (!resp.ok) throw new Error(`listCycles(${sourceId}) failed: ${resp.status}`);
-    const json = await resp.json();
+    const variables = String(opts.queryParams?.variables ?? '').split(',').filter(Boolean);
+    if (variables.length) {
+        const broadURL = new URL(url);
+        broadURL.searchParams.delete('variables');
+        if (opts.sharedInventory && !inventoryCache.peek(broadURL)) await inventoryJSON(broadURL);
+        const broad = inventoryCache.peek(broadURL);
+        const cycles = broad && restrictCycles(broad.value.cycles, variables);
+        if (cycles) {
+            inventoryCache.put(url, {cycles}, broad.expires);
+            seedForecastHours(sourceId, cycles, opts.queryParams, broad.expires);
+            return cycles;
+        }
+    }
+    const json = await inventoryJSON(url);
+    seedForecastHours(sourceId, json.cycles, opts.queryParams, inventoryCache.peek(url)?.expires);
     return json.cycles;
 }
 
@@ -204,7 +279,7 @@ export async function listCycles(sourceId, opts = {}) {
 export async function latestCycle(sourceId, opts = {}) {
     const url = new URL(`${API_BASE}/${sourceId}/cycles/latest`, window.location.origin);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`latestCycle(${sourceId}) failed: ${resp.status}`);
     return await resp.json();
 }
@@ -228,9 +303,7 @@ export async function listFhrs(sourceId, cycle, opts = {}) {
     if (opts.fhrMin != null) url.searchParams.set('fhr_min', opts.fhrMin);
     if (opts.fhrMax != null) url.searchParams.set('fhr_max', opts.fhrMax);
     _appendQueryParams(url, opts.queryParams);
-    const resp = await fetch(url.toString());
-    if (!resp.ok) throw new Error(`listFhrs(${sourceId}/${cycle}) failed: ${resp.status}`);
-    return await resp.json();
+    return inventoryJSON(url);
 }
 
 // ─── Grid info ────────────────────────────────────────────────────────────────
@@ -253,14 +326,15 @@ export async function fetchGridInfo(sourceId, opts = {}) {
     if (opts.cycle)    url.searchParams.set('cycle',    opts.cycle);
     if (opts.fhr)      url.searchParams.set('fhr',      opts.fhr);
     if (opts.variable) url.searchParams.set('variable', opts.variable);
-    const resp = await fetch(url.toString());
+    const resp = await fetchCatalog(url.toString());
     if (!resp.ok) throw new Error(`fetchGridInfo(${sourceId}) failed: ${resp.status}`);
     const json = await resp.json();
     return json.grid;
 }
 
 // ─── Grid info cache ──────────────────────────────────────────────────────────
-// Grid geometry never changes for a source, so we cache it after the first fetch.
+// Cache by source and field: SPC companions have a different grid from the
+// native ensemble fields even though they share a source ID.
 const _gridInfoCache = new Map();
 
 export async function fetchGridInfoCached(sourceId, opts = {}) {
@@ -289,11 +363,12 @@ export async function fetchGridInfoCached(sourceId, opts = {}) {
  *   dominant_source_id: string,
  *   secondary_source_ids: string[],
  *   dominant_key_count: number,
- *   map: Record<string, Record<string, string|null>>
+ *   map: Record<string, Record<string, string|null>>,
+ *   matched_times: Record<string, Record<string, string|null>>
  * }>}
  */
 export async function buildTimemap(dominantSourceId, secondarySourceIds, dominantKeys, windowHours = 3) {
-    const resp = await fetch('/api/v1/timematch/build_map', {
+    const resp = await fetchCatalog('/api/v1/timematch/build_map', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -302,7 +377,7 @@ export async function buildTimemap(dominantSourceId, secondarySourceIds, dominan
             dominant_keys:        dominantKeys,
             window_hours:         windowHours,
         }),
-    });
+    }, {source: dominantSourceId});
     if (!resp.ok) throw new Error(`buildTimemap failed: ${resp.status}`);
     return resp.json();
 }

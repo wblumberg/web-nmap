@@ -1,0 +1,73 @@
+# Model field recipe. Durable generated comments are maintained in backend/configuration_io.py.
+# Generated operational/preview recipes may be overwritten; maintain lasting changes in their generator.
+preset: ifs_ens
+source_id: DYNAMICAL_IFS_ENS
+label: ECMWF IFS ENS
+mode: ensemble
+# Initialization time or latest; keep explicit timestamps quoted.
+cycle: latest
+# Geographic bounds in degrees: west, south, east, north.
+bbox:
+- -130
+- 20
+- -60
+- 55
+# Forecast hours from initialization, not valid timestamps; all requests the full horizon.
+lead_hours:
+- 0
+- 6
+- 12
+- 18
+- 24
+- 30
+- 36
+- 42
+- 48
+# Minimum source members required by this recipe.
+minimum_members: 51
+# Required finite-member fraction for ensemble calculations.
+minimum_valid_fraction: 0.8
+max_output_gib: 2
+# Output field keys map to native inputs or derived calculations, before plotting.
+variables:
+  temperature_2m:
+    # Native provider variable; selectors and unit conversions are applied by ingest.
+    source: temperature_2m
+    input_units: degree_Celsius
+    # Physical units of this field; preserve spelling and conversion conventions.
+    units: degree_Celsius
+    # identity preserves a field; other statistics derive named output fields.
+    statistics:
+    - mean
+    - spread
+    - min
+    - max
+    - type: percentile
+      q: 0.1
+      name: p10
+    - type: percentile
+      q: 0.5
+      name: p50
+    - type: percentile
+      q: 0.9
+      name: p90
+    - type: probability_exceedance
+      # Threshold is interpreted in the physical units of the associated calculation.
+      threshold: 30
+      strict: true
+      name: prob_gt_30c
+  pressure_msl:
+    source: pressure_reduced_to_mean_sea_level
+    input_units: Pa
+    scale: 0.01
+    units: hPa
+    statistics:
+    - mean
+  wind_u_10m:
+    source: wind_u_10m
+    statistics:
+    - mean
+  wind_v_10m:
+    source: wind_v_10m
+    statistics:
+    - mean
